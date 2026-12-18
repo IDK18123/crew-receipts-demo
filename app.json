@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "CrewReceipts Demo",
+    "slug": "crew-receipts-demo",
+    "scheme": "crewreceiptsdemo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#111113",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "The camera is used to photograph receipts and your dashboard odometer.",
+        "NSPhotoLibraryUsageDescription": "Choose a receipt photo you already took."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-camera", { "cameraPermission": "The camera is used to photograph receipts and your dashboard odometer.", "recordAudioAndroid": false }],
+      ["expo-image-picker", { "photosPermission": "Choose a receipt photo you already took." }]
+    ]
+  }
+}
