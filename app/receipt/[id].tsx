@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from '../../src/nav';
 import { backend } from '../../src/lib/backend';
 import { useTheme } from '../../src/lib/theme';
 import { haptic } from '../../src/lib/haptics';

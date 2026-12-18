@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
+import { Tabs } from '../../src/nav';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../src/lib/theme';
 import { useSession } from '../../src/state/session';

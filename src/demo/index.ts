@@ -2,6 +2,7 @@
 // photos you "upload"; bundled images stand in for the seeded receipts.
 import { useSyncExternalStore } from 'react';
 import { Image } from 'react-native';
+import { Asset } from 'expo-asset';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DemoDb } from './store';
 import { createDemoClient, type DemoFiles } from './client';
@@ -13,7 +14,20 @@ const SEED_IMAGES: Record<string, number> = {
   'demo-seed/materials.jpg': require('../../assets/demo/materials.jpg'),
   'demo-seed/other.jpg': require('../../assets/demo/other.jpg'),
 };
-const assetUri = (path: string) => Image.resolveAssetSource(SEED_IMAGES[path])?.uri ?? null;
+const assetUri = (path: string): string | null => {
+  const mod = SEED_IMAGES[path];
+  if (mod == null) return null;
+  // Image.resolveAssetSource exists on iOS/Android but not on web; expo-asset works everywhere.
+  if (typeof Image.resolveAssetSource === 'function') {
+    const uri = Image.resolveAssetSource(mod)?.uri;
+    if (uri) return uri;
+  }
+  try {
+    return Asset.fromModule(mod).uri ?? null;
+  } catch {
+    return null;
+  }
+};
 
 // ---- "Simulate no signal" switch (lets you try the offline outbox) -----------
 let offline = false;

@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from '../../src/nav';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { backend } from '../../src/lib/backend';
 import { useTheme } from '../../src/lib/theme';

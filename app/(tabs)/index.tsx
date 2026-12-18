@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '../../src/nav';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../src/lib/theme';
 import { haptic } from '../../src/lib/haptics';

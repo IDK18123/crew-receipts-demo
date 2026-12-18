@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Switch, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from '../../../src/nav';
 import { backend } from '../../../src/lib/backend';
 import { useTheme } from '../../../src/lib/theme';
 import { haptic } from '../../../src/lib/haptics';

@@ -14,3 +14,11 @@ This build has **no backend**. Everything is simulated on the phone, and the app
 Try: the Scan button (or **Sample (demo)** on the camera screen), History filters, the Admin tab (totals, team, jobs & vehicles, accounting email), and **Profile → Demo mode** (simulate no signal, employee vs. manager view, reset data).
 
 Run locally: `npm install && npx expo start`, then open in Expo Go (SDK 58).
+
+## Navigation (Expo Snack compatibility)
+
+This demo uses plain React Navigation instead of Expo Router, because Expo Router's
+deep-link setup crashes inside the Expo Snack runtime ("Cannot make a deep link into a
+standalone app with no custom scheme defined"). The screens still live in `app/`;
+`App.tsx` registers them and `src/nav` provides the small router API they use
+(`useRouter`, `useLocalSearchParams`, `Stack`, `Tabs`, ...).
