@@ -90,6 +90,8 @@ function wall3(cam, pts, col, o = {}) {
 // checker tile floor on y=0
 function tileFloor(cam, x0, x1, z0, z1, ts, cols, o = {}) {
   const R = rng(o.seed || 2);
+  const all = cam.quad([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]]);
+  g.fillStyle = o.grout || '#6d6a60'; g.fill(all);                 // grout first (works on opaque and transparent canvases)
   for (let z = z0; z < z1; z += ts) for (let x = x0; x < x1; x += ts) {
     const i = Math.round((x - x0) / ts) + Math.round((z - z0) / ts);
     const base = cols[i % 2], v = .94 + R() * .1;
@@ -97,10 +99,8 @@ function tileFloor(cam, x0, x1, z0, z1, ts, cols, o = {}) {
     g.fillStyle = base; g.fill(q);
     g.fillStyle = `rgba(${v > 1 ? '255,255,255' : '0,0,0'},${Math.abs(v - 1) * 1.2})`; g.fill(q);
   }
-  const all = cam.quad([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]]);
-  g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = o.grout || '#6d6a60'; g.fill(all); g.restore();
   texFill(all, TEX.concrete, .35, { scale: .7 });
-  g.save(); g.globalAlpha = .45; g.fillStyle = pat(TEX.grime, new DOMMatrix().scale(2.2)); g.fill(all); g.restore();
+  g.save(); g.globalAlpha = o.grime == null ? .28 : o.grime; g.fillStyle = pat(TEX.grime, new DOMMatrix().scale(2.2)); g.fill(all); g.restore();
   return all;
 }
 // wooden planks on y=planeY running along z

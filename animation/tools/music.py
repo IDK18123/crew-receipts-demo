@@ -24,7 +24,9 @@ while t < 27.5:
     for j, m in enumerate(arp):
         note(hz(m + 12), t + j * BEAT / 2, 1.2, .09 if j % 2 == 0 else .06)
     t += BEAT * 4; k += 1
-note(hz(88), 4.1 + 2.9, 2.5, .25, 'bell')       # counter bell
+note(hz(93), 4.66, 1.2, .07, 'bell')             # door chime (spring bell over the door)
+note(hz(96), 4.70, 1.2, .05, 'bell')
+note(hz(88), 7.72, 2.5, .25, 'bell')             # counter bell: his finger tap
 note(hz(84), 23.7 + 1.9, 2.5, .12, 'bell')     # final sparkle
 note(hz(91), 23.7 + 2.2, 2.5, .10, 'bell')
 fade = np.minimum(1, np.minimum(np.arange(len(out)) / (SR * .4), (len(out) - np.arange(len(out))) / (SR * 1.5)))
