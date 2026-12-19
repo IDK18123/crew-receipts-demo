@@ -1,0 +1,1 @@
+{ "name": "gravity-animation", "private": true, "type": "module", "scripts": { "serve": "node tools/serve.mjs", "export": "node tools/export-mp4.mjs", "verify": "node tools/verify.mjs" } }

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0f12" />
+<title>Weightless — 10s Three.js short</title>
+<meta name="claude:search" content="A vertical 10-second cinematic 3D animation player built with Three.js. A low-poly man walks down a sunlit city street with a coffee, the coffee floats out of the cup, cars and trash cans drift into the sky, and the camera pulls back as he floats above the street. Play, scrub, step frames, toggle sound and export the film as an MP4 with audio." />
+<style>
+  :root { --bg: #0d0f12; --panel: #161a1f; --line: #2a3038; --text: #e8e4dc; --muted: #9aa3ad; --accent: #e3a95c; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100dvh; padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom); gap: 10px; }
+  .stage { position: relative; aspect-ratio: 9 / 16; height: min(calc(100dvh - 150px), calc((100vw - 16px) * 16 / 9)); max-height: 1920px; background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.55); }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8,10,12,.72); text-align: center; padding: 24px; transition: opacity .25s; }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay .big { width: 74px; height: 74px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); backdrop-filter: blur(6px); color: #fff; font-size: 30px; cursor: pointer; }
+  .overlay p { color: var(--muted); margin: 10px 0 0; }
+  .bar { width: min(100%, 560px); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row.wrap { flex-wrap: wrap; }
+  button, select { background: #222831; color: var(--text); border: 1px solid var(--line); border-radius: 10px; min-height: 40px; min-width: 40px; padding: 0 12px; font: inherit; cursor: pointer; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); color: #1b1408; border-color: transparent; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=range] { flex: 1; accent-color: var(--accent); height: 32px; }
+  .time { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 118px; text-align: right; font-size: 13px; }
+  .beats { position: relative; height: 6px; margin: -4px 6px 0; }
+  .beats span { position: absolute; top: 0; width: 2px; height: 6px; background: #4a5360; }
+  .status { color: var(--muted); font-size: 12px; min-height: 16px; }
+  .progress { height: 4px; background: #222831; border-radius: 4px; overflow: hidden; display: none; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); }
+  .spacer { flex: 1; }
+  /* render mode for the headless exporter: just the canvas at 1080x1920 */
+  body.render { padding: 0; display: block; background: #000; }
+  body.render .bar, body.render .overlay { display: none; }
+  body.render .stage { width: 1080px; height: 1920px; border-radius: 0; box-shadow: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/", "mp4-muxer": "./vendor/mp4-muxer.mjs" } }</script>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <div class="overlay" id="overlay">
+      <div>
+        <button class="big" id="bigPlay" aria-label="Play" disabled>▶</button>
+        <p id="overlayText">Building the city…</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="row">
+      <button id="play" aria-label="Play/Pause" disabled>▶</button>
+      <input id="scrub" type="range" min="0" max="300" step="1" value="0" aria-label="Timeline" />
+      <span class="time" id="time">0.00s · f000</span>
+    </div>
+    <div class="beats" id="beats"></div>
+    <div class="row wrap">
+      <button id="back" aria-label="Previous frame">⏮︎</button>
+      <button id="fwd" aria-label="Next frame">⏭︎</button>
+      <button id="mute" aria-label="Mute">🔊</button>
+      <button id="loop" aria-pressed="true" aria-label="Loop">⟲ Loop</button>
+      <select id="quality" aria-label="Preview quality">
+        <option value="0.5">Preview 540p</option>
+        <option value="0.6667">Preview 720p</option>
+        <option value="1">Full 1080×1920</option>
+      </select>
+      <span class="spacer"></span>
+      <button id="wav">WAV</button>
+      <button id="export" class="primary">Export MP4</button>
+    </div>
+    <div class="progress" id="progress"><div></div></div>
+    <div class="status" id="status">1080×1920 · 30 fps · 10.00 s · 300 frames</div>
+  </div>
+
+<script type="module">
+import { createFilm } from './src/film.js';
+import { synthesizeAudio, encodeWav } from './src/audio.js';
+import { exportMP4WebCodecs, exportMP4Realtime, canExportWithWebCodecs } from './src/exporter.js';
+import { FPS, FRAMES, DURATION, BEATS } from './src/timeline.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const renderMode = params.has('render');
+if (renderMode) document.body.classList.add('render');
+
+const mobile = matchMedia('(max-width: 700px)').matches || /Mobi|Android|iPhone/i.test(navigator.userAgent);
+let scale = renderMode ? 1 : mobile ? 0.5 : 0.6667;
+$('quality').value = String(scale);
+
+await new Promise((r) => requestAnimationFrame(r));
+const film = createFilm($('c'), {
+  width: Math.round(1080 * scale), height: Math.round(1920 * scale), pixelRatio: 1,
+  shadowSize: renderMode ? 4096 : mobile ? 2048 : 4096, samples: 4,
+});
+const audio = synthesizeAudio();
+
+// -------------------------------------------------- headless render hooks
+window.__film = film;
+window.__audio = audio;
+window.__renderFrame = (f, type = 'image/png', q) => { film.renderAt(f / FPS); return film.canvas.toDataURL(type, q); };
+window.__probe = (t) => film.probe(t);
+window.__ready = true;
+
+// -------------------------------------------------------------- playback
+let t = 0, playing = false, muted = false, loop = true;
+let ctx = null, gain = null, buffer = null, src = null, clockStart = 0;
+
+function ensureAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: audio.sampleRate });
+  buffer = ctx.createBuffer(2, audio.length, audio.sampleRate);
+  buffer.copyToChannel(audio.left, 0);
+  buffer.copyToChannel(audio.right, 1);
+  gain = ctx.createGain();
+  gain.gain.value = muted ? 0 : 1;
+  gain.connect(ctx.destination);
+}
+function startSource(at) {
+  stopSource();
+  src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(gain);
+  const when = ctx.currentTime + 0.02;
+  src.start(when, at);
+  clockStart = when - at; // audio clock is the master clock
+}
+function stopSource() { if (src) { try { src.stop(); } catch (_) {} src.disconnect(); src = null; } }
+
+function draw() {
+  film.renderAt(t);
+  const f = Math.min(FRAMES - 1, Math.floor(t * FPS + 1e-6));
+  $('scrub').value = f;
+  $('time').textContent = `${t.toFixed(2)}s · f${String(f).padStart(3, '0')}`;
+}
+async function play() {
+  ensureAudio();
+  await ctx.resume();
+  if (t >= DURATION - 1 / FPS) t = 0;
+  startSource(t);
+  playing = true;
+  $('play').textContent = '❚❚';
+  $('overlay').classList.add('hidden');
+  requestAnimationFrame(tick);
+}
+function pause() {
+  playing = false;
+  stopSource();
+  $('play').textContent = '▶';
+}
+function tick() {
+  if (!playing) return;
+  t = ctx.currentTime - clockStart;
+  if (t >= DURATION) {
+    if (loop) { t = 0; startSource(0); }
+    else { t = DURATION - 1 / FPS; draw(); pause(); return; }
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+function seekFrame(f) {
+  f = Math.max(0, Math.min(FRAMES - 1, f));
+  t = f / FPS;
+  if (playing) startSource(t);
+  draw();
+}
+
+$('play').onclick = $('bigPlay').onclick = () => (playing ? pause() : play());
+$('scrub').oninput = (e) => seekFrame(+e.target.value);
+$('back').onclick = () => { if (playing) pause(); seekFrame(Math.round(t * FPS) - 1); };
+$('fwd').onclick = () => { if (playing) pause(); seekFrame(Math.round(t * FPS) + 1); };
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; if (gain) gain.gain.value = muted ? 0 : 1; };
+$('loop').onclick = () => { loop = !loop; $('loop').setAttribute('aria-pressed', loop); $('loop').style.opacity = loop ? 1 : 0.55; };
+$('quality').onchange = (e) => { scale = +e.target.value; film.setSize(Math.round(1080 * scale), Math.round(1920 * scale), 1); draw(); };
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+  if (e.code === 'ArrowLeft') $('back').click();
+  if (e.code === 'ArrowRight') $('fwd').click();
+});
+
+// beat markers under the scrubber
+for (const [k, v] of Object.entries({ lid: BEATS.lidPop, gravity: BEATS.gravityPulse, pullback: BEATS.bigHit })) {
+  const s = document.createElement('span');
+  s.style.left = `${(v / DURATION) * 100}%`;
+  s.title = k;
+  $('beats').appendChild(s);
+}
+
+// ---------------------------------------------------------------- export
+const download = (blob, name) => {
+  if (window.top !== window) $('status').textContent = 'If no download starts, this viewer blocks downloads: open the page directly or run tools/export-mp4.mjs.';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+};
+$('wav').onclick = () => download(new Blob([encodeWav(audio)], { type: 'audio/wav' }), 'weightless-audio.wav');
+$('export').onclick = async () => {
+  if (playing) pause();
+  const btn = $('export');
+  btn.disabled = true;
+  $('progress').style.display = 'block';
+  const bar = $('progress').firstElementChild;
+  const onProgress = (p) => { bar.style.width = `${(p * 100).toFixed(1)}%`; $('status').textContent = `Rendering ${Math.round(p * FRAMES)}/${FRAMES} frames at 1080×1920…`; };
+  try {
+    let res;
+    if (canExportWithWebCodecs()) {
+      try { res = await exportMP4WebCodecs({ film, audio, onProgress }); }
+      catch (e) { console.warn('WebCodecs export failed, trying real-time capture', e); res = await exportMP4Realtime({ film, audio, onProgress }); }
+    } else {
+      $('status').textContent = 'Recording in real time (10 s)…';
+      res = await exportMP4Realtime({ film, audio, onProgress });
+    }
+    download(res.blob, 'weightless-1080x1920.mp4');
+    $('status').textContent = `Exported MP4 (${(res.blob.size / 1e6).toFixed(1)} MB, video ${res.videoCodec}, audio ${res.audioCodec}).`;
+  } catch (e) {
+    console.error(e);
+    $('status').textContent = `Export failed: ${e.message}. Use "node tools/export-mp4.mjs" instead.`;
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => ($('progress').style.display = 'none'), 1500);
+    draw();
+  }
+};
+
+draw();
+$('play').disabled = $('bigPlay').disabled = false;
+$('overlayText').textContent = 'Tap to play with sound';
+</script>
+</body>
+</html>
