@@ -7,6 +7,7 @@ import { haptic } from '../src/lib/haptics';
 import { Banner, Body, Button, Field, Screen } from '../src/components/ui';
 import { DEMO_MODE } from '../src/lib/backend';
 import { SimulatedTag } from '../src/components/DemoBanner';
+import { TypeOn } from '../src/components/TypeOn';
 
 /** Passwordless sign-in: the employee enters their email and types the 6-digit code they receive. */
 export default function SignIn() {
@@ -53,7 +54,7 @@ export default function SignIn() {
             <MaterialCommunityIcons name="receipt-text-check" size={56} color={theme.onAccent} />
           </View>
           <Text style={{ color: theme.text, fontSize: 32, fontWeight: '900', letterSpacing: -0.5 }}>CrewReceipts</Text>
-          <Body dim>Snap it. Send it. Done.</Body>
+          <TypeOn text="Snap it. Send it. Done." delay={350} style={{ color: theme.textDim, fontSize: 18, fontWeight: '700' }} />
         </View>
 
         {DEMO_MODE ? (
