@@ -38,7 +38,9 @@ const MODE = Q.get('scene') === 'test' ? 'test' : Q.has('sheet') ? 'sheet' : 'fi
 // test scene: a 5 s window of the film (4.1–9.1 s) rebuilt with the new actor/camera/lighting systems
 const T_OFF = MODE === 'test' ? TEST_SCENE.from : 0;
 const DURATION = MODE === 'test' ? TEST_SCENE.to - TEST_SCENE.from : MODE === 'sheet' ? 1 : 29, FPS = 30;
-const SHOTLIST = MODE === 'test' ? TEST_SCENE.shots : SHOTS;
+// film: legacy shots outside 4.1–11.3 s, the engine scene (test shots + continuation) inside it
+const FILM_SHOTS = [...SHOTS.filter(s => s.b <= TEST_SCENE.from + 1e-6 || s.a >= 11.3 - 1e-6), ...TEST_SCENE.shots, ...TEST_SCENE.film].sort((x, y) => x.a - y.a);
+const SHOTLIST = MODE === 'test' ? TEST_SCENE.shots : FILM_SHOTS;
 const main = document.getElementById('c'), mctx = main.getContext('2d');
 
 /* ---------- captions (narration timing preserved) ---------- */

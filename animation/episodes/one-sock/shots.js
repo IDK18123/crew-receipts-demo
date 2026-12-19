@@ -451,14 +451,14 @@ SHOTS.push({ a: 17.4, b: 19.9, name: 'pin',
           const R = { s: 250, lat: 0, cb: 1, sb: 0, t, fwd: { x: 0, y: 1 }, p: {} }, Co = CHARS.old;
           const away = easeIn(clamp(rel * 1.4));
           // sock hand (below), holding the toe until release
-          const ws = P(pp.x - 20 + (1 - reach) * -500 - away * 700, pp.y + 40 * k + sy + away * 500);
+          const ws = P(pp.x - 20 + (1 - reach) * -500 - away * 1500, pp.y + 40 * k + sy + away * 1300);
           sock(pp.x, pp.y + 1.2 * k + sy, k * .5, sw + Math.sin(t * 1.8) * .04, SOCKS[0], { fx: 1, lw: 4 });
-          drawArm(Co, R, { sh: P(ws.x - 1100, ws.y + 1500), el: P(ws.x - 420, ws.y + 700), wr: ws, z: 0, d: -1, pose: 'grip' });
+          if (away < 1) drawArm(Co, R, { sh: P(ws.x - 1100, ws.y + 1500), el: P(ws.x - 420, ws.y + 700), wr: ws, z: 0, d: -1, pose: 'grip' });   // retracts fully out of frame
           const open = rel > 0 ? 0 : 1 - down * .4;
           clothespin(pp.x, pp.y + .4 * k + sy * .9, k * .42 * (1 + open * .12), -.1 + open * .25);
           // pin hand (above-left), fingers on the clothespin
-          const wp = P(pp.x - 150 + (1 - reach) * -600 - away * 800, pp.y - 10 + sy * .9 - away * 200);
-          drawArm(Co, R, { sh: P(wp.x - 1200, wp.y + 700), el: P(wp.x - 560, wp.y + 330), wr: wp, z: 0, d: 1, pose: 'pinch' });
+          const wp = P(pp.x - 150 + (1 - reach) * -600 - away * 1500, pp.y - 10 + sy * .9 - away * 700);
+          if (away < 1) drawArm(Co, R, { sh: P(wp.x - 1200, wp.y + 700), el: P(wp.x - 560, wp.y + 330), wr: wp, z: 0, d: 1, pose: 'pinch' });
         });
       } },
     ], cam, t);

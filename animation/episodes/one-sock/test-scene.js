@@ -6,14 +6,15 @@
    walks, gaze springs and grips; persistent props; camera presets; the
    laundromat lighting rig; depth-sorted scene with occluder reveal passes.
    ============================================================================ */
-const TEST_SCENE = { from: 4.1, to: 9.1, shots: [] };
+const TEST_SCENE = { from: 4.1, to: 9.1, shots: [], film: [] };   // film: continuation shots used only in the full film (9.1 → 11.3 s)
 (() => {
   const T0 = TEST_SCENE.from, L = tau => T0 + tau;          // local beat time → film time
   // ---- world anchors (cm) ----
   const CTR = { x0: 10, x1: 290, z0: 520, z1: 580, h: 74, top: 74.6 };
   const PRIYA_AT = [150, 603], OLD_STOP = [166, 492];
   const SOCK_REST = [172, 74.6, 514], BELL_AT = [198, 74.6, 523], TOWEL_REST = [151, 74.6, 573];
-  const RING = L(3.62), DOOR_RING = L(.56);
+  const RING = L(3.62), DOOR_RING = L(.56), DOOR_RING2 = L(6.62);
+  const EXIT_FROM = [106, 112];
 
   /* ---------------- cast performance ---------------- */
   const old = new Actor('old', { pos: [86, -80], heading: .06 });
@@ -26,6 +27,13 @@ const TEST_SCENE = { from: 4.1, to: 9.1, shots: [] };
   old.look(L(0), null).look(L(.95), pri, { head: .45 }).look(L(1.55), null);
   old.look(L(1.9), pri, { head: .7 }).look(L(2.5), SOCK_REST, { head: .85 }).look(L(3.33), BELL_AT, { head: .45 }).look(L(3.78), pri, { head: .9, slow: true });
   old.face(L(3.8), { lid: .78, b: .3, mouth: 'flat' });
+  // job done: he turns for the door and leaves (ellipsis at the cut to the wide, then out through the door)
+  old.turn(L(4.5), headingOf(EXIT_FROM[0] - OLD_STOP[0], EXIT_FROM[1] - OLD_STOP[1]), .5);
+  old.walk(L(5.0), [128, 300], { speed: 100 });
+  old.place(L(6.1), EXIT_FROM, headingOf(-10, -100));
+  old.walk(L(6.1), [96, -95], { speed: 118 });
+  old.look(L(4.45), null);
+  old.face(L(4.6), { lid: .74, b: .15, mouth: 'flat' });
   // right hand (A) carries the sock: anticipation lift → lay it down → release → tap the bell → rest
   old.hand('A', [
     { t: L(2.42), to: [180, 106, 498], pose: 'pinch', dur: .36, ease: x => easeOutBack(x, 1.6) },
@@ -61,6 +69,12 @@ const TEST_SCENE = { from: 4.1, to: 9.1, shots: [] };
   pri.face(L(1.5), { lid: .8, b: .1 }, .4);
   pri.face(L(3.05), { lid: .66, b: -.05, mouth: 'flat' }, .3);
   pri.face(L(4.34), { lid: .9, bB: 1.35, bA: -.15, aA: -.35, mouth: 'smirk', blush: .28 }, .22);
+  pri.look(L(5.0), SOCK_REST, { head: .9 });                          // overhead insert: she looks down at the lone sock
+  pri.look(L(5.75), old, { head: .9, slow: true });                   // …then after him as he goes
+  pri.face(L(5.05), { lid: .72, b: .2, mouth: 'flat' }, .3);
+  pri.face(L(6.3), { lid: .92, b: .55, mouth: 'neutral' }, .25);     // curiosity: she's going to follow
+  pri.turn(L(6.55), Math.PI * .62, .45);
+  pri.walk(L(6.8), [196, 598], { speed: 80, step: 42 });
 
   /* ---------------- props (always somewhere) ---------------- */
   const sockProp = new Prop({ name: 'sock', keys: [{ t: -10, hold: { actor: old, side: 'A', grip: 'pinch' } }, { t: L(3.27), at: SOCK_REST, lie: [.25, 0, 1] }],
@@ -146,8 +160,8 @@ const TEST_SCENE = { from: 4.1, to: 9.1, shots: [] };
 
   /* ---------------- shared set drawing ---------------- */
   function doorState(t) {
-    const open = easeOut(prog(t, L(.18), L(.62))) - ease(prog(t, L(2.0), L(2.7)));
-    return { open: clamp(open), ring: t >= DOOR_RING ? t - DOOR_RING : -1 };
+    const open = easeOut(prog(t, L(.18), L(.62))) - ease(prog(t, L(2.0), L(2.7))) + easeOut(prog(t, L(6.22), L(6.66)));
+    return { open: clamp(open), ring: t >= DOOR_RING2 ? t - DOOR_RING2 : t >= DOOR_RING ? t - DOOR_RING : -1 };
   }
   // the counter body; actors behind it are redrawn above the counter-top plane afterwards (reveal pass)
   function counterItem(cam) { return { z: cam.view(150, 40, 550).Z, isCounter: true, draw: () => counter(cam, { props: false }) }; }
@@ -228,6 +242,30 @@ const TEST_SCENE = { from: 4.1, to: 9.1, shots: [] };
       const end = Object.assign({}, base, { pos: V3.add(base.pos, [3, 0, 6]), f: base.f * 1.035 });
       const cam = shotCam(drift(move(base, end, lt / 1.15), t, .4));
       const rig = stage(cam, t, { bgBlur: 3 });
+      finish(t, { grade: rig.grade, vig: rig.vig });
+    } });
+
+  /* ---------------- film continuation: "Just one. Never a pair." ---------------- */
+  // D · high three-quarter insert across the counter: the lone sock by the bell, Priya looking down at it
+  TEST_SCENE.film.push({ a: L(5.0), b: L(6.1), name: 'D-insert',
+    setup() { return {}; },
+    draw(lt, t) {
+      const base = { pos: [292, 182, 428], target: [166, 104, 556], f: 1500, frame: [.5, .5] };
+      const end = Object.assign({}, base, { pos: V3.add(base.pos, [-4, -4, 4]), f: base.f * 1.04 });
+      const cam = shotCam(drift(move(base, end, lt / 1.1), t, .3));
+      const rig = stage(cam, t, { bgBlur: 2.5 });
+      dust(t, 14, 11, { a: .45 });
+      finish(t, { grade: rig.grade, vig: rig.vig });
+    } });
+  // E · back to the wide: he leaves through the door, she comes round the counter after him
+  TEST_SCENE.film.push({ a: L(6.1), b: L(7.2), name: 'E-wide-exit',
+    setup() { return {}; },
+    draw(lt, t) {
+      const S0 = { pos: [84, 224, 876], target: [124, 98, 300], f: 1330, frame: [.48, .5] };
+      const S1 = { pos: [96, 222, 870], target: [130, 100, 290], f: 1350, frame: [.48, .5] };
+      const cam = shotCam(drift(move(S0, S1, lt / 1.1, { ease: x => x }), t, .6));
+      const rig = stage(cam, t);
+      dust(t, 26, 13, { a: .7 });
       finish(t, { grade: rig.grade, vig: rig.vig });
     } });
 })();

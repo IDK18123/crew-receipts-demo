@@ -26,6 +26,8 @@ while t < 27.5:
     t += BEAT * 4; k += 1
 note(hz(93), 4.66, 1.2, .07, 'bell')             # door chime (spring bell over the door)
 note(hz(96), 4.70, 1.2, .05, 'bell')
+note(hz(93), 10.72, 1.2, .06, 'bell')            # door chime: he leaves
+note(hz(96), 10.76, 1.2, .045, 'bell')
 note(hz(88), 7.72, 2.5, .25, 'bell')             # counter bell: his finger tap
 note(hz(84), 23.7 + 1.9, 2.5, .12, 'bell')     # final sparkle
 note(hz(91), 23.7 + 2.2, 2.5, .10, 'bell')
