@@ -190,8 +190,21 @@ for (const [k, v] of Object.entries({ lid: BEATS.lidPop, gravity: BEATS.gravityP
 }
 
 // ---------------------------------------------------------------- export
-const download = (blob, name) => {
-  if (window.top !== window) $('status').textContent = 'If no download starts, this viewer blocks downloads: open the page directly or run tools/export-mp4.mjs.';
+// Inside the Claude artifact viewer, files go through the "downloads" capability;
+// elsewhere a normal link download is used.
+const dlCap = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+const download = async (blob, name) => {
+  const cap = await Promise.race([dlCap, new Promise((r) => setTimeout(() => r(null), 1500))]);
+  if (cap) {
+    try { await cap.save({ filename: name, data: blob }); }
+    catch (e) {
+      $('status').textContent = e?.code === 'declined' ? 'Download declined.'
+        : e?.code === 'rejected_extension' ? 'This viewer cannot save that file type here; use the MP4 export or the Node exporter.'
+        : `Could not save the file here (${e?.code || e}). Run tools/export-mp4.mjs instead.`;
+      throw e;
+    }
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -199,7 +212,7 @@ const download = (blob, name) => {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 };
-$('wav').onclick = () => download(new Blob([encodeWav(audio)], { type: 'audio/wav' }), 'weightless-audio.wav');
+$('wav').onclick = () => download(new Blob([encodeWav(audio)], { type: 'audio/wav' }), 'weightless-audio.wav').catch(() => {});
 $('export').onclick = async () => {
   if (playing) pause();
   const btn = $('export');
@@ -216,7 +229,7 @@ $('export').onclick = async () => {
       $('status').textContent = 'Recording in real time (10 s)…';
       res = await exportMP4Realtime({ film, audio, onProgress });
     }
-    download(res.blob, 'weightless-1080x1920.mp4');
+    await download(res.blob, 'weightless-1080x1920.mp4');
     $('status').textContent = `Exported MP4 (${(res.blob.size / 1e6).toFixed(1)} MB, video ${res.videoCodec}, audio ${res.audioCodec}).`;
   } catch (e) {
     console.error(e);
