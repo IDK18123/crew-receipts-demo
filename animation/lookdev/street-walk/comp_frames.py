@@ -57,7 +57,8 @@ def load_plate():
 
 plate, XX, YY = load_plate()
 SHADOW_RGB = np.array(json.load(open(os.path.join(WD, 'shadow_ratio.json'))) if os.path.exists(os.path.join(WD, 'shadow_ratio.json')) else [.42, .47, .6], np.float32)
-info = json.load(open(os.path.join(WD, 'aframes', 'info.json')))
+AFR = os.environ.get('AFR', 'aframes')
+info = json.load(open(os.path.join(WD, AFR, 'info.json')))
 names = sorted(info)
 N = len(names); DUR = N / 30.0
 rng = np.random.default_rng(7)
@@ -71,7 +72,7 @@ ONLY = {int(v) for v in os.environ.get('ONLY', '').split(',') if v}
 for i, nm in enumerate(names):
     if ONLY and i not in ONLY: continue
     t = info[nm]['t']
-    lay = Image.open(os.path.join(WD, 'aframes', nm + '.png')).convert('RGBA')
+    lay = Image.open(os.path.join(WD, AFR, nm + '.png')).convert('RGBA')
     la = np.asarray(lay).astype(np.float32) / 255
     # --- sun shadow: actor silhouette on a camera-facing vertical card through the feet, projected onto the pavement
     ex_, ez_ = info[nm]['pos']; X, Y = ez_ / 100.0, -ex_ / 100.0
