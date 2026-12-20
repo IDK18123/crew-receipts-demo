@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>actor layer over a 3D plate</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../engine/core.js"></script>
+<script src="../engine/character.js"></script>
+<script src="../engine/lighting.js"></script>
+<script src="../engine/camera.js"></script>
+<script src="../engine/actor.js"></script>
+<script src="../assets/props.js"></script>
+<script src="../assets/wardrobe.js"></script>
+<script src="../assets/cast.js"></script>
+<script src="../assets/dressing.js"></script>
+<script src="../assets/city.js"></script>
+<script>
+'use strict';
+// Draws engine actors on a transparent layer through a camera matched to a Blender plate camera.
+// ?shot=<path to a shot script defining window.SHOT>&scale=1.2
+// Blender (X fwd, Y left, Z up, metres) -> engine (x right, y up, z fwd, cm): x = -100·Y, y = 100·Z, z = 100·X
+const Q = new URLSearchParams(location.search);
+const SCALE = +(Q.get('scale') || 1);
+const cv = document.getElementById('c'); cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
+window.b2e = p => [-100 * p[1], 100 * p[2], 100 * p[0]];
+const s = document.createElement('script'); s.src = Q.get('shot');
+window.ready = new Promise(res => { s.onload = () => document.fonts.ready.then(res); }); document.body.appendChild(s);
+window.render = t => {
+  buildTextures.done || (buildTextures(), buildTextures.done = true);
+  g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  const cam = lookAt(b2e(SHOT.cam.pos), b2e(SHOT.cam.target), SHOT.cam.f, [.5, .5]);
+  applyRig('city-morning', cam, [0, 120, 0]);
+  const info = [];
+  for (const a of SHOT.actors) {
+    a.draw(cam, t, { noShadow: true });
+    const b = a.body(t), foot = cam.p(b.pos[0], a.floor, b.pos[1]);
+    info.push({ id: a.id, pos: b.pos, heading: b.heading, foot: [foot.x, foot.y], feet: b.feet.map(f => f.lift) });
+  }
+  return { info, png: cv.toDataURL('image/png') };
+};
+</script></body></html>
