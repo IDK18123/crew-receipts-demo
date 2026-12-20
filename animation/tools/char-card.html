@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>character card</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../engine/core.js"></script>
+<script src="../engine/character.js"></script>
+<script src="../engine/lighting.js"></script>
+<script src="../engine/camera.js"></script>
+<script src="../engine/actor.js"></script>
+<script src="../assets/props.js"></script>
+<script src="../assets/wardrobe.js"></script>
+<script src="../assets/cast.js"></script>
+<script src="../assets/dressing.js"></script>
+<script src="../assets/city.js"></script>
+<script>
+'use strict';
+// Renders one cast member alone on a transparent canvas, for compositing into 3D-rendered plates.
+// ?id=narrator&yaw=-25&camH=135&dist=410&f=3000  (camH = camera height above the actor's feet, cm;
+// yaw = degrees the actor is turned away from facing the camera; output also reports foot/head pixels)
+const Q = new URLSearchParams(location.search);
+const id = Q.get('id') || 'narrator', yaw = +(Q.get('yaw') || -25) * Math.PI / 180;
+const camH = +(Q.get('camH') || 135), dist = +(Q.get('dist') || 410), f = +(Q.get('f') || 3000);
+buildTextures();
+window.render = () => {
+  g = document.getElementById('c').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  const cam = lookAt([0, camH, -dist], [0, 92, 0], f, [.5, .5]);
+  applyRig('city-morning', cam, [0, 120, 0]);
+  const a = new Actor(id, { pos: [0, 0], heading: Math.PI + yaw });
+  a.look(-10, [0, camH, -dist], { head: .6 });
+  a.draw(cam, 0, { noShadow: true });
+  const foot = cam.p(0, 0, 0), top = cam.p(0, 175, 0);
+  return { foot: [foot.x, foot.y], top: [top.x, top.y], png: document.getElementById('c').toDataURL('image/png') };
+};
+window.ready = document.fonts.ready;
+</script></body></html>
