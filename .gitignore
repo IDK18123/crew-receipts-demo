@@ -5,3 +5,4 @@ ios/
 android/
 *.log
 expo-env.d.ts
+__pycache__/
