@@ -24,6 +24,10 @@ const MASTER = Object.freeze({
 const LEG_LEN = MASTER.leg.thigh + MASTER.leg.shin;
 const HIP_H = LEG_LEN * .985 + MASTER.ankleH;      // standing hip height above ground (in s)
 // standard camera-relative body views (body yaw, radians)
+// face style for the whole series: 'iconic' (simple white face, see STYLE_GUIDE.md) or 'detailed' (legacy)
+const FACE_STYLE = 'iconic';
+const FACE_WHITE = '#fbfaf7';
+const ICONIC = Object.freeze({ eye: '#2a2422', ink: '#1d1512', eyeRx: .105, eyeRy: .16, browEl: .3, browHalf: .14, browW: .1 });
 const VIEW = Object.freeze({ front: 0, threeQuarter: .62, side: Math.PI / 2, backThreeQuarter: Math.PI - .62, rear: Math.PI });
 
 /* ============================== KITS ============================== */
@@ -94,8 +98,8 @@ function knots(ks) { // piecewise smooth function of |phi|
   return phi => { const a = Math.abs(phi); for (let i = 1; i < ks.length; i++) if (a <= ks[i][0]) { const u = smooth((a - ks[i - 1][0]) / (ks[i][0] - ks[i - 1][0])); return lerp(ks[i - 1][1], ks[i][1], u); } return ks[ks.length - 1][1]; };
 }
 const PRIYA_HAIRLINE = (() => { const base = knots([[0, .46], [.7, .36], [1.2, .16], [1.62, .12], [2.3, -.42], [Math.PI, -.78]]); return phi => base(phi) + (Math.abs(phi) < 1.1 ? .07 * Math.sin(phi * 2.6 + .9) * (1 - Math.abs(phi) / 1.1) : 0); })();
-const OLD_HAIRLINE = knots([[0, .34], [1.0, .30], [1.3, .14], [1.75, .06], [2.4, -.36], [Math.PI, -.52]]);
-const OLD_CAPLINE = knots([[0, .30], [1.0, .25], [1.6, .16], [2.4, .06], [Math.PI, .02]]);
+const OLD_HAIRLINE = knots([[0, .42], [1.0, .36], [1.3, .14], [1.75, .06], [2.4, -.36], [Math.PI, -.52]]);
+const OLD_CAPLINE = knots([[0, .40], [1.0, .33], [1.6, .19], [2.4, .06], [Math.PI, .02]]);
 
 /* ---------- blinking ---------- */
 function blinkAt(t, seed) {
@@ -309,25 +313,25 @@ function drawHead(C, R, E) {
 
   const HS = HAIR_STYLES[C.hairStyle], hairBackFn = HS.draw, MF = MASTER.face, MH = MASTER.head;
   hairBackFn(C, H, s, t, 'behind');
-  // ears behind head silhouette when frontal
-  const ears = [-1, 1].map(d => ({ d, ...headProj(H, d * MF.earAz, MF.earEl, 1.0) }));
+  // iconic face style: no ears (a clean round head silhouette, like the series reference)
+  const ears = FACE_STYLE === 'iconic' ? [] : [-1, 1].map(d => ({ d, ...headProj(H, d * MF.earAz, MF.earEl, 1.0) }));
   ears.forEach(e => { if (e.z <= .12 && e.z > -.5) drawEar(C, H, e, s); });
   // head shape
   const headPath = spline(wobble(ellPts(H.x, H.y + .02 * s, s * MH.rx, s * MH.ry, { n: 36, irr: MH.irr, seed: seed + 2 }), s * .01, seed, .02));
-  g.fillStyle = C.skin; g.fill(headPath);
+  g.fillStyle = FACE_STYLE === 'iconic' ? FACE_WHITE : C.skin; g.fill(headPath);
   g.save(); g.clip(headPath);
-  // ambient shading
+  // ambient shading (kept soft in the iconic style so the face reads as a flat white disc that still sits in the light)
   const sg = g.createRadialGradient(H.x + LIGHT.x * s * .45, H.y + LIGHT.y * s * .45, s * .1, H.x, H.y, s * 1.25);
-  sg.addColorStop(0, 'rgba(255,246,232,.35)'); sg.addColorStop(.55, 'rgba(0,0,0,0)'); sg.addColorStop(1, LIGHT.shadow);
-  g.fillStyle = sg; g.fillRect(H.x - 1.5 * s, H.y - 1.5 * s, 3 * s, 3 * s);
-  texFill(headPath, TEX.paper, .25, { scale: s / 120 });
+  sg.addColorStop(0, 'rgba(255,255,255,.25)'); sg.addColorStop(.6, 'rgba(0,0,0,0)'); sg.addColorStop(1, LIGHT.shadow);
+  g.globalAlpha = FACE_STYLE === 'iconic' ? .5 : 1; g.fillStyle = sg; g.fillRect(H.x - 1.5 * s, H.y - 1.5 * s, 3 * s, 3 * s); g.globalAlpha = 1;
+  if (FACE_STYLE !== 'iconic') texFill(headPath, TEX.paper, .25, { scale: s / 120 });
   g.restore();
   ears.forEach(e => { if (e.z > .12) drawEar(C, H, e, s); });
   drawFace(C, H, E, s, t);
   // hair cast shadow on forehead
   const capFn = HS.shadowLine;
   const shadowCap = capPoly(H, phi => capFn(phi) - .09, 1.0, 1.08);
-  g.save(); g.clip(headPath); g.fillStyle = 'rgba(80,40,50,.16)'; g.fill(spline(shadowCap)); g.restore();
+  g.save(); g.clip(headPath); g.fillStyle = FACE_STYLE === 'iconic' ? 'rgba(80,60,70,.08)' : 'rgba(80,40,50,.16)'; g.fill(spline(shadowCap)); g.restore();
   rimPass(headPath, s / 120);
   g.lineWidth = s * MASTER.line.body; g.strokeStyle = INK; g.stroke(headPath);
   hairBackFn(C, H, s, t, 'front');
@@ -340,7 +344,44 @@ function drawEar(C, H, e, s) {
   paint(p, C.skin, { lw: s * .045 });
   brush([{ x: ex - w * .2 * e.d, y: e.y - s * .1 }, { x: ex + w * .25 * Math.sign(H.x - ex), y: e.y }, { x: ex - w * .1 * e.d, y: e.y + s * .1 }], s * .035, 'rgba(150,80,70,.5)');
 }
-function drawFace(C, H, E, s, t) {
+function drawFace(C, H, E, s, t) { if (FACE_STYLE === 'iconic') return drawFaceIconic(C, H, E, s, t); return drawFaceDetailed(C, H, E, s, t); }
+/* Iconic face (series default): white disc, dark oval eyes cut flat by the lid,
+   short thick brow strokes, a small mouth. No nose, ears, blush, lashes, wrinkles or eye shine. */
+function drawFaceIconic(C, H, E, s, t) {
+  const MF = MASTER.face, I = ICONIC;
+  const bl = E.noBlink ? 0 : blinkAt(t, C.seed + (E.blinkSeed || 0));
+  const look = E.look || { x: 0, y: 0 };
+  for (const d of [-1, 1]) {
+    const eye = headProj(H, d * MF.eyeAz + look.x * .05, MF.eyeEl + look.y * .03);
+    if (eye.z < .12) continue;
+    const fx = clamp(eye.f, .2, 1), rx = s * I.eyeRx * fx, ry = s * I.eyeRy * (H.cc * .9 + .1);
+    const lidOpen = (d < 0 ? (E.lidA ?? E.lid) : (E.lidB ?? E.lid)) ?? C.lid;
+    const open = lidOpen * (1 - bl);
+    if (E.eyes === 'happy') { brush([{ x: eye.x - rx * 1.2, y: eye.y + ry * .2 }, { x: eye.x, y: eye.y - ry * .5 }, { x: eye.x + rx * 1.2, y: eye.y + ry * .2 }], s * .07, I.ink); continue; }
+    if (open < .12) { brush([{ x: eye.x - rx * 1.05, y: eye.y + ry * .1 }, { x: eye.x + rx * 1.05, y: eye.y + ry * .1 }], s * .06, I.ink); continue; }   // blink: a short line
+    const ep = ellPath(eye.x, eye.y, rx, ry, { n: 18, irr: .01, seed: d + 30 });
+    g.save(); g.clip(ep);
+    g.fillStyle = I.eye; g.fill(ep);
+    // flat lid: everything above the lid line is face-white (slant follows the brow angle)
+    const slant = ((d < 0 ? E.aA : E.aB) ?? E.a ?? 0) * .35 * d;
+    const top = eye.y - ry * 1.02, ly = top + (1 - open) * ry * 2.05;
+    g.fillStyle = FACE_WHITE;
+    g.beginPath(); g.moveTo(eye.x - rx * 1.5, ly - slant * ry); g.lineTo(eye.x + rx * 1.5, ly + slant * ry); g.lineTo(eye.x + rx * 1.5, top - ry); g.lineTo(eye.x - rx * 1.5, top - ry); g.closePath(); g.fill();
+    g.restore();
+  }
+  // brows: one short, thick, rounded stroke each
+  for (const d of [-1, 1]) {
+    const raise = (d < 0 ? E.bA : E.bB) ?? E.b ?? 0, ang = (d < 0 ? E.aA : E.aB) ?? E.a ?? 0;
+    const pts = [-1, 1].map(k => { const inner = k * d < 0; return headProj(H, d * MF.browAz + k * I.browHalf, (C.browEl ?? I.browEl) + raise * .1 + (inner ? ang * .07 : -ang * .03), 1.01); });
+    if (pts[0].z < .1 && pts[1].z < .1) continue;
+    brush(pts, s * I.browW, C.browCol || C.hairDk || I.ink, { raw: true, min: 1 });
+  }
+  // a mustache stands in for a resting mouth (like the reference); expressive mouths still show beneath it
+  const m = E.mouth || 'neutral';
+  if (!(C.facial === 'mustache' && (m === 'neutral' || m === 'flat'))) drawMouth(C, H, E, s);
+  if (C.facial) FACIAL[C.facial](C, H, s, E);
+}
+function drawFaceDetailed(C, H, E, s, t) {
   const AG = C.ageK, MF = MASTER.face;
   const bl = E.noBlink ? 0 : blinkAt(t, C.seed + (E.blinkSeed || 0));
   const look = E.look || { x: 0, y: 0 };
@@ -402,9 +443,11 @@ function drawMouth(C, H, E, s) {
   const e0 = MASTER.face.mouthEl;
   const pt = (u, e, R = 1) => headProj(H, u, e, R);
   const c = pt(0, e0); if (c.z < .1) return;
-  const W0 = { smile: .3, grin: .3, open: .22, o: .09, frown: .22, smirk: .24, talk: .2, neutral: .16, flat: .2 }[m] || .2;
+  const W0 = ({ smile: .3, grin: .3, open: .22, o: .09, frown: .22, smirk: .24, talk: .2, neutral: .16, flat: .2 }[m] || .2) * (FACE_STYLE === 'iconic' ? .72 : 1);
   const line = f => [-1, -.5, 0, .5, 1].map(u => pt(u * W0, e0 + f(u)));
+  if (FACE_STYLE === 'iconic' && m === 'o') { const p = ellPath(c.x, c.y + s * .02, s * .055 * clamp(c.f, .4, 1), s * .07 * (.6 + mo * .6), { seed: 5, irr: .03, n: 14 }); g.fillStyle = ICONIC.eye; g.fill(p); return; }
   if (m === 'neutral' || m === 'flat') brush(line(u => .012 * u * u), s * .055, INK);
+  else if (m === 'smile' && FACE_STYLE === 'iconic') brush(line(u => -.07 * (1 - u * u)), s * .055, INK);
   else if (m === 'smile') { brush(line(u => -.07 * (1 - u * u)), s * .06, INK); for (const d of [-1, 1]) { const q = pt(d * W0 * 1.05, e0 + .01); brush([{ x: q.x - s * .03, y: q.y - s * .03 }, { x: q.x + s * .02 * d, y: q.y + s * .03 }], s * .03, INK); } }
   else if (m === 'frown') brush(line(u => .05 * (1 - u * u) - .02), s * .055, INK);
   else if (m === 'smirk') brush(line(u => -.035 * (1 - u * u) + .03 * u), s * .055, INK);
@@ -426,6 +469,7 @@ function drawMustache(C, H, s, E) {
   const vis = ptsTop.filter(q => q.z > 0);
   if (vis.length < 3) return;
   const path = spline(wobble(ptsTop.concat(ptsBot), s * .015, 7, .08));
+  if (FACE_STYLE === 'iconic') { paint(path, C.facialCol || '#dcd6ce', { lw: s * .05 }); return; }
   paint(path, C.facialCol || '#dcd6ce', { lw: s * .045, after() {
     for (let k = -6; k <= 6; k++) { const a = headProj(H, k * .06, -.3, 1.05), b = headProj(H, k * .068, -.42, 1.06); brush([a, b], s * .02, 'rgba(120,110,100,.45)'); }
     g.fillStyle = 'rgba(80,60,60,.15)'; g.fillRect(H.x - s, ptsBot[3].y - s * .06, 2 * s, s * .2);
@@ -439,7 +483,7 @@ function drawPriyaBackHair(C, H, s, t, layer) {
     const bx = bun.x, by = bun.y - s * .1 * H.cc, r = s * .44;
     const bp = spline(wobble(ellPts(bx, by, r, r * .9, { n: 22, irr: .06, seed: 8 }), s * .02, 3, .05));
     paint(bp, C.hair, { b: { x: bx, y: by, r }, lw: s * .05, after() {
-      for (let k = 0; k < 9; k++) { const a = k * .7; brush(ellPts(bx, by, r * (.85 - k * .07), r * (.75 - k * .06), { a0: a, a1: a + 2.2, n: 8, irr: .05, seed: k }), s * .03, k % 2 ? C.hairDk : C.hairHi); }
+      for (let k = 0; k < 2; k++) { const a = .6 + k * 2.6; brush(ellPts(bx, by, r * (.7 - k * .2), r * (.6 - k * .17), { a0: a, a1: a + 2, n: 8, irr: 0, seed: k }), s * .03, C.hairDk); }
     } });
     // hair tie
     const ty = headProj(H, Math.PI * .96, .86, 1.04);
@@ -451,38 +495,31 @@ function drawPriyaBackHair(C, H, s, t, layer) {
   const path = spline(wobble(cap, s * .022, 5, .04));
   g.save();
   paint(path, C.hair, { b: { x: H.x, y: H.y - s * .3, r: s * 1.1 }, lw: s * .055, after() {
-    // strands following the sphere from crown to hairline
-    for (let i = 0; i < 46; i++) {
-      const phi = -Math.PI + (i + .5) / 46 * Math.PI * 2 + .02 * Math.sin(i * 7);
+    // a few static part lines (simple solid hair shape: no strands, no sheen)
+    for (let i = 0; i < 8; i++) {
+      const phi = -Math.PI + (i + .5) / 8 * Math.PI * 2;
       const e1 = PRIYA_HAIRLINE(phi);
-      const pts = [0, .35, .7, 1].map(u => headProj(H, phi + u * .12 * Math.sin(i), lerp(1.45, e1 + .03, u), 1.05 - u * .02));
-      if (pts[3].z < -.1 && pts[0].z < 0) continue;
-      brush(pts, s * (i % 3 ? .026 : .04), i % 4 === 0 ? C.hairHi : 'rgba(30,14,6,.55)', { min: .1 });
+      const pts = [0, .5, 1].map(u => headProj(H, phi, lerp(1.4, e1 + .12, u), 1.05 - u * .02));
+      if (pts[2].z < -.05 || pts[1].z < -.05) continue;
+      brush(pts, s * .03, 'rgba(30,14,6,.45)', { min: .1 });
     }
-    // sheen
-    const hl = headProj(H, -.35, .9, 1.06);
-    g.save(); g.translate(hl.x, hl.y); g.rotate(-.5); glow(0, 0, s * .55, '230,170,120', .25); g.restore();
   } });
   g.restore();
   // side locks in front of the ears + flyaways
   for (const d of [-1, 1]) {
     const a = headProj(H, d * 1.18, .2, 1.05), b = headProj(H, d * 1.27, -.15, 1.05), c = headProj(H, d * 1.2, -.42, 1.04);
     if (b.z < .05) continue;
-    const sway = Math.sin(t * 2.2 + d) * s * .015;
-    brush([a, b, { x: c.x + sway, y: c.y }], s * .1, C.hair, { min: .2 }); brush([a, b, { x: c.x + sway, y: c.y }], s * .03, C.hairDk, { min: .1 });
-  }
-  const fa = headProj(H, -.3, 1.1, 1.1);
-  if (fa.z > -.3) { brush([fa, { x: fa.x - s * .15, y: fa.y - s * .25 + Math.sin(t * 3) * s * .02 }, { x: fa.x - s * .05, y: fa.y - s * .4 }], s * .025, C.hairDk); }
+  }   // (iconic style: no side locks or flyaways; the hair is one solid static cap)
   if (bun.z >= 0) drawBun();
 }
 function drawOldBackHair(C, H, s, t, layer) {
   const brimPts = (R0 = 1.02) => {
     const outer = [], inner = [];
-    for (let i = 0; i <= 16; i++) { const u = -1.2 + i / 16 * 2.4, R = 1.04 + .46 * Math.pow(Math.cos(u * 1.2), 2); outer.push(headProj(H, u, .22 - .07 * Math.pow(Math.cos(u), 2), R)); }
-    for (let i = 16; i >= 0; i--) { const u = -1.2 + i / 16 * 2.4; inner.push(headProj(H, u, .27, 1.04)); }
+    for (let i = 0; i <= 16; i++) { const u = -1.2 + i / 16 * 2.4, R = 1.04 + .46 * Math.pow(Math.cos(u * 1.2), 2); outer.push(headProj(H, u, .32 - .09 * Math.pow(Math.cos(u), 2), R)); }
+    for (let i = 16; i >= 0; i--) { const u = -1.2 + i / 16 * 2.4; inner.push(headProj(H, u, .37 - .04 * Math.pow(Math.cos(u), 2), 1.04)); }
     return { outer, inner };
   };
-  const front = headProj(H, 0, .22, 1.5);
+  const front = headProj(H, 0, .3, 1.5);
   const drawBrim = () => {
     const { outer, inner } = brimPts();
     const path = spline(outer.concat(inner));
@@ -494,7 +531,6 @@ function drawOldBackHair(C, H, s, t, layer) {
   // grey hair tufts below the cap
   const hp = capPoly(H, OLD_HAIRLINE, 1.04, 1.06);
   paint(spline(wobble(hp, s * .06, 9, .14)), C.hair, { b: { x: H.x, y: H.y, r: s }, lw: s * .05, after() {
-    for (let i = 0; i < 40; i++) { const phi = -Math.PI + i / 40 * Math.PI * 2; const e1 = OLD_HAIRLINE(phi); const a = headProj(H, phi, e1 + .25, 1.05), b = headProj(H, phi + .04, e1 + .02, 1.05); if (b.z > -.2) brush([a, b], s * .03, 'rgba(120,112,104,.5)'); }
   } });
   // cap dome
   const cp = capPoly(H, OLD_CAPLINE, 1.08, 1.13);
@@ -505,7 +541,6 @@ function drawOldBackHair(C, H, s, t, layer) {
       const pts = [0, .5, 1].map(u => headProj(H, phi, lerp(1.45, OLD_CAPLINE(phi) + .02, u), 1.12));
       if (pts[2].z > -.1) { brush(pts, s * .035, 'rgba(20,20,25,.45)'); g.save(); g.setLineDash([s * .03, s * .03]); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = s * .014; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x + s * .03, q.y) : g.moveTo(q.x + s * .03, q.y)); g.stroke(); g.restore(); }
     }
-    const hl = headProj(H, -.5, .9, 1.1); glow(hl.x, hl.y, s * .5, '255,255,255', .12);
   } });
   const btn = headProj(H, 0, 1.5, 1.14);
   if (btn.z > 0) paint(ellPath(btn.x, btn.y, s * .09, s * .07, { n: 10, seed: 3 }), C.capDk, { lw: s * .03 });

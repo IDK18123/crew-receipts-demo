@@ -30,6 +30,17 @@ not change the master model, the motion rules or the lighting conventions.
 * A character's look never changes between shots unless the story calls for a wardrobe change,
   which then becomes a new kit.
 
+### Face style: iconic (series default, `FACE_STYLE = 'iconic'`)
+* A plain white round face (`FACE_WHITE`), with no ears, nose, blush, lashes, wrinkles or eye shine.
+* Eyes are dark ovals cut flat across the top by the lid. Blinks are a short line, and happy eyes are `^` arcs.
+* Brows are one short, thick, rounded stroke each (`ICONIC.browW`). They sit just above the eyes, or under a hat brim.
+* The mouth is a small line or shape. A mustache stands in for a resting mouth.
+* Expression comes only from lid height, lid slant, brow raise and angle, and mouth shape.
+
+### Hair
+* Hair is one solid, simple shape with at most a few static part lines. It has no strands, sheen, flyaways or side locks.
+* Hair never animates. It only follows the head's rotation.
+
 ## 2. Motion
 
 * **Walks:** `actor.walk(t, to, {speed, step})`. Feet are planted and driven by distance
@@ -54,6 +65,13 @@ Presets in `CAM`: `establishing`, `threeQuarter`, `ots`, `closeUp`, `overhead`, 
 * `move()` caps zoom at ±6% per shot. Operator `drift()` stays subtle. No move without a reason.
 * In 9:16 frames, keep foreground shoulders large but not covering more than ~45% of the frame.
 * Never let a set piece or actor sit within 40cm of the lens. If one does, move the camera.
+
+## 3b. Environments (`assets/dressing.js`)
+* Worlds are detailed and believable, while characters stay simple. Every location gets dressing at three depths: foreground, mid and background.
+* Build props from `box3` / `prism` (3D, face-culled, shaded from the scene key) so they hold up from any camera.
+* The kit includes `sedan`, `facade` (shopfront, awning, sign, lit windows, fire escape, blade sign), `streetTree`, `hydrant`, `parkingMeter`, `newsBox`, `chair` and `streetBeyond` (the full street seen through windows and doors).
+* Text on world planes uses `planeText` / `onPlane`. Choose `u` so the text reads left to right from the viewer's side.
+* Keep environment contrast and saturation below the characters', and never put dressing within 40cm of a lens.
 
 ## 4. Lighting
 

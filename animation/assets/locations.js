@@ -28,14 +28,19 @@ function room(cam, t, o = {}) {
     const win = cam.quad([[-250, 60, z0], [20, 60, z0], [20, 250, z0], [-250, 250, z0]]);
     g.save(); g.clip(win);
     const a = cam.p(-250, 250, 0), b = cam.p(-250, 60, 0);
-    g.fillStyle = lingrad(0, a.y, 0, b.y, ['#1b2350', '#3a3d6e', '#5a4f74']); g.fill(win);
-    onPlane(cam, [-250, 250, -400], [1, 0, 0], () => { g.globalAlpha = .9; skyline(-200, 700, 230, { seed: 12, col: '#141838', minH: 40, varH: 170, minW: 50, varW: 80, winS: 12 }); });
-    rain(t, 70, 4, { len: 30, col: 'rgba(200,210,255,.3)', speed: 1400 });
+    streetBeyond(cam, t);                                             // detailed street: facades, road, cars, lamps
+    // glass: faint reflections of the room
+    const r0 = cam.p(-250, 250, 0), r1 = cam.p(20, 60, 0);
+    g.fillStyle = 'rgba(230,240,235,.07)'; g.fill(win);
+    for (const [u, w] of [[.18, .05], [.27, .015], [.62, .04], [.7, .012]]) { const xa = lerp(r0.x, r1.x, u); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(xa, r0.y); g.lineTo(xa + (r1.x - r0.x) * w, r0.y); g.lineTo(xa + (r1.x - r0.x) * w - (r1.y - r0.y) * .35, r1.y); g.lineTo(xa - (r1.y - r0.y) * .35, r1.y); g.fill(); }
     g.restore();
     paint(win, 'rgba(0,0,0,0)', { lw: 6, ink: '#2a2a35' });
     for (const x of [-160, -70]) cam.line([x, 60, -.5], [x, 250, -.5], 5, '#33384a');
     onPlane(cam, [-235, 235, -1], [1, 0, 0], () => { g.font = '900 22px Inter'; g.fillStyle = 'rgba(255,230,170,.85)'; g.save(); g.scale(-1, 1); g.textAlign = 'right'; g.fillText('ELCYC NIPS', 0, 0); g.restore(); });
+    // window sill
+    box3(cam, [-256, 52, 0], [26, 60, 10], { front: '#e9e2cf', side: '#d4ccb6', top: '#f2ecdc' }, { lw: 2 });
   }
+  laundromatWalls(cam, t, { entrance: o.entrance });
   // decor on back wall
   onPlane(cam, [x0 + 40, 250, z1 - 1], [1, 0, 0], () => {
     // LOST SOCKS board with pinned odd socks (story foreshadowing)
@@ -57,6 +62,7 @@ function room(cam, t, o = {}) {
   }
   // floor
   const fl = tileFloor(cam, x0, x1, z0, z1, 40, ['#efe8d8', '#6aa79c'], { grout: '#8d8a7d', seed: 3 });
+  laundromatFloorDecals(cam);
   // floor sheen under lights
   for (const [lx, lz] of [[-150, 250], [100, 250], [-150, 600], [100, 600]]) { const c = cam.p(lx, 0, lz); if (c.z > 0) { g.save(); g.clip(fl); g.translate(c.x, c.y); g.scale(1, .35); glow(0, 0, c.s * 120, '255,250,230', .2); g.restore(); } }
   // furniture, sorted far → near
@@ -67,6 +73,7 @@ function room(cam, t, o = {}) {
   items.push({ x: 230, z: 70, d: () => caution(cam, 230, 70) });
   items.push({ x: -60, z: 880, d: () => vending(cam, 210, 870) });
   items.push({ x: 250, z: 880, d: () => { const p = cam.p(260, 0, 860); if (p.z > 0) pottedPlant(p.x, p.y, p.s * .9, 4); } });
+  for (const it of laundromatFloor(cam, t)) items.push(it);
   if (o.cat) items.push({ x: x0 + 34, z: 390, d: () => cat(cam, x0 + 30, 77, 390, t) });
   if (o.collect) { for (const it of items) if (cam.view(it.x, 50, it.z).Z > 20) o.collect.push({ at: [it.x, 50, it.z], draw: it.d }); return; }   // let the scene depth-sort furniture with actors
   items.sort((a, b) => cam.view(b.x, 0, b.z).Z - cam.view(a.x, 0, a.z).Z);
@@ -81,10 +88,8 @@ function doorQuad(cam) { return cam.quad([[60, 0, -.5], [150, 0, -.5], [150, 230
 // the open doorway: night street, rain and wet step beyond the frame
 function doorwayBack(cam, t) {
   const dq = doorQuad(cam);
-  g.save(); g.clip(dq); g.fillStyle = '#20264a'; g.fill(dq);
-  const sl = cam.p(60, 230, -200); if (sl.z > 0) glow(sl.x + 30, sl.y + 30, 260 * sl.s / 1.2, '255,190,110', .35);
-  const wet = cam.quad([[40, 0, -.6], [170, 0, -.6], [170, 40, -.6], [40, 40, -.6]]); g.fillStyle = 'rgba(30,34,60,.8)'; g.fill(wet);
-  rain(t, 60, 8, { len: 34, col: 'rgba(210,220,255,.35)' });
+  g.save(); g.clip(dq);
+  streetBeyond(cam, t, { rain: 40 });
   g.restore();
 }
 // glass door leaf swinging inward on its hinge, frame, and the spring bell
@@ -121,6 +126,7 @@ function counter(cam, o = {}) {
   g.restore();
   const top = wall3(cam, [[x0 - 6, h, z0 - 8], [x1 + 6, h, z0 - 8], [x1 + 6, h, z1 + 4], [x0 - 6, h, z1 + 4]], '#cfc6b4', { tex: TEX.concrete, texA: .35, lw: 3 });
   wall3(cam, [[x0 - 6, h - 5, z0 - 8], [x1 + 6, h - 5, z0 - 8], [x1 + 6, h, z0 - 8], [x0 - 6, h, z0 - 8]], '#9e9481', { lw: 2.5 });
+  if (o.dressing !== false) counterDressing(cam);
   if (o.props !== false) {
     const bp = cam.p(250, h, z0 + 22); if (bp.z > 0) bell(bp.x, bp.y, bp.s * .55, o.ring == null ? 2 : o.ring);
     const tj = cam.p(50, h, z0 + 28); if (tj.z > 0) tipJar(tj.x, tj.y, tj.s);
