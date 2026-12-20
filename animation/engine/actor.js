@@ -34,6 +34,7 @@ class Actor {
     this.id = id; this.C = CHARS[id];
     this.start = { pos: o.pos || [0, 0], heading: o.heading || 0 };
     this.moves = []; this.gazes = []; this.hands = { A: [], B: [] }; this.faces = []; this.extra = o.extra || {};
+    this.floor = o.floor || 0;          // world height of the surface the actor stands on (upper floors)
   }
   /* ---------- performance authoring ---------- */
   _end() { const m = this.moves[this.moves.length - 1]; if (!m) return { pos: this.start.pos, heading: this.start.heading, t: -1e9 }; return { pos: m.to, heading: m.headingEnd, t: m.t1 }; }
@@ -102,7 +103,7 @@ class Actor {
     const v = (m.prof(tau + .02) - m.prof(tau - .02)) / .04 * D;
     return { pos: p2, heading: hh, feet, speed: v, moving: true, q, fu, u, L };
   }
-  headWorld(t) { const b = this.body(t); return [b.pos[0], EYE_H, b.pos[1]]; }
+  headWorld(t) { const b = this.body(t); return [b.pos[0], EYE_H + this.floor, b.pos[1]]; }
   _target(tg, t) { if (!tg) return null; if (tg instanceof Actor) return tg.headWorld(t); if (typeof tg === 'function') return tg(t); return tg; }
   // desired gaze (relative yaw to body, pitch) at time t, before smoothing
   _gazeRaw(t) {
@@ -111,7 +112,7 @@ class Actor {
     if (!gz || !gz.target) return { yaw: 0, pitch: 0, head: 1 };
     const tp = this._target(gz.target, t), hx = b.pos[0], hz = b.pos[1];
     const yawW = headingOf(tp[0] - hx, tp[2] - hz), d = Math.hypot(tp[0] - hx, tp[2] - hz);
-    return { yaw: wrapA(yawW - b.heading), pitch: Math.atan2(tp[1] - EYE_H, d), head: gz.head, slow: gz.slow };
+    return { yaw: wrapA(yawW - b.heading), pitch: Math.atan2(tp[1] - EYE_H - this.floor, d), head: gz.head, slow: gz.slow };
   }
   gaze(t) {
     const conv = (K, f) => K.reduce((a, [tau, w]) => a + f(t - tau) * w, 0);
@@ -158,23 +159,23 @@ class Actor {
   // returns a scene drawable sorted by view depth
   drawable(cam, t, o = {}) {
     const b = this.body(t);
-    return { at: [b.pos[0], 80, b.pos[1]], draw: () => this.draw(cam, t, o) };
+    return { at: [b.pos[0], 80 + this.floor, b.pos[1]], draw: () => this.draw(cam, t, o) };
   }
   draw(cam, t, o = {}) {
     const b = this.body(t), C = this.C;
     const yawC = cam.yaw * D2R;
     const by = wrapA(Math.PI - b.heading + yawC);
-    const hip = cam.p(b.pos[0], 0, b.pos[1]);
+    const F = this.floor, hip = cam.p(b.pos[0], F, b.pos[1]);
     const s = HR * hip.s;
     const gz = this.gaze(t);
     const hy = wrapA(by - gz.headYaw);
-    const camH = cam.pos.y - EYE_H, dist = Math.hypot(cam.pos.x - b.pos[0], cam.pos.z - b.pos[1]);
+    const camH = cam.pos.y - EYE_H - F, dist = Math.hypot(cam.pos.x - b.pos[0], cam.pos.z - b.pos[1]);
     const ce = Math.atan2(camH, dist);
     // feet: lifted foot targets and their ground points
-    const fp = b.feet.map(f => cam.p(f.p[0], f.lift * GAIT.lift, f.p[1]));
-    const gp = b.feet.map(f => cam.p(f.p[0], 0, f.p[1]));
+    const fp = b.feet.map(f => cam.p(f.p[0], F + f.lift * GAIT.lift, f.p[1]));
+    const gp = b.feet.map(f => cam.p(f.p[0], F, f.p[1]));
     // world shadow from the set's key light, then the character
-    if (!o.noShadow) groundShadow(cam, b.pos[0], b.pos[1], 34, 26, .3, { h: 150 });
+    if (!o.noShadow) groundShadow(cam, b.pos[0], b.pos[1], 34, 26, .3, { h: 150, y: F });
     const Pz = {
       x: hip.x, y: hip.y, s, by, hy, ce, hp: -gz.headPitch * .7, moving: b.moving,
       fA: fp[0], fB: fp[1], gndA: gp[0], gndB: gp[1], liftA: b.feet[0].lift, liftB: b.feet[1].lift,

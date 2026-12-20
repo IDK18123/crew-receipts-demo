@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await Promise.all([...Array(N)].map(async (_, w) => {
     const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
     p.on('pageerror', e => console.log('PAGEERR', w, e.message));
-    await p.goto('file://' + require('path').resolve(__dirname, '..', 'one-sock.html') + '?render' + (process.env.Q || '')); await p.evaluate(() => window.ready);
+    await p.goto('file://' + require('path').resolve(__dirname, '..', (process.env.PAGE || 'one-sock.html')) + '?render' + (process.env.Q || '')); await p.evaluate(() => window.ready);
     for (let f = f0 + w * per; f < Math.min(f1, f0 + (w + 1) * per); f++) {
       const d = await p.evaluate(t => { draw(t); return document.getElementById('c').toDataURL('image/jpeg', 0.96); }, f / FPS);
       fs.writeFileSync(`${out}/f${String(f).padStart(5, '0')}.jpg`, Buffer.from(d.split(',')[1], 'base64'));

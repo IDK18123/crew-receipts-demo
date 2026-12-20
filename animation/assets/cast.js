@@ -27,3 +27,29 @@ defineCharacter('old', {
     browCol: '#6e6760', browHi: '#e7e2da', facialCol: '#a39b91', browEl: .23,
   },
 });
+
+/* ---------- The Simulation Error ---------- */
+defineCharacter('narrator', {          // the protagonist ("I")
+  seed: 21, hairStyle: 'short', top: 'tee', age: 'adult', brows: 'fine', lid: .8, shoeStyle: 'sneaker',
+  palette: {
+    skin: '#fbf8f3', skinSh: 'rgba(160,100,90,0.2)',
+    hair: '#4a3324', hairDk: '#2b1d14', hairHi: 'rgba(180,130,90,.4)', browCol: '#2b1d14',
+    shirt: '#8c939c', shirtDk: '#6b727b', pants: '#3b3f48', pantsDk: '#2a2d34', shoe: '#e6e2d9', shoeDk: '#9aa0a8',
+  },
+});
+defineCharacter('coffee', {            // the woman who drops her coffee at 8:42
+  seed: 33, hairStyle: 'bob', top: 'coat', age: 'adult', brows: 'fine', lid: .82, shoeStyle: 'leather',
+  palette: {
+    skin: '#fbf8f3', skinSh: 'rgba(160,100,90,0.2)',
+    hair: '#2c2321', hairDk: '#181211', hairHi: 'rgba(120,100,90,.4)', browCol: '#181211',
+    coat: '#c39a6b', coatDk: '#8f6a43', shirt: '#b8453a', pants: '#2f3241', pantsDk: '#212331', shoe: '#3a2a24', shoeDk: '#22180f',
+  },
+});
+defineCharacter('helper', {            // the man who helps her, every time
+  seed: 45, hairStyle: 'short', top: 'suit', age: 'adult', brows: 'fine', facial: 'glasses', lid: .78, shoeStyle: 'leather',
+  palette: {
+    skin: '#fbf8f3', skinSh: 'rgba(160,100,90,0.2)',
+    hair: '#6f6c69', hairDk: '#4a4846', hairHi: 'rgba(220,220,220,.4)', browCol: '#3a3836', frameCol: '#1d1512',
+    jacket: '#4a505b', shirt: '#f1efe9', tie: '#7a2a2e', pants: '#3f444e', pantsDk: '#2c3038', shoe: '#2a201c', shoeDk: '#160f0c',
+  },
+});
