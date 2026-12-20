@@ -121,3 +121,111 @@ TOPS['suit'] = {
     } });
   },
 };
+
+/* ============================== STICK BUILD ==============================
+   A second body type (C.build = 'stick'): the same head, face and rig, drawn
+   with thin ink limbs, solid mitten hands, a rounded bean torso and no neck.
+   Proportions come from the character record (torsoLen, hipW, shoulderW ...). */
+const STICK_INK = '#1b1513';
+function drawStickLeg(C, R, L) {
+  const s = R.s, far = L.z < -.05 && R.lat > .25, col = far ? '#2a2321' : STICK_INK;
+  const knee = R.p.moving ? L.knee : mix2(mix2(L.hip, L.ankle, .5), L.knee, .25);
+  brush([L.hip, knee, L.ankle], s * (C.limbW || .1), col, { raw: true, min: 1 });
+  // flat little foot pointing where the body faces (slight outward splay when seen from the front)
+  const fx = R.sb, lat = R.lat, splay = (1 - lat) * L.d * -.55 * (R.cb >= 0 ? 1 : -1);
+  const dirx = Math.abs(fx) > .15 ? Math.sign(fx) : (splay >= 0 ? 1 : -1);
+  const fl = lerp(.2, .42, Math.max(lat, Math.abs(splay))) * s, fh = .1 * s;
+  const gy = L.ankle.y + MASTER.ankleH * s;
+  brush([L.ankle, { x: L.ankle.x, y: gy - fh * .6 }], s * (C.limbW || .1), col, { raw: true, min: 1 });
+  const cx = L.ankle.x + dirx * fl * .55, cy = gy - fh * .5;
+  const fp = ellPath(cx, cy, fl * .78, fh * .62, { n: 16, irr: .04, seed: L.d + 40 });
+  g.fillStyle = col; g.fill(fp);
+}
+function drawStickArm(C, R, A, far) {
+  const s = R.s;
+  brush([A.sh, A.el, A.wr], s * (C.armW || .085), far ? '#2a2321' : STICK_INK, { raw: true, min: 1 });
+}
+TOPS['vest-bean'] = {
+  arm() {},
+  torso(C, R, F) {
+    const { s, wF, T, tl, back, cx, cy } = F;
+    const ctr = R.sb * .2 * s;
+    const X = x => x * s * wF * (C.bodyW || 1);
+    const pts = [
+      T(X(-.28), -tl - .12 * s), T(X(-.5), -tl + .04 * s), T(X(-.6), -tl + .34 * s), T(X(-.66), -tl * .42),
+      T(X(-.66), -.02 * s), T(X(-.55), .2 * s), T(X(-.3), .32 * s), T(0, .35 * s),
+      T(X(.3), .32 * s), T(X(.55), .2 * s), T(X(.66), -.02 * s), T(X(.66), -tl * .42),
+      T(X(.6), -tl + .34 * s), T(X(.5), -tl + .04 * s), T(X(.28), -tl - .12 * s), T(0, -tl - .16 * s),
+    ];
+    const body = shape(pts, { wob: s * .01, step: s * .22, seed: C.seed });
+    F.body = body;
+    paint(body, C.shirt, { b: { x: cx, y: cy, r: 1.2 * s }, tex: TEX.fabric, texA: .35, texO: { scale: s / 80 }, lw: s * MASTER.line.body, after() {
+      g.save(); g.clip(body);
+      const vest = side => {   // side: -1 left panel, +1 right panel; back: one full panel
+        const inner = back ? -1.2 * s : .36 * s;
+        const q = back ? [T(X(-1.2), -tl - .3 * s), T(X(1.2), -tl - .3 * s), T(X(1.2), .02 * s), T(X(-1.2), .02 * s)]
+          : [T(ctr + side * (inner + .02 * s), -tl - .3 * s), T(ctr + side * (inner + .04 * s) * wF, -tl * .5), T(ctr + side * inner * wF * 1.1, .0 * s), T(side * 1.3 * s, .0 * s), T(side * 1.3 * s, -tl - .3 * s)];
+        const vp = shape(q, { wob: s * .006, step: s * .2, seed: side + 12 });
+        g.fillStyle = C.vest; g.fill(vp);
+        g.save(); g.clip(vp); g.globalAlpha = .55;       // soft shading toward the far edge
+        const gr = g.createLinearGradient(cx - s, 0, cx + s, 0); gr.addColorStop(0, LIGHT.x < 0 ? 'rgba(255,250,220,.25)' : C.vestDk); gr.addColorStop(1, LIGHT.x < 0 ? C.vestDk : 'rgba(255,250,220,.25)');
+        g.fillStyle = gr; g.fillRect(cx - 2 * s, cy - 2 * s, 4 * s, 4 * s); g.restore();
+        g.lineWidth = s * .035; g.strokeStyle = STICK_INK; g.stroke(vp);
+      };
+      if (back) vest(0); else { vest(-1); vest(1); }
+      g.restore();
+      if (!back) {
+        // placket + buttons + collar points
+        brush([T(ctr, -tl - .05 * s), T(ctr, -.02 * s)], s * .025, 'rgba(0,0,0,.55)', { raw: true, min: 1 });
+        for (let k = 0; k < 4; k++) { const b = T(ctr + .05 * s, -tl * .72 + k * tl * .22); g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(b.x, b.y, s * .03, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(b.x - s * .008, b.y - s * .008, s * .014, 0, 7); g.fill(); }
+        for (const d of [-1, 1]) {
+          const n0 = T(ctr, -tl - .1 * s);
+          const c = shape([add(n0, { x: d * .02 * s, y: 0 }), add(n0, { x: d * .26 * s * wF, y: -.04 * s }), add(n0, { x: d * .1 * s * wF, y: .2 * s })], { wob: s * .004, step: s * .06, seed: d + 21 });
+          paint(c, shade(C.shirt, 1.25), { lw: s * .028 });
+        }
+        brush([T(ctr - .3 * s * wF, -tl * .2), T(ctr - .18 * s * wF, -.05 * s)], s * .025, 'rgba(0,0,0,.35)');
+      }
+    } });
+  },
+};
+/* ---------- hair: messy short spikes (static) ---------- */
+const MESSY_HAIRLINE = (() => { const base = knots([[0, .6], [.6, .56], [1.0, .45], [1.3, .26], [1.5, .1], [1.75, .06], [2.4, -.25], [Math.PI, -.5]]);
+  return phi => base(phi) + (Math.abs(phi) < 1.25 ? .06 * Math.pow(Math.abs(((phi * 7 + 10.3) % 2) - 1), 2.5) - .02 : 0); })();
+function drawMessyHair(C, H, s, t, layer) {
+  if (layer === 'behind') return;
+  const cap = capPoly(H, MESSY_HAIRLINE, 1.03, 1.05, 160);
+  // densify, then push the crown silhouette out into irregular spikes
+  const dense = [];
+  for (let i = 0; i < cap.length; i++) { const a = cap[i], b = cap[(i + 1) % cap.length]; dense.push(a, mix2(a, b, .5)); }
+  const spk = dense.map(q => {
+    const dx = q.x - H.x, dy = q.y - H.y, r = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+    if (r < s * .985) return q;
+    const tri = Math.abs(((ang * 9 + C.seed) % 1 + 1) % 1 - .5) * 2;      // 0..1 sawtooth → spikes
+    const upw = clamp(-Math.sin(ang) * 1.1 + .25);                           // spikes stand up on the crown, lie flat at the sides
+    const k = s * (.01 + .2 * Math.pow(1 - tri, 2.6) * upw * (.4 + .6 * hash2(Math.floor(ang * 9), C.seed, 3)));
+    const lean = .35 * upw;                                                // tips lean back a little
+    return { x: q.x + (dx / r * Math.cos(lean) + dy / r * Math.sin(lean)) * k, y: q.y + dy / r * k };
+  });
+  paint(poly(spk), C.hair, { b: { x: H.x, y: H.y - s * .5, r: s * 1.1 }, lw: s * .05, after() {
+    for (let i = 0; i < 7; i++) {            // a few static strand strokes
+      const phi = -1.25 + i * .42, e1 = MESSY_HAIRLINE(phi);
+      const pts = [0, .5, 1].map(u => headProj(H, phi - u * .12, lerp(1.3, e1 + .12, u), 1.07));
+      if (pts[2].z < 0 || pts[1].z < 0) continue;
+      brush(pts, s * .028, C.hairDk, { min: .1 });
+    }
+  } });
+}
+HAIR_STYLES['messy'] = { hairline: MESSY_HAIRLINE, shadowLine: MESSY_HAIRLINE, draw: drawMessyHair };
+/* ---------- facial: curled handlebar mustache + chin goatee ---------- */
+FACIAL['handlebar-goatee'] = (C, H, s, E) => {
+  const col = C.facialCol || C.hair;
+  const smile = E.mouth === 'smile' || E.mouth === 'grin' ? .03 : 0;
+  for (const d of [-1, 1]) {
+    const q = [[.02, -.3], [.1, -.29], [.2, -.31], [.27, -.29], [.31, -.23], [.35, -.2], [.355, -.25], [.32, -.33], [.25, -.38], [.15, -.39], [.06, -.375], [.02, -.36]]
+      .map(([u, e]) => headProj(H, d * u, e + smile * u * 1.5, 1.04));
+    if (q.filter(p => p.z > 0).length < 6) continue;
+    paint(spline(wobble(q, s * .006, d + 50, .05)), col, { lw: s * .03 });
+  }
+  const gq = [[0, -.62], [.06, -.64], [.065, -.72], [.03, -.8], [0, -.84], [-.03, -.8], [-.065, -.72], [-.06, -.64]].map(([u, e]) => headProj(H, u, e, 1.02));
+  if (gq.filter(p => p.z > 0).length > 5) paint(spline(gq), col, { lw: s * .03 });
+};

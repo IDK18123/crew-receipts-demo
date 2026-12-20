@@ -130,7 +130,7 @@ function buildRig(C, Pz, t) {
   const M = MASTER, s = p.s, seed = C.seed;
   const sb = Math.sin(p.by), cb = Math.cos(p.by), lat = Math.abs(sb);
   const fwd = { x: sb, y: cb * .2 };                      // screen direction of "forward"
-  const torso = M.torso.len * s, ankle = M.ankleH * s;
+  const torso = (C.torsoLen ?? M.torso.len) * s, ankle = M.ankleH * s;
   // legacy procedural walk (actors supply planted feet instead)
   let bob = 0, sway = 0, ph = p.walk;
   if (ph != null && !p.fA) { bob = -(1 - Math.abs(Math.sin(ph))) * .1 * s + .05 * s; sway = Math.sin(ph) * .04 * s * (1 - lat); }
@@ -138,11 +138,11 @@ function buildRig(C, Pz, t) {
   // idle: breathing + slow weight shift between feet
   const breath = Math.sin(t * 1.7 + seed) * M.breath * s * p.breath;
   const shift = p.idle * n1(t * .23, seed + 9) * .05 * s * (ph == null && !p.moving ? 1 : 0);
-  const hip = { x: p.x + sway + shift * (1 - lat * .6) + (p.hipOff || 0) * s, y: p.y - HIP_H * s * (1 - p.crouch * .22) + bob + p.crouch * .1 * s };
+  const hip = { x: p.x + sway + shift * (1 - lat * .6) + (p.hipOff || 0) * s, y: p.y - (C.build === 'stick' ? (LEG_LEN * .996 + MASTER.ankleH) : HIP_H) * s * (1 - p.crouch * .22) + bob + p.crouch * .1 * s };
   // ground-contact targets → ankle joints; lower the hips if a foot would be out of reach
   const gA = p.fA, gB = p.fB;
   const ankA = gA ? { x: gA.x, y: gA.y - ankle } : null, ankB = gB ? { x: gB.x, y: gB.y - ankle } : null;
-  const hipW = M.torso.hipW * s;
+  const hipW = (C.hipW ?? M.torso.hipW) * s;
   if (ankA || ankB) {
     const reach = LEG_LEN * s * .992;
     for (const [an, d] of [[ankA, -1], [ankB, 1]]) if (an) {
@@ -154,12 +154,12 @@ function buildRig(C, Pz, t) {
   const lean = p.lean + (ph != null ? .05 * sb : 0) + n1(t * .35, seed) * .012 + shift / s * -.08;
   const up = rot({ x: 0, y: -1 }, lean);
   const chest = add(hip, up, torso - breath * .5);
-  const neck = add(chest, up, M.neck.len * s);
+  const neck = add(chest, up, (C.neckLen ?? M.neck.len) * s);
   const hyaw = p.hy == null ? p.by : p.hy;
   const tilt = p.tilt + n1(t * .5, seed + 4) * .03 * p.idle + (ph != null ? Math.sin(ph * 2 - .7) * .02 : 0) + shift / s * .25;
-  const headC = add(add(neck, rot({ x: 0, y: -1 }, lean + tilt), (1.02 - p.hp * .06) * s), p.headOff || { x: 0, y: 0 });
+  const headC = add(add(neck, rot({ x: 0, y: -1 }, lean + tilt), ((C.headUp ?? 1.02) - p.hp * .06) * s), p.headOff || { x: 0, y: 0 });
   // shoulders / hips on a rotating body cylinder
-  const hw = M.torso.shoulderW * s;
+  const hw = (C.shoulderW ?? M.torso.shoulderW) * s;
   const sh = [-1, 1].map(d => { const a = d * Math.PI / 2 + p.by; return { d, x: Math.sin(a), z: Math.cos(a) }; });
   // sh[0] = anatomical right (screen-left at by=0); shoulders rise/fall slightly with breathing & weight
   const shoulders = sh.map(o => ({ ...add(chest, rot({ x: o.x * hw * (1 - .18 * lat), y: .2 * s + o.z * -.04 * s + o.d * shift * .25 }, lean)), z: o.z, d: o.d }));
@@ -172,7 +172,7 @@ function buildRig(C, Pz, t) {
       const st = Math.sin(q) * p.stride * s, lift = Math.max(0, Math.cos(q)) * .32 * s;
       foot = { x: hp.x * .55 + p.x * .45 + fwd.x * st + (hp.x - hip.x) * .2, y: p.y - ankle + fwd.y * st * 1.6 - lift };
     } else if (!foot) foot = { x: p.x + (hp.x - hip.x) * 1.05 + (p.stance || 0) * (i ? 1 : -1) * s + shift * .3, y: p.y - ankle + (i === 0 ? 1 : -1) * cb * .03 * s };
-    const r = ik2(hp, foot, M.leg.thigh * s, M.leg.shin * s, fwd.x || fwd.y ? fwd : { x: 0, y: 1 }, Math.max(.22, lat));
+    const r = ik2(hp, foot, M.leg.thigh * s, M.leg.shin * s, fwd.x || fwd.y ? fwd : { x: 0, y: 1 }, C.build === 'stick' ? Math.max(.12, lat * .7) : Math.max(.22, lat));
     return { hip: hp, knee: r.m, ankle: r.e, z: hp.z, d: hp.d, lift: i === 0 ? (p.liftA || 0) : (p.liftB || 0) };
   });
   // arms
@@ -196,6 +196,7 @@ function buildRig(C, Pz, t) {
 
 /* ---------- body parts ---------- */
 function drawLeg(C, R, L) {
+  if (C.build === 'stick') return drawStickLeg(C, R, L);
   const s = R.s, far = L.z < -.05 && R.lat > .25;
   const pc = far ? C.pantsDk : C.pants;
   const path = tube([L.hip, L.knee, L.ankle], MASTER.leg.r.map(r => r * s), { seed: L.d + 5 });
@@ -238,17 +239,26 @@ function drawHand(C, R, A, far) {
   const ang = A.ang != null ? A.ang : Math.atan2(dir.y, dir.x);
   // thumb side: towards body front
   const flip = (A.d * (R.cb >= 0 ? 1 : -1) * (dir.y >= 0 ? 1 : -1)) > 0 ? 1 : -1;
-  g.save(); g.translate(w.x, w.y); g.rotate(ang); g.scale(s * MASTER.hand, s * MASTER.hand * flip);
-  const sk = far ? shade(C.skin, .88) : C.skin;
+  g.save(); g.translate(w.x, w.y); g.rotate(ang); g.scale(s * MASTER.hand * (C.handK || 1), s * MASTER.hand * (C.handK || 1) * flip);
+  const sk = C.handCol ? (far ? shade(C.handCol, .9) : C.handCol) : far ? shade(C.skin, .88) : C.skin;
+  const HINK = C.handLine || INK;
   const pose = A.pose;
   let palm;
+  if (C.build === 'stick') {   // solid mitten: round palm + thumb, no detail lines
+    const up = pose === 'open' || pose === 'wave';
+    const pm = ellPath(.2, .01, .2, .17, { seed: 4, irr: .04, n: 18 });
+    const th = ellPath(up ? .16 : .2, up ? -.2 : -.15, .07, .1, { seed: 6, irr: .04, n: 12 });
+    g.fillStyle = sk; g.fill(pm); g.fill(th);
+    g.lineWidth = .025; g.strokeStyle = HINK; g.save(); g.clip(pm); g.stroke(th); g.restore();
+    g.restore(); return;
+  }
   if (pose === 'fist' || pose === 'grip' || pose === 'point') palm = ellPath(.2, 0, .22, .19, { seed: 4, irr: .06, n: 16 });
   else if (pose === 'pinch') palm = shape([P(-.02, -.12), P(.26, -.16), P(.42, -.06), P(.44, .05), P(.3, .15), P(0, .13)], { wob: .01, step: .08, seed: 5 });
   else if (pose === 'rest') palm = shape([P(-.02, -.13), P(.26, -.16), P(.44, -.1), P(.5, .02), P(.42, .14), P(.24, .16), P(.04, .13)], { wob: .012, step: .08, seed: 7 });
   else palm = shape([P(-.02, -.13), P(.28, -.17), P(.52, -.12), P(.6, -.02), P(.58, .1), P(.42, .17), P(.1, .15), P(-.02, .12)], { wob: .012, step: .08, seed: 6 });
   g.fillStyle = sk; g.fill(palm);
   g.fillStyle = 'rgba(190,110,90,.16)'; g.save(); g.clip(palm); g.fillRect(-.2, .03, 1, .4); g.restore();
-  g.lineWidth = .05; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(palm);
+  g.lineWidth = .05; g.strokeStyle = HINK; g.lineJoin = 'round'; g.stroke(palm);
   // thumb
   const th = pose === 'fist' || pose === 'grip' || pose === 'point' ? shape([P(.12, -.12), P(.3, -.2), P(.38, -.12), P(.26, -.05)], { wob: .01, step: .06 })
     : pose === 'pinch' ? shape([P(.1, -.12), P(.36, -.26), P(.5, -.2), P(.42, -.12), P(.24, -.06)], { wob: .01, step: .06 })
@@ -259,12 +269,13 @@ function drawHand(C, R, A, far) {
   if (pose === 'open' || pose === 'wave') { for (const y of [-.05, .04]) { g.beginPath(); g.moveTo(.42, y); g.quadraticCurveTo(.52, y + .01, .58, y + .005); g.stroke(); } }
   if (pose === 'fist' || pose === 'grip') { for (const y of [-.06, .02, .1]) { g.beginPath(); g.arc(.34, y, .05, -1.2, 1.2); g.stroke(); } }
   if (pose === 'pinch') { g.beginPath(); g.moveTo(.3, .02); g.quadraticCurveTo(.4, .0, .43, -.04); g.stroke(); }
-  if (pose === 'point') { const f = shape([P(.3, -.11), P(.66, -.1), P(.7, -.04), P(.66, .0), P(.3, .0)], { wob: .006, step: .06, seed: 8 }); g.fillStyle = sk; g.fill(f); g.lineWidth = .045; g.strokeStyle = INK; g.stroke(f); }
+  if (pose === 'point') { const f = shape([P(.3, -.11), P(.66, -.1), P(.7, -.04), P(.66, .0), P(.3, .0)], { wob: .006, step: .06, seed: 8 }); g.fillStyle = sk; g.fill(f); g.lineWidth = .045; g.strokeStyle = HINK; g.stroke(f); }
   g.restore();
 }
 
 function drawArm(C, R, A) {
   const s = R.s, far = A.z < -.15 && R.lat > .2;
+  if (C.build === 'stick') { drawStickArm(C, R, A, far); if (A.prop) A.prop(A, R); drawHand(C, R, A, far); if (A.propFront) A.propFront(A, R); return; }
   TOPS[C.top].arm(C, R, A, far);
   // elbow crease when bent
   const a1 = Math.atan2(A.el.y - A.sh.y, A.el.x - A.sh.x), a2 = Math.atan2(A.wr.y - A.el.y, A.wr.x - A.el.x);
@@ -287,7 +298,7 @@ function torsoFrame(C, R) {
   const wF = 1 - .32 * lat;
   const hw = T0.chestHW * s * wF, waist = T0.waistHW * s * wF, hipw = T0.hipHW * s * wF;
   const T = (x, y) => add(R.hip, rot({ x, y }, R.lean));
-  const tl = T0.len * s, belly = C.ageK.belly * s;
+  const tl = (C.torsoLen ?? T0.len) * s, belly = C.ageK.belly * s;
   const pts = [
     T(-hw * .45, -tl - .04 * s), T(-hw * .86, -tl + .12 * s), T(-hw * 1.0, -tl + .4 * s),
     T(-waist - (sb < 0 ? belly : 0) * lat, -tl * .5), T(-hipw, -.05 * s), T(-hipw * .9, .16 * s),
@@ -305,11 +316,13 @@ function drawHead(C, R, E) {
   const H = Hd;
   g.save();
   g.translate(H.x, H.y); g.rotate(H.tilt * .6); g.translate(-H.x, -H.y);
-  // neck
+  // neck (stick build: the head sits straight on the body)
+  if (C.build !== 'stick') {
   const nk = tube([add(R.neck, { x: 0, y: .12 * s }), { x: H.x, y: H.y + .7 * s }], MASTER.neck.r.map(r => r * s), { seed: 2 });
   paint(nk, C.skin, { lw: s * .045 });
   rimPass(nk, s / 140);
   g.save(); g.clip(nk); g.fillStyle = 'rgba(120,60,60,.28)'; g.fillRect(H.x - s, H.y + .6 * s, 2 * s, .4 * s); g.restore();
+  }
 
   const HS = HAIR_STYLES[C.hairStyle], hairBackFn = HS.draw, MF = MASTER.face, MH = MASTER.head;
   hairBackFn(C, H, s, t, 'behind');
@@ -352,9 +365,9 @@ function drawFaceIconic(C, H, E, s, t) {
   const bl = E.noBlink ? 0 : blinkAt(t, C.seed + (E.blinkSeed || 0));
   const look = E.look || { x: 0, y: 0 };
   for (const d of [-1, 1]) {
-    const eye = headProj(H, d * MF.eyeAz + look.x * .05, MF.eyeEl + look.y * .03);
+    const eye = headProj(H, d * (C.eyeAz ?? MF.eyeAz) + look.x * .05, (C.eyeEl ?? MF.eyeEl) + look.y * .03);
     if (eye.z < .12) continue;
-    const fx = clamp(eye.f, .2, 1), rx = s * I.eyeRx * fx, ry = s * I.eyeRy * (H.cc * .9 + .1);
+    const fx = clamp(eye.f, .2, 1), rx = s * (C.eyeRx ?? I.eyeRx) * fx, ry = s * (C.eyeRy ?? I.eyeRy) * (H.cc * .9 + .1);
     const lidOpen = (d < 0 ? (E.lidA ?? E.lid) : (E.lidB ?? E.lid)) ?? C.lid;
     const open = lidOpen * (1 - bl);
     if (E.eyes === 'happy') { brush([{ x: eye.x - rx * 1.2, y: eye.y + ry * .2 }, { x: eye.x, y: eye.y - ry * .5 }, { x: eye.x + rx * 1.2, y: eye.y + ry * .2 }], s * .07, I.ink); continue; }
@@ -368,13 +381,15 @@ function drawFaceIconic(C, H, E, s, t) {
     g.fillStyle = FACE_WHITE;
     g.beginPath(); g.moveTo(eye.x - rx * 1.5, ly - slant * ry); g.lineTo(eye.x + rx * 1.5, ly + slant * ry); g.lineTo(eye.x + rx * 1.5, top - ry); g.lineTo(eye.x - rx * 1.5, top - ry); g.closePath(); g.fill();
     g.restore();
+    if (C.lidLine) { const k = 1.25; brush([{ x: eye.x - rx * k, y: ly - slant * ry * k + ry * .08 }, { x: eye.x, y: ly - ry * .1 }, { x: eye.x + rx * k, y: ly + slant * ry * k + ry * .08 }], s * C.lidLine, I.ink, { raw: true, min: 1 }); }
   }
   // brows: one short, thick, rounded stroke each
   for (const d of [-1, 1]) {
     const raise = (d < 0 ? E.bA : E.bB) ?? E.b ?? 0, ang = (d < 0 ? E.aA : E.aB) ?? E.a ?? 0;
-    const pts = [-1, 1].map(k => { const inner = k * d < 0; return headProj(H, d * MF.browAz + k * I.browHalf, (C.browEl ?? I.browEl) + raise * .1 + (inner ? ang * .07 : -ang * .03), 1.01); });
-    if (pts[0].z < .1 && pts[1].z < .1) continue;
-    brush(pts, s * I.browW, C.browCol || C.hairDk || I.ink, { raw: true, min: 1 });
+    const ks = C.browArch ? [-1, 0, 1] : [-1, 1];
+    const pts = ks.map(k => { const inner = k * d < 0; return headProj(H, d * MF.browAz + k * (C.browHalf ?? I.browHalf), (C.browEl ?? I.browEl) + raise * .1 + (k === 0 ? (C.browArch || 0) : inner ? ang * .07 : -ang * .03), 1.01); });
+    if (pts[0].z < .1 && pts[pts.length - 1].z < .1) continue;
+    brush(pts, s * (C.browW ?? I.browW), C.browCol || C.hairDk || I.ink, { raw: true, min: 1 });
   }
   // a mustache stands in for a resting mouth (like the reference); expressive mouths still show beneath it
   const m = E.mouth || 'neutral';
@@ -439,11 +454,11 @@ function drawFaceDetailed(C, H, E, s, t) {
   if (C.facial) FACIAL[C.facial](C, H, s, E);
 }
 function drawMouth(C, H, E, s) {
-  const m = E.mouth || 'neutral', mo = E.mo == null ? .5 : E.mo;
-  const e0 = MASTER.face.mouthEl;
+  const m = E.mouth || C.mouth || 'neutral', mo = E.mo == null ? .5 : E.mo;
+  const e0 = C.mouthEl ?? MASTER.face.mouthEl;
   const pt = (u, e, R = 1) => headProj(H, u, e, R);
   const c = pt(0, e0); if (c.z < .1) return;
-  const W0 = ({ smile: .3, grin: .3, open: .22, o: .09, frown: .22, smirk: .24, talk: .2, neutral: .16, flat: .2 }[m] || .2) * (FACE_STYLE === 'iconic' ? .72 : 1);
+  const W0 = ({ smile: .3, grin: .3, open: .22, o: .09, frown: .22, smirk: .24, talk: .2, neutral: .16, flat: .2 }[m] || .2) * (FACE_STYLE === 'iconic' ? .72 : 1) * (C.mouthK || 1);
   const line = f => [-1, -.5, 0, .5, 1].map(u => pt(u * W0, e0 + f(u)));
   if (FACE_STYLE === 'iconic' && m === 'o') { const p = ellPath(c.x, c.y + s * .02, s * .055 * clamp(c.f, .4, 1), s * .07 * (.6 + mo * .6), { seed: 5, irr: .03, n: 14 }); g.fillStyle = ICONIC.eye; g.fill(p); return; }
   if (m === 'neutral' || m === 'flat') brush(line(u => .012 * u * u), s * .055, INK);

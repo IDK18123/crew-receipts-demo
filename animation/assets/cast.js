@@ -53,3 +53,16 @@ defineCharacter('helper', {            // the man who helps her, every time
     jacket: '#4a505b', shirt: '#f1efe9', tie: '#7a2a2e', pants: '#3f444e', pantsDk: '#2c3038', shoe: '#2a201c', shoeDk: '#160f0c',
   },
 });
+
+/* ---------- series lead (stick build): smug, hi-vis vest, handlebar mustache ---------- */
+defineCharacter('vest', {
+  seed: 57, build: 'stick', hairStyle: 'messy', top: 'vest-bean', age: 'adult', facial: 'handlebar-goatee', lid: .5, lidLine: .06,
+  torsoLen: 1.45, bodyW: 1.12, hipW: .2, shoulderW: .56, neckLen: 0, headUp: .78, limbW: .1, armW: .085,
+  browArch: .07, browHalf: .2, browW: .055, browEl: .34, eyeAz: .4, eyeEl: .06, eyeRx: .14, eyeRy: .14, mouthEl: -.47, mouth: 'smirk', mouthK: .9, handK: 1,
+  palette: {
+    skin: '#fbf8f3', skinSh: 'rgba(160,100,90,0.2)', handCol: '#1b1513', handLine: '#2e2522',
+    hair: '#3b2618', hairDk: '#1f130b', hairHi: 'rgba(180,130,90,.4)', browCol: '#1d1512', facialCol: '#3e2718',
+    shirt: '#2b2a2d', shirtDk: '#1c1b1e', vest: '#f2c12e', vestDk: '#b98c10',
+    pants: '#1b1513', pantsDk: '#1b1513', shoe: '#1b1513', shoeDk: '#1b1513',
+  },
+});
