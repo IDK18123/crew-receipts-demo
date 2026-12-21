@@ -95,4 +95,15 @@ $F -f lavfi -i "aevalsrc='0.35*sin(2*PI*(45*t+1.2*t*t))+0.2*sin(2*PI*(67*t+1.8*t
    -filter_complex "[1]lowpass=f=300[n];[0][n]amix=inputs=2:normalize=0,volume='0.2+0.8*t/15':eval=frame,afade=t=in:d=2" \
    -ac 2 riser.wav
 
+# ---------------------------------------------------------------- added for The Night Shift, Part 3
+
+# Footstep with a long concrete-corridor echo (derived from the approved footstep.wav).
+$F -i footstep.wav -af "apad=pad_dur=1.2,aecho=0.8:0.7:90|180|320:0.45|0.3|0.18,lowpass=f=5000" -ac 2 footstep-echo.wav
+
+# Heavy electrical clunk of a lighting contactor + ballast tick.
+$F -f lavfi -i "anoisesrc=color=brown:amplitude=1:sample_rate=$SR:duration=0.5" \
+   -f lavfi -i "aevalsrc='0.6*exp(-t*60)*sin(2*PI*900*t)':s=$SR:d=0.5" \
+   -filter_complex "[0]lowpass=f=900,afade=t=out:st=0.01:d=0.2,volume=1.4[a];[a][1]amix=inputs=2:normalize=0,aecho=0.7:0.5:120:0.3" \
+   -ac 2 light-click.wav
+
 ls -1 *.wav

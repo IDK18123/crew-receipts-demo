@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {useScene} from '../context';
 import {createPS1Material} from '../ps1/material';
 import {textures} from '../ps1/textures';
-import type {Vec3} from '../types';
+import type {CharacterProp, Vec3} from '../types';
 import type {Pose} from './pose';
 import {proportions} from './pose';
 import type {CharacterDef} from './registry';
@@ -32,7 +32,41 @@ const prism = (wTop: number, wBottom: number, h: number, depth: number) => {
 
 const rot = (r: Vec3): [number, number, number, THREE.EulerOrder] => [r[0], r[1], r[2], 'YXZ'];
 
-export const Character: React.FC<{def: CharacterDef; pose: Pose}> = ({def, pose}) => {
+/** Hand-held walkie-talkie. Pivot = palm. */
+const HandRadio: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
+  const {shared, frame} = useScene();
+  const m = useMemo(
+    () => ({
+      body: createPS1Material(shared, {map: textures.plastic('#222222')}),
+      grille: createPS1Material(shared, {map: textures.metal('#3a3a3a')}),
+      ant: createPS1Material(shared, {color: '#111111'}),
+      led: createPS1Material(shared, {emissive: 1}),
+    }),
+    [shared],
+  );
+  const g = useMemo(
+    () => ({
+      body: new THREE.BoxGeometry(0.06, 0.15, 0.035),
+      grille: new THREE.BoxGeometry(0.045, 0.05, 0.004),
+      ant: new THREE.BoxGeometry(0.01, 0.1, 0.01),
+      led: new THREE.BoxGeometry(0.012, 0.012, 0.006),
+    }),
+    [],
+  );
+  const on = prop.active?.some(([a, b]) => frame >= a && frame <= b) ? (Math.floor(frame / 3) % 2 === 0 ? 1 : 0.6) : 0.15;
+  m.led.uniforms.uColor.value.set('#ff3020').multiplyScalar(on);
+  // Held upright in the fist, speaker facing forward.
+  return (
+    <group position={[0, -0.05 * H, -0.02]}>
+      <mesh geometry={g.body} material={m.body} />
+      <mesh geometry={g.grille} material={m.grille} position={[0, -0.01, -0.019]} />
+      <mesh geometry={g.ant} material={m.ant} position={[0.018, 0.12, 0]} />
+      <mesh geometry={g.led} material={m.led} position={[-0.018, 0.065, -0.019]} />
+    </group>
+  );
+};
+
+export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: CharacterProp[]}> = ({def, pose, props}) => {
   const {shared} = useScene();
   const P = useMemo(() => proportions(def), [def]);
   const H = def.height;
@@ -101,6 +135,13 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose}> = ({def, pose}
         <group position={[0, -P.upperArm, 0]} rotation={[el, 0, 0]}>
           <mesh geometry={geo.forearm} material={parts.jacket} />
           <mesh geometry={geo.hand} material={parts.skin} position={[0, -P.forearm, 0]} />
+          {props
+            ?.filter((p) => (p.hand === 'left') === side < 0)
+            .map((p, i) => (
+              <group key={i} position={[0, -P.forearm, 0]}>
+                <HandRadio prop={p} H={H} />
+              </group>
+            ))}
         </group>
       </group>
     );

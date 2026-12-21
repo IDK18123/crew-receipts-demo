@@ -60,6 +60,15 @@ export const noise1 = (x: number) => {
   return lerp(hash(i), hash(i + 1), u);
 };
 
+/** Scheduled switching (frames): stutters for 8 frames before `offAt`, dark until `onAt`. */
+export function switchLevel(frame: number, offAt?: number, onAt?: number): number {
+  if (offAt === undefined) return 1;
+  if (onAt !== undefined && frame >= onAt) return 1;
+  if (frame >= offAt) return 0;
+  if (frame >= offAt - 8) return hash(frame * 4.7 + offAt) > 0.45 ? 1 : 0.1;
+  return 1;
+}
+
 /** Light intensity multiplier for a flicker pattern at a time in seconds. */
 export function flicker(pattern: FlickerPattern | undefined, t: number, seed = 0): number {
   switch (pattern) {

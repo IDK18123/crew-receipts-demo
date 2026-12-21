@@ -3,8 +3,14 @@ import {AbsoluteFill, interpolate} from 'remotion';
 import type {LookSpec} from '../types';
 
 /** Full-resolution 2D finishing layer: vignette, faint scanlines, fades. All CSS, ~free to render. */
-export const Overlay: React.FC<{look: Required<LookSpec>; frame: number; durationInFrames: number}> = ({look, frame, durationInFrames}) => {
+export const Overlay: React.FC<{look: Required<Omit<LookSpec, 'cutToBlack'>>; cutToBlack?: number; frame: number; durationInFrames: number}> = ({
+  look,
+  cutToBlack,
+  frame,
+  durationInFrames,
+}) => {
   const fade = Math.max(
+    cutToBlack !== undefined && frame >= cutToBlack ? 1 : 0,
     look.fadeIn > 0 ? interpolate(frame, [0, look.fadeIn], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0,
     look.fadeOut > 0
       ? interpolate(frame, [durationInFrames - look.fadeOut, durationInFrames - 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})

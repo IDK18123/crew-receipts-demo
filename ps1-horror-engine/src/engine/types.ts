@@ -28,6 +28,10 @@ export interface LightSpec {
   flicker?: FlickerPattern;
   /** Seed so two flickering lights don't flicker in sync. */
   seed?: number;
+  /** Frame at which the light shuts off (stutters for a few frames first). */
+  offAt?: number;
+  /** Frame at which a switched-off light comes back on. */
+  onAt?: number;
 }
 
 // ---------------------------------------------------------------- environment
@@ -79,7 +83,7 @@ export type CharacterAction =
   /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
   | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number}
   /** Aim an arm at a world point (reaching for an object). `amount` 0..1 = how far it extends. */
-  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number}
+  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number}
   /** Startle jolt: sharp attack at `start`, settles over `decay` frames. */
   | {type: 'flinch'; start: number; end: number; strength?: number; decay?: number}
   /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
@@ -93,6 +97,15 @@ export interface CharacterInstance {
   /** Degrees. 0 = facing -Z. */
   heading: number;
   actions: CharacterAction[];
+  /** Hand-held props, e.g. a radio. */
+  props?: CharacterProp[];
+}
+
+export interface CharacterProp {
+  item: 'radio';
+  hand: 'left' | 'right';
+  /** Frame ranges where the prop's LED is lit (e.g. radio receiving). */
+  active?: [number, number][];
 }
 
 // ---------------------------------------------------------------- dialogue
@@ -168,6 +181,8 @@ export interface LookSpec {
   /** Fade from / to black, frames. */
   fadeIn?: number;
   fadeOut?: number;
+  /** Hard cut to black from this frame to the end. */
+  cutToBlack?: number;
 }
 
 // ---------------------------------------------------------------- scene

@@ -37,6 +37,13 @@ export interface SecurityOfficeParams {
   doorHandle?: {start: number; end: number; turn?: number};
   /** Light id glowing faintly through the door's wired-glass window (only used with doorHandle). */
   doorWindowLight?: string;
+  /** Desk radio present (default true). False when a character has taken it. */
+  radioOnDesk?: boolean;
+  /**
+   * Door swings open outward (into the corridor) between frames, eased.
+   * Also cuts a real doorway into the back wall so the space beyond is visible.
+   */
+  doorOpen?: {start: number; end: number; angle?: number};
   /** Chair placement (should match the seated character). */
   chair?: {x: number; z: number; heading?: number};
 }
@@ -110,7 +117,7 @@ const WallClock: React.FC<{position: Vec3; clock: string}> = ({position, clock})
 };
 
 /** Fluorescent ceiling fixture whose diffuser follows a scene light (or stays dead). */
-const Fluorescent: React.FC<{position: Vec3; light?: string; dead?: boolean}> = ({position, light, dead}) => {
+export const Fluorescent: React.FC<{position: Vec3; light?: string; dead?: boolean}> = ({position, light, dead}) => {
   const {lightLevel} = useScene();
   const housing = usePS1Material({map: textures.metal('#6a6a66')});
   const tube = usePS1Material({emissive: 1, fog: 0.3});
@@ -177,7 +184,7 @@ const DoorWindow: React.FC<{light?: string}> = ({light}) => {
 };
 
 /** Door lever. With no `anim` it is the static Part-1 handle, pixel for pixel. */
-const DoorHandle: React.FC<{anim?: SecurityOfficeParams['doorHandle']}> = ({anim}) => {
+const DoorHandle: React.FC<{anim?: SecurityOfficeParams['doorHandle']; mirror?: boolean}> = ({anim, mirror}) => {
   const {frame} = useScene();
   let angle = 0;
   let shake = 0;
@@ -197,11 +204,57 @@ const DoorHandle: React.FC<{anim?: SecurityOfficeParams['doorHandle']}> = ({anim
   }
   // Animated: a lever handle on a rose plate, pivoting down.
   return (
-    <group position={[0.36 + shake, 1.0, 0.03]}>
+    <group position={[(mirror ? -0.36 : 0.36) + shake, 1.0, 0.03]} scale={[mirror ? -1 : 1, 1, 1]}>
       <Block size={[0.07, 0.16, 0.012]} position={[0, -0.02, 0]} material={{map: textures.metal('#5e5e5a')}} />
       <group rotation={[0, 0, -angle]}>
         <Block size={[0.03, 0.03, 0.05]} position={[0, 0, 0.03]} material={{color: '#9a9a94'}} />
         <Block size={[0.14, 0.024, 0.026]} position={[-0.07, 0, 0.055]} material={{color: '#a4a49c'}} />
+      </group>
+    </group>
+  );
+};
+
+/** Door opening: x 0.54..1.46 on the back wall (z = 2.2), 2.05 m high, hinge at x = 1.46. */
+export const OFFICE_DOOR = {x0: 0.54, x1: 1.46, h: 2.05, z: 2.2, hingeX: 1.46};
+
+const BackWallWithDoorway: React.FC<{wall: {map: THREE.Texture}}> = ({wall}) => {
+  const O = OFFICE;
+  const D = OFFICE_DOOR;
+  const left = D.x0 + O.W / 2;
+  const right = O.W / 2 - D.x1;
+  return (
+    <>
+      <Panel size={[left, O.H]} position={[-O.W / 2 + left / 2, O.H / 2, O.front]} rotation={[0, Math.PI, 0]} tile={[0.8, 0.8]} material={wall} />
+      <Panel size={[right, O.H]} position={[D.x1 + right / 2, O.H / 2, O.front]} rotation={[0, Math.PI, 0]} tile={[0.8, 0.8]} material={wall} />
+      <Panel size={[D.x1 - D.x0, O.H - D.h]} position={[(D.x0 + D.x1) / 2, D.h + (O.H - D.h) / 2, O.front]} rotation={[0, Math.PI, 0]} tile={[0.8, 0.8]} material={wall} />
+      {/* Steel frame */}
+      <Block size={[0.06, D.h + 0.06, 0.12]} position={[D.x0 - 0.03, (D.h + 0.06) / 2, O.front]} material={{map: textures.metal('#3a3c3e')}} />
+      <Block size={[0.06, D.h + 0.06, 0.12]} position={[D.x1 + 0.03, (D.h + 0.06) / 2, O.front]} material={{map: textures.metal('#3a3c3e')}} />
+      <Block size={[D.x1 - D.x0 + 0.12, 0.06, 0.12]} position={[(D.x0 + D.x1) / 2, D.h + 0.03, O.front]} material={{map: textures.metal('#3a3c3e')}} />
+    </>
+  );
+};
+
+/** The office door on a hinge, swinging out into the corridor. Same panel, window and handle as the closed door. */
+const SwingingDoor: React.FC<{anim: NonNullable<SecurityOfficeParams['doorOpen']>; windowLight?: string}> = ({anim, windowLight}) => {
+  const {frame} = useScene();
+  const p = Math.min(1, Math.max(0, (frame - anim.start) / Math.max(1, anim.end - anim.start)));
+  // Cautious: a crack, a pause, then a slow push.
+  const e = p < 0.35 ? (p / 0.35) * 0.18 : p < 0.55 ? 0.18 : 0.18 + ((p - 0.55) / 0.45) ** 1.4 * 0.82;
+  const angle = e * (anim.angle ?? 1.5);
+  const D = OFFICE_DOOR;
+  return (
+    <group position={[D.hingeX, 0, OFFICE.front - 0.02]} rotation={[0, Math.PI, 0]}>
+      <group rotation={[0, angle, 0]}>
+        <group position={[0.46, 0, 0]}>
+          <Block size={[0.92, 2.05, 0.05]} position={[0, 1.025, 0]} material={{map: textures.metal('#4a4e50')}} />
+          <DoorWindow light={windowLight} />
+          <DoorHandle anim={{start: 1e9, end: 1e9 + 1}} />
+          {/* Outside handle (corridor side) */}
+          <group rotation={[0, Math.PI, 0]}>
+            <DoorHandle anim={{start: 1e9, end: 1e9 + 1}} mirror />
+          </group>
+        </group>
       </group>
     </group>
   );
@@ -254,7 +307,11 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
       <Panel size={[depth, O.H]} position={[-O.W / 2, O.H / 2, midZ]} rotation={[0, Math.PI / 2, 0]} tile={[0.8, 0.8]} material={wall} />
       <Panel size={[depth, O.H]} position={[O.W / 2, O.H / 2, midZ]} rotation={[0, -Math.PI / 2, 0]} tile={[0.8, 0.8]} material={wall} />
       <Panel size={[O.W, O.H]} position={[0, O.H / 2, O.back]} tile={[0.8, 0.8]} material={wall} />
-      <Panel size={[O.W, O.H]} position={[0, O.H / 2, O.front]} rotation={[0, Math.PI, 0]} tile={[0.8, 0.8]} material={wall} />
+      {params.doorOpen ? (
+        <BackWallWithDoorway wall={wall} />
+      ) : (
+        <Panel size={[O.W, O.H]} position={[0, O.H / 2, O.front]} rotation={[0, Math.PI, 0]} tile={[0.8, 0.8]} material={wall} />
+      )}
       {/* Skirting */}
       <Block size={[O.W, 0.1, 0.02]} position={[0, 0.05, O.back + 0.01]} material={{color: '#1e1e1c'}} />
 
@@ -315,7 +372,7 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
         <mesh geometry={mug.body} material={mugMat} position={[0, 0.05, 0]} />
         <mesh geometry={mug.coffee} material={coffeeMat} position={[0, 0.09, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       </group>
-      <Radio position={[-0.98, O.deskTop, -1.15]} rotationY={0.35} radio={params.radio} />
+      {params.radioOnDesk !== false && <Radio position={[-0.98, O.deskTop, -1.15]} rotationY={0.35} radio={params.radio} />}
 
       {/* Chair + bin */}
       <Chair x={chair.x} z={chair.z} heading={chair.heading} />
@@ -351,6 +408,9 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
       </group>
 
       {/* Back wall: door with wired-glass window, air vent */}
+      {params.doorOpen ? (
+        <SwingingDoor anim={params.doorOpen} windowLight={params.doorWindowLight} />
+      ) : (
       <group position={[1.0, 0, O.front - 0.02]} rotation={[0, Math.PI, 0]}>
         <Block size={[0.92, 2.05, 0.05]} position={[0, 1.025, 0]} material={{map: textures.metal('#4a4e50')}} />
         {params.doorHandle ? (
@@ -360,6 +420,7 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
         )}
         <DoorHandle anim={params.doorHandle} />
       </group>
+      )}
       <group position={[-0.9, O.H - 0.25, O.front - 0.02]} rotation={[0, Math.PI, 0]}>
         <Block size={[0.6, 0.3, 0.03]} position={[0, 0, 0]} material={{map: textures.metal('#5a5c5c')}} />
         {[-0.09, -0.03, 0.03, 0.09].map((y) => (

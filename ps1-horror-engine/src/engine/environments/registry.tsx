@@ -1,6 +1,7 @@
 import React from 'react';
 import {Exterior} from './Exterior';
 import {Hallway} from './Hallway';
+import {IndustrialCorridor} from './IndustrialCorridor';
 import {SecurityOffice} from './SecurityOffice';
 
 /**
@@ -11,4 +12,5 @@ export const environments: Record<string, React.FC<{params?: any}>> = {
   hallway: Hallway,
   exterior: Exterior,
   securityOffice: SecurityOffice,
+  industrialCorridor: IndustrialCorridor,
 };

@@ -330,10 +330,10 @@ export function evaluatePose(
     const next: Vec3 = [lerp(cur[0], ax, w), lerp(cur[1], 0, w), lerp(cur[2], c, w)];
     if (side < 0) {
       pose.shoulderL = next;
-      pose.elbowL = lerp(pose.elbowL, 0.12, w);
+      pose.elbowL = lerp(pose.elbowL, a.elbow ?? 0.12, w);
     } else {
       pose.shoulderR = next;
-      pose.elbowR = lerp(pose.elbowR, 0.12, w);
+      pose.elbowR = lerp(pose.elbowR, a.elbow ?? 0.12, w);
     }
   }
 

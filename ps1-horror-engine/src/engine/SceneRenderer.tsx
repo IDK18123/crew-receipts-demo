@@ -14,7 +14,7 @@ import {environments} from './environments/registry';
 import {FogSheets} from './environments/FogSheets';
 import {Overlay} from './overlay/Overlay';
 import {MAX_LIGHTS, createShared} from './ps1/material';
-import {flicker} from './timeline';
+import {flicker, switchLevel} from './timeline';
 import type {SceneSpec, Vec3} from './types';
 
 const tmp = new THREE.Color();
@@ -57,7 +57,9 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
   const camera = evaluateCamera(spec.camera, frame, fps, heads);
 
   // ---- lights → shared uniforms (fake per-vertex lighting)
-  const levels = new Map(env.lights.map((l) => [l.id, flicker(l.flicker, t, l.seed ?? 0)]));
+  const levels = new Map(
+    env.lights.map((l) => [l.id, flicker(l.flicker, t, l.seed ?? 0) * (l.offAt === undefined ? 1 : switchLevel(frame, l.offAt, l.onAt))]),
+  );
   shared.uAmbient.value.set(env.ambient).multiplyScalar(env.ambientIntensity ?? 1);
   for (let i = 0; i < MAX_LIGHTS; i++) {
     const l = env.lights[i];
@@ -130,13 +132,13 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
               );
             })}
             {posed.map(({inst, def, pose}) => (
-              <Character key={inst.id} def={def} pose={pose} />
+              <Character key={inst.id} def={def} pose={pose} props={inst.props} />
             ))}
             <FogSheets fog={env.fog} />
           </SceneContext.Provider>
         </ThreeCanvas>
       </div>
-      <Overlay look={look} frame={frame} durationInFrames={spec.durationInFrames} />
+      <Overlay look={look} cutToBlack={spec.look?.cutToBlack} frame={frame} durationInFrames={spec.durationInFrames} />
       <Subtitles lines={spec.dialogue ?? []} frame={frame} />
       <SceneAudio audio={spec.audio} dialogue={spec.dialogue ?? []} durationInFrames={spec.durationInFrames} />
     </AbsoluteFill>
