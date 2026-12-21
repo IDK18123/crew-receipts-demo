@@ -134,4 +134,49 @@ $F -f lavfi -i "anoisesrc=color=pink:amplitude=0.4:sample_rate=$SR:duration=16" 
 $F -f lavfi -i "anoisesrc=color=white:amplitude=1:sample_rate=$SR:duration=0.25" \
    -af "highpass=f=200,afade=t=in:d=0.003,afade=t=out:st=0.15:d=0.1" -ac 2 static-hit.wav
 
+# ---------------------------------------------------------------- added for The Emergency Broadcast
+
+# Broadcast alert through a small TV speaker: a pulsed, beating minor-second drone (deliberately
+# NOT the real attention signal). 5 s = 6 pulses at 1.2 Hz, loops seamlessly.
+$F -f lavfi -i "aevalsrc='(0.32*sin(2*PI*311*t)+0.32*sin(2*PI*330*t)+0.12*sin(2*PI*622*t))*(0.25+0.75*pow(0.5+0.5*sin(2*PI*1.2*t-PI/2),2))':s=$SR:d=5" \
+   -af "highpass=f=250,lowpass=f=3200,acrusher=bits=10:mix=0.25" -ac 2 tv-alert.wav
+
+# Night crickets: high chirps in irregular trains. 10 s loop.
+$F -f lavfi -i "aevalsrc='0.18*sin(2*PI*4400*t)*pow(0.5+0.5*sin(2*PI*28*t),6)*gt(sin(2*PI*0.9*t)+0.3*sin(2*PI*2.3*t),0.2)+0.1*sin(2*PI*4900*t)*pow(0.5+0.5*sin(2*PI*31*t),6)*gt(sin(2*PI*0.6*t+1),0.4)':s=$SR:d=10" \
+   -af "highpass=f=2500,aecho=0.6:0.4:60:0.25" -ac 2 crickets.wav
+
+# Curtains pulled along a rail: cloth swish + rings rattling. 1.3 s.
+$F -f lavfi -i "anoisesrc=color=pink:amplitude=0.8:sample_rate=$SR:duration=1.3" \
+   -f lavfi -i "aevalsrc='0.25*sin(2*PI*2600*t)*exp(-mod(t,0.11)*45)*lt(t,1.0)':s=$SR:d=1.3" \
+   -filter_complex "[0]bandpass=f=1800:w=2400,volume='0.2+0.8*sin(PI*t/1.3)':eval=frame[a];[1]highpass=f=1500,volume=0.5[b];[a][b]amix=inputs=2:normalize=0,afade=t=in:d=0.05,afade=t=out:st=1.05:d=0.25" \
+   -ac 2 curtain.wav
+
+# Low wind outside: brown noise, slowly breathing. 10 s loop.
+$F -f lavfi -i "anoisesrc=color=brown:amplitude=0.7:sample_rate=$SR:duration=10" \
+   -af "lowpass=f=420,highpass=f=40,volume='0.6+0.4*sin(2*PI*0.2*t)':eval=frame" -ac 2 wind-low.wav
+
+# Heartbeat: lub-dub at ~78 bpm. 5 s.
+$F -f lavfi -i "aevalsrc='0.9*sin(2*PI*52*t)*(exp(-mod(t,0.77)*22)+0.7*exp(-abs(mod(t,0.77)-0.2)*30)*gt(mod(t,0.77),0.2))':s=$SR:d=5" \
+   -af "lowpass=f=160,afade=t=out:st=4.2:d=0.8" -ac 2 heartbeat.wav
+
+# Memorial: a soft, sad low chord swelling under the photograph. 4 s.
+$F -f lavfi -i "aevalsrc='0.22*sin(2*PI*110*t)+0.16*sin(2*PI*130.8*t)+0.12*sin(2*PI*164.8*t)+0.05*sin(2*PI*220*t)':s=$SR:d=4" \
+   -af "tremolo=f=4:d=0.15,afade=t=in:d=1.2,afade=t=out:st=2.2:d=1.8,aecho=0.7:0.6:180:0.3" -ac 2 memorial-tone.wav
+
+# Old TV switching itself on: relay click, degauss thunk, rising flyback whine. 1.2 s.
+$F -f lavfi -i "aevalsrc='0.9*exp(-t*400)*sin(2*PI*1800*t)+0.7*sin(2*PI*60*t)*exp(-t*5)*gt(t,0.03)+0.05*sin(2*PI*15700*t)*min(1,t*3)':s=$SR:d=1.2" \
+   -af "afade=t=out:st=0.9:d=0.3" -ac 2 tv-on.wav
+
+# Phone waking on its own: tiny haptic buzz + soft click. 0.6 s.
+$F -f lavfi -i "aevalsrc='0.5*sin(2*PI*170*t)*lt(t,0.18)+0.4*exp(-abs(t-0.28)*300)*sin(2*PI*3000*t)':s=$SR:d=0.6" \
+   -af "afade=t=out:st=0.4:d=0.2" -ac 2 phone-wake.wav
+
+# Distant car alarm A: slow rising/falling siren, muffled by distance. 8 s loop (period 2 s).
+$F -f lavfi -i "aevalsrc='0.4*sin(2*PI*(900*t+(300/(2*PI*0.5))*sin(2*PI*0.5*t)))':s=$SR:d=8" \
+   -af "lowpass=f=1800,aecho=0.7:0.5:220|410:0.35|0.2" -ac 2 car-alarm-a.wav
+
+# Distant car alarm B: two-tone beeping. 6 s loop.
+$F -f lavfi -i "aevalsrc='0.35*sin(2*PI*if(lt(mod(t,0.5),0.25),1150,880)*t)*lt(mod(t,0.25),0.18)':s=$SR:d=6" \
+   -af "lowpass=f=1600,aecho=0.7:0.5:300|520:0.3|0.18" -ac 2 car-alarm-b.wav
+
 ls -1 *.wav

@@ -33,7 +33,7 @@ export const SceneAudio: React.FC<{audio?: AudioSpec; dialogue: DialogueLine[]; 
       )}
       {audio?.sfx?.map((c, i) => (
         <Sequence key={`sfx${i}`} from={c.start} durationInFrames={c.duration} layout="none">
-          <Audio src={src(c.src)} volume={c.volume ?? 1} />
+          <Audio src={src(c.src)} volume={c.volume ?? 1} {...(c.loop ? {loop: true} : {})} />
         </Sequence>
       ))}
       {dialogue

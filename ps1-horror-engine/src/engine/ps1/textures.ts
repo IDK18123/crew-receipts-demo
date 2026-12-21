@@ -61,6 +61,12 @@ const stain = (g: CanvasRenderingContext2D, r: () => number, w: number, h: numbe
   }
 };
 
+/** Procedural texture helpers for other modules (cached by key). */
+export const makeTexture = make;
+export const texSpeckle = speckle;
+export const texStain = stain;
+export const finishCanvasTexture = finish;
+
 export const textures = {
   /** Faded striped wallpaper with water stains. */
   wallpaper: (base = '#5c5a44', stripe = '#4a4835') =>

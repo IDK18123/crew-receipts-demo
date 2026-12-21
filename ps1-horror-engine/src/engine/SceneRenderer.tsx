@@ -14,10 +14,24 @@ import {environments} from './environments/registry';
 import {FogSheets} from './environments/FogSheets';
 import {Overlay} from './overlay/Overlay';
 import {MAX_LIGHTS, createShared} from './ps1/material';
-import {flicker, switchLevel} from './timeline';
+import {flicker, keyed, switchLevel} from './timeline';
 import type {SceneSpec, Vec3} from './types';
 
 const tmp = new THREE.Color();
+
+/** Current value of an environment colour, following `env.keys` when present. */
+function envColor(env: SceneSpec['environment'], prop: 'ambient' | 'fog' | 'background', base: string, frame: number): string {
+  const ks = env.keys?.filter((k) => k[prop] !== undefined);
+  if (!ks?.length) return base;
+  if (frame <= ks[0].at) return ks[0][prop]!;
+  for (let i = 1; i < ks.length; i++) {
+    if (frame <= ks[i].at) {
+      const p = (frame - ks[i - 1].at) / Math.max(1, ks[i].at - ks[i - 1].at);
+      return '#' + new THREE.Color(ks[i - 1][prop]!).lerp(new THREE.Color(ks[i][prop]!), p).getHexString();
+    }
+  }
+  return ks[ks.length - 1][prop]!;
+}
 
 export const DEFAULT_LOOK = {
   pixelation: 4,
@@ -62,9 +76,15 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
 
   // ---- lights → shared uniforms (fake per-vertex lighting)
   const levels = new Map(
-    env.lights.map((l) => [l.id, flicker(l.flicker, t, l.seed ?? 0) * (l.offAt === undefined ? 1 : switchLevel(frame, l.offAt, l.onAt))]),
+    env.lights.map((l) => [
+      l.id,
+      flicker(l.flicker, t, l.seed ?? 0) * (l.offAt === undefined ? 1 : switchLevel(frame, l.offAt, l.onAt)) * (l.keys ? keyed(l.keys, frame) : 1),
+    ]),
   );
-  shared.uAmbient.value.set(env.ambient).multiplyScalar(env.ambientIntensity ?? 1);
+  const ambient = envColor(env, 'ambient', env.ambient, frame);
+  const fogColor = envColor(env, 'fog', env.fog.color, frame);
+  const background = envColor(env, 'background', env.background ?? fogColor, frame);
+  shared.uAmbient.value.set(ambient).multiplyScalar(env.ambientIntensity ?? 1);
   for (let i = 0; i < MAX_LIGHTS; i++) {
     const l = env.lights[i];
     if (!l) {
@@ -77,7 +97,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
     shared.uLightColor.value[i].set(c.r * k, c.g * k, c.b * k);
     shared.uLightRange.value[i] = l.range;
   }
-  shared.uFogColor.value.set(env.fog.color);
+  shared.uFogColor.value.set(fogColor);
   shared.uFogNear.value = env.fog.near;
   shared.uFogFar.value = env.fog.far;
   const rw = Math.round(width / look.pixelation);
@@ -123,7 +143,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
           style={{imageRendering: 'pixelated'}}
         >
           <SceneContext.Provider value={runtime}>
-            <color attach="background" args={[env.background ?? env.fog.color]} />
+            <color attach="background" args={[background]} />
             <CameraRig state={camera} far={env.fog.far + 2} />
             <Env params={env.params} />
             {env.extras?.map((x, i) => {

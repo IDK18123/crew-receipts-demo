@@ -60,6 +60,20 @@ export const noise1 = (x: number) => {
   return lerp(hash(i), hash(i + 1), u);
 };
 
+/** Piecewise-linear keyframes [frame, value]. Holds the first / last value outside the range. */
+export function keyed(keys: [number, number][], frame: number): number {
+  if (!keys.length) return 1;
+  if (frame <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [f1, v1] = keys[i];
+    if (frame <= f1) {
+      const [f0, v0] = keys[i - 1];
+      return lerp(v0, v1, (frame - f0) / Math.max(1e-6, f1 - f0));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
 /** Scheduled switching (frames): stutters for 8 frames before `offAt`, dark until `onAt`. */
 export function switchLevel(frame: number, offAt?: number, onAt?: number): number {
   if (offAt === undefined) return 1;
@@ -95,6 +109,17 @@ export function flicker(pattern: FlickerPattern | undefined, t: number, seed = 0
     }
     case 'pulse':
       return 0.82 + 0.18 * Math.sin(t * 2 + seed);
+    case 'alarm':
+      // Emergency-broadcast red: a soft 1.2 Hz throb between 45% and 100%.
+      return 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * Math.PI * 2.4 + seed), 2);
+    case 'hazard':
+      // Car alarm indicators: hard on/off at ~1.6 Hz.
+      return (t * 1.6 + seed * 0.37) % 1 < 0.5 ? 1 : 0.05;
+    case 'candle':
+      return 0.8 + noise1(t * 6 + seed) * 0.15 + noise1(t * 17 + seed * 3) * 0.08;
+    case 'tv':
+      // Television glow: brightness jumps with the picture.
+      return 0.75 + noise1(t * 4 + seed) * 0.15 + (hash(Math.floor(t * 12) + seed) > 0.85 ? 0.1 : 0);
     case 'steady':
     default:
       return 1;

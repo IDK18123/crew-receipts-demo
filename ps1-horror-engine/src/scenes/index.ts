@@ -1,4 +1,5 @@
-import type {SceneSpec} from '../engine/types';
+import type {EpisodeSpec, SceneSpec} from '../engine/types';
+import {emergencyBroadcast, emergencyBroadcastScenes} from './emergency-broadcast';
 import {hallwayTest} from './hallway-test';
 import {nightShiftPart1} from './night-shift-part1';
 import {nightShiftPart2} from './night-shift-part2';
@@ -6,4 +7,7 @@ import {nightShiftPart3} from './night-shift-part3';
 import {nightShiftPart4} from './night-shift-part4';
 
 /** Every scene listed here becomes a Remotion composition (id = scene.id). */
-export const scenes: SceneSpec[] = [hallwayTest, nightShiftPart1, nightShiftPart2, nightShiftPart3, nightShiftPart4];
+export const scenes: SceneSpec[] = [hallwayTest, nightShiftPart1, nightShiftPart2, nightShiftPart3, nightShiftPart4, ...emergencyBroadcastScenes];
+
+/** Multi-scene films, each rendered as one continuous composition. */
+export const episodes: EpisodeSpec[] = [emergencyBroadcast];

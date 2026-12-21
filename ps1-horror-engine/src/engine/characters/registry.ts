@@ -78,6 +78,20 @@ export const characters: Record<string, CharacterDef> = {
     shoes: '#121212',
     slouch: 0.15,
   },
+  /** The Emergency Broadcast: the neighbour across the street (older, cardigan). */
+  neighbor: {
+    name: 'Neighbour',
+    height: 1.76,
+    build: 1.08,
+    skin: '#b89478',
+    hair: '#9a948a',
+    hairStyle: 'short',
+    shirt: '#d8d4c8',
+    jacket: '#5a4a3a',
+    pants: '#3a3a34',
+    shoes: '#1a1612',
+    slouch: 0.25,
+  },
   woman: {
     name: 'Woman',
     height: 1.66,

@@ -16,7 +16,7 @@ export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'hesitant';
 // ---------------------------------------------------------------- lights
 
 /** Named flicker patterns, all deterministic per frame. */
-export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse' | 'fluorescent';
+export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse' | 'fluorescent' | 'alarm' | 'hazard' | 'candle' | 'tv';
 
 export interface LightSpec {
   id: string;
@@ -32,6 +32,8 @@ export interface LightSpec {
   offAt?: number;
   /** Frame at which a switched-off light comes back on. */
   onAt?: number;
+  /** Intensity multiplier keyframes [frame, level], linearly interpolated (e.g. a sunrise). */
+  keys?: [number, number][];
 }
 
 // ---------------------------------------------------------------- environment
@@ -65,6 +67,8 @@ export interface EnvironmentSpec {
    * sight of the main camera. Used for surveillance feeds, windows, cutaways.
    */
   extras?: {type: string; offset: Vec3; params?: Record<string, unknown>}[];
+  /** Colour keyframes (ambient / fog / background), interpolated between keys, e.g. night to dawn. */
+  keys?: {at: number; ambient?: string; fog?: string; background?: string}[];
 }
 
 // ---------------------------------------------------------------- characters
@@ -72,7 +76,7 @@ export interface EnvironmentSpec {
 export type CharacterAction =
   | {type: 'stand'; start: number; end: number}
   /** Walk from the current position to `to` (x, z). */
-  | {type: 'walk'; start: number; end: number; to: Vec2; stride?: number; ease?: Easing}
+  | {type: 'walk'; start: number; end: number; to: Vec2; stride?: number; ease?: Easing; backward?: boolean}
   /** Rotate the body to a heading in degrees (0 = facing -Z, i.e. away from a default camera). */
   | {type: 'turn'; start: number; end: number; heading: number; ease?: Easing}
   | {type: 'sit'; start: number; end: number; transition?: number; seatHeight?: number}
@@ -87,7 +91,9 @@ export type CharacterAction =
   /** Startle jolt: sharp attack at `start`, settles over `decay` frames. */
   | {type: 'flinch'; start: number; end: number; strength?: number; decay?: number}
   /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
-  | {type: 'expression'; start: number; end: number; fear?: number; blend?: number};
+  | {type: 'expression'; start: number; end: number; fear?: number; blend?: number}
+  /** Laughter: shoulders and chest bounce, head tips back, mouth open. Builds over `build` frames. */
+  | {type: 'laugh'; start: number; end: number; intensity?: number; build?: number};
 
 export interface CharacterInstance {
   id: string;
@@ -106,10 +112,18 @@ export interface CharacterInstance {
 }
 
 export interface CharacterProp {
-  item: 'radio';
+  item: 'radio' | 'phone';
   hand: 'left' | 'right';
-  /** Frame ranges where the prop's LED is lit (e.g. radio receiving). */
+  /** Frame ranges where the prop's LED is lit (radio) or its screen is on (phone). */
   active?: [number, number][];
+  /** Phone: show a live front-camera feed on the screen while active. */
+  frontCamera?: boolean;
+  /** Phone: front camera vertical field of view (degrees). */
+  fov?: number;
+  /** Phone: extra rotation of the phone in the hand [x, y, z] radians, to angle the screen. */
+  tilt?: Vec3;
+  /** Phone: position in the hand's frame (default slightly past the palm). */
+  offset?: Vec3;
 }
 
 // ---------------------------------------------------------------- dialogue
@@ -158,6 +172,8 @@ export interface SoundCue {
   volume?: number;
   /** Trim length in frames. */
   duration?: number;
+  /** Loop the file for the whole duration (beds). */
+  loop?: boolean;
 }
 
 export interface AudioSpec {
@@ -192,6 +208,17 @@ export interface LookSpec {
 }
 
 // ---------------------------------------------------------------- scene
+
+/** Several scenes played back to back as one continuous video, with an optional score/bed spanning all of them. */
+export interface EpisodeSpec {
+  id: string;
+  title?: string;
+  fps: number;
+  width?: number;
+  height?: number;
+  scenes: SceneSpec[];
+  audio?: AudioSpec;
+}
 
 export interface SceneSpec {
   id: string;

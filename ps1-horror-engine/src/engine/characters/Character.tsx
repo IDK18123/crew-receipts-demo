@@ -1,4 +1,5 @@
-import React, {useMemo} from 'react';
+import {useFrame} from '@react-three/fiber';
+import React, {useMemo, useRef} from 'react';
 import * as THREE from 'three';
 import {useScene} from '../context';
 import {createPS1Material} from '../ps1/material';
@@ -62,6 +63,62 @@ const HandRadio: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
       <mesh geometry={g.grille} material={m.grille} position={[0, -0.01, -0.019]} />
       <mesh geometry={g.ant} material={m.ant} position={[0.018, 0.12, 0]} />
       <mesh geometry={g.led} material={m.led} position={[-0.018, 0.065, -0.019]} />
+    </group>
+  );
+};
+
+/**
+ * Hand-held smartphone. Pivot = palm; the screen faces local -Z (rotate with
+ * `prop.tilt`). While active, the screen lights; with `frontCamera` it shows a
+ * live, low-res portrait feed from a camera at the top of the screen.
+ */
+const PHONE_W = 108;
+const PHONE_H = 192;
+const HandPhone: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
+  const {shared, frame} = useScene();
+  const on = !!prop.active?.some(([a, b]) => frame >= a && frame <= b);
+  const screenRef = useRef<THREE.Mesh>(null);
+  const camRef = useRef<THREE.PerspectiveCamera>(null);
+  const rt = useMemo(() => {
+    const t = new THREE.WebGLRenderTarget(PHONE_W, PHONE_H, {minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true});
+    t.texture.colorSpace = THREE.NoColorSpace;
+    return t;
+  }, []);
+  const m = useMemo(
+    () => ({
+      body: createPS1Material(shared, {map: textures.plastic('#1a1a1c')}),
+      screen: createPS1Material(shared, {emissive: 1, fog: 0.1}),
+      glass: createPS1Material(shared, {color: '#05060a'}),
+    }),
+    [shared],
+  );
+  const g = useMemo(() => ({body: new THREE.BoxGeometry(0.072, 0.15, 0.009), screen: new THREE.PlaneGeometry(0.064, 0.136)}), []);
+  const live = on && prop.frontCamera;
+  m.screen.uniforms.map.value = live ? rt.texture : m.screen.uniforms.map.value;
+  // Screen kept well below full white so it never blows out the frame.
+  m.screen.uniforms.uColor.value.set(live ? '#c8ccd0' : '#2a3038');
+  useFrame(({gl, scene}) => {
+    const cam = camRef.current;
+    if (!live || !cam || !screenRef.current) return;
+    cam.updateWorldMatrix(true, false);
+    if (cam.fov !== (prop.fov ?? 70)) {
+      cam.fov = prop.fov ?? 70;
+      cam.updateProjectionMatrix();
+    }
+    screenRef.current.visible = false;
+    const prev = gl.getRenderTarget();
+    gl.setRenderTarget(rt);
+    gl.render(scene, cam);
+    gl.setRenderTarget(prev);
+    screenRef.current.visible = true;
+  });
+  const tilt = prop.tilt ?? [0, 0, 0];
+  return (
+    <group position={prop.offset ?? [0, -0.04 * H, 0]} rotation={tilt}>
+      <mesh geometry={g.body} material={m.body} />
+      <mesh ref={screenRef} geometry={g.screen} material={on ? m.screen : m.glass} position={[0, 0, -0.0052]} rotation={[0, Math.PI, 0]} />
+      {/* Front camera: top of the screen, looking out of it (-Z). */}
+      <perspectiveCamera ref={camRef} args={[prop.fov ?? 70, PHONE_W / PHONE_H, 0.03, 16]} position={[0, 0.062, -0.006]} />
     </group>
   );
 };
@@ -139,7 +196,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
             ?.filter((p) => (p.hand === 'left') === side < 0)
             .map((p, i) => (
               <group key={i} position={[0, -P.forearm, 0]}>
-                <HandRadio prop={p} H={H} />
+                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : <HandRadio prop={p} H={H} />}
               </group>
             ))}
         </group>

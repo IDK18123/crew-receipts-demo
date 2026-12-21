@@ -107,7 +107,7 @@ function evaluateRoot(inst: CharacterInstance, frame: number): Root {
       pos = [from[0] + dx * p, from[1] + dz * p];
       stride = (dist * p) / (dist / steps || 1);
       if (dist > 0.05) {
-        const target = headingOf(dx, dz);
+        const target = a.backward ? headingOf(-dx, -dz) : headingOf(dx, dz);
         heading = lerpAngle(heading, target, smoothstep(a.start, a.start + 8, frame));
       }
       if (frame <= a.end) walkWeight = windowBlend(frame, a.start, a.end, Math.min(6, (a.end - a.start) / 3));
@@ -348,8 +348,25 @@ export function evaluatePose(
     pose.head = add(pose.head, v((noise1(t * 22) - 0.5) * 0.03 * fear, (noise1(t * 19 + 4) - 0.5) * 0.03 * fear));
   }
 
+  // ---- laugh layer
+  let laughMouth = 0;
+  for (const a of active(inst, 'laugh', frame)) {
+    if (frame < a.start || frame > a.end) continue;
+    const k = smoothstep(a.start, a.start + (a.build ?? 60), frame) * (1 - smoothstep(a.end - 8, a.end, frame)) * (a.intensity ?? 1);
+    // Bursts of 'ha's (~5 per second), grouped into breaths.
+    const ha = Math.abs(Math.sin(t * Math.PI * 5.2));
+    const breath = 0.6 + 0.4 * Math.sin(t * 1.9);
+    const b = ha * breath * k;
+    pose.chest = add(pose.chest, v(0.05 * b - 0.02 * k));
+    pose.spine = add(pose.spine, v(0.03 * k));
+    pose.head = add(pose.head, v(0.12 * k + 0.05 * b));
+    pose.shoulderL = add(pose.shoulderL, v(0, 0, -0.06 * b));
+    pose.shoulderR = add(pose.shoulderR, v(0, 0, 0.06 * b));
+    laughMouth = Math.max(laughMouth, (0.35 + 0.6 * ha) * k);
+  }
+
   // ---- face
-  pose.mouth = Math.max(mouthFromDialogue(dialogue, inst.id, frame), 0.32 * fear);
+  pose.mouth = Math.max(mouthFromDialogue(dialogue, inst.id, frame), 0.32 * fear, laughMouth);
   if (pose.mouth > 0) pose.head = add(pose.head, v(pose.mouth * 0.03));
   // Blink every ~3-5 s for ~4 frames.
   const bt = t + seed * 4;

@@ -2,7 +2,10 @@ import React from 'react';
 import {Exterior} from './Exterior';
 import {Hallway} from './Hallway';
 import {IndustrialCorridor} from './IndustrialCorridor';
+import {LivingRoom} from './LivingRoom';
 import {SecurityOffice} from './SecurityOffice';
+import {Sky, SkyEye} from './Sky';
+import {Suburb} from './Suburb';
 
 /**
  * Environment registry. A scene's `environment.type` picks the component and
@@ -13,4 +16,8 @@ export const environments: Record<string, React.FC<{params?: any}>> = {
   exterior: Exterior,
   securityOffice: SecurityOffice,
   industrialCorridor: IndustrialCorridor,
+  livingRoom: LivingRoom,
+  suburb: Suburb,
+  sky: Sky,
+  skyEye: SkyEye,
 };
