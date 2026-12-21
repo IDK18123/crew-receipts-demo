@@ -1,0 +1,293 @@
+import type {CharacterAction, CharacterInstance, DialogueLine, Vec2, Vec3} from '../types';
+import {DEG, clamp, ease, hash, lerp, lerpAngle, noise1, progress, smoothstep, windowBlend} from '../timeline';
+import type {CharacterDef} from './registry';
+
+/**
+ * Pure, frame-addressable pose evaluation. Given a character instance and a
+ * frame number, returns every joint angle. No state is carried between frames,
+ * so Remotion can render frames in any order on any number of threads.
+ *
+ * Angle conventions (radians): limbs hang along -Y, so +X swings a limb
+ * forward (towards the facing direction, -Z local). Upright joints (spine,
+ * chest, neck, head) point along +Y, so +X tilts them BACK: head +X looks up.
+ * +Y turns to the character's left.
+ */
+export interface Pose {
+  position: Vec3;
+  heading: number;
+  hipsDrop: number;
+  hips: Vec3;
+  spine: Vec3;
+  chest: Vec3;
+  neck: Vec3;
+  head: Vec3;
+  shoulderL: Vec3;
+  shoulderR: Vec3;
+  elbowL: number;
+  elbowR: number;
+  hipL: Vec3;
+  hipR: Vec3;
+  kneeL: number;
+  kneeR: number;
+  ankleL: number;
+  ankleR: number;
+  mouth: number;
+  blink: number;
+}
+
+export interface Proportions {
+  legLen: number;
+  thigh: number;
+  shin: number;
+  foot: number;
+  torso: number;
+  neck: number;
+  head: number;
+  upperArm: number;
+  forearm: number;
+  shoulderW: number;
+  hipW: number;
+}
+
+export const proportions = (def: CharacterDef): Proportions => {
+  const H = def.height;
+  const legLen = 0.5 * H;
+  const foot = 0.035 * H;
+  const thigh = 0.245 * H;
+  return {
+    legLen,
+    thigh,
+    foot,
+    shin: legLen - thigh - foot,
+    torso: 0.31 * H,
+    neck: 0.04 * H,
+    head: 0.125 * H,
+    upperArm: 0.18 * H,
+    forearm: 0.17 * H,
+    shoulderW: 0.115 * H * def.build,
+    hipW: 0.06 * H * def.build,
+  };
+};
+
+const v = (x = 0, y = 0, z = 0): Vec3 => [x, y, z];
+const add = (a: Vec3, b: Vec3, s = 1): Vec3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+
+/** heading such that local -Z points along (dx, dz). */
+const headingOf = (dx: number, dz: number) => Math.atan2(-dx, -dz);
+
+interface Root {
+  pos: Vec2;
+  heading: number;
+  /** Distance walked (drives the gait phase). */
+  stride: number;
+  walkWeight: number;
+  turnWeight: number;
+  turnPhase: number;
+}
+
+/** Locomotion: integrate walk / turn actions up to `frame` (closed form, no stepping). */
+function evaluateRoot(inst: CharacterInstance, frame: number): Root {
+  let pos: Vec2 = [...inst.position];
+  let heading = inst.heading * DEG;
+  let stride = 0;
+  let walkWeight = 0;
+  let turnWeight = 0;
+  let turnPhase = 0;
+  const acts = [...inst.actions].sort((a, b) => a.start - b.start);
+  for (const a of acts) {
+    if (frame < a.start) break;
+    if (a.type === 'walk') {
+      const from = pos;
+      const dx = a.to[0] - from[0], dz = a.to[1] - from[1];
+      const dist = Math.hypot(dx, dz);
+      // Snap the stride so the walk always ends with feet together.
+      const nominal = a.stride ?? 0.7;
+      const steps = Math.max(1, Math.round(dist / nominal));
+      const p = ease(a.ease ?? 'easeInOut', progress(frame, a.start, a.end));
+      pos = [from[0] + dx * p, from[1] + dz * p];
+      stride = (dist * p) / (dist / steps || 1);
+      if (dist > 0.05) {
+        const target = headingOf(dx, dz);
+        heading = lerpAngle(heading, target, smoothstep(a.start, a.start + 8, frame));
+      }
+      if (frame <= a.end) walkWeight = windowBlend(frame, a.start, a.end, Math.min(6, (a.end - a.start) / 3));
+    } else if (a.type === 'turn') {
+      const p = ease(a.ease ?? 'easeInOut', progress(frame, a.start, a.end));
+      const startHeading = heading;
+      heading = lerpAngle(startHeading, a.heading * DEG, p);
+      if (frame <= a.end) {
+        const delta = Math.abs(lerpAngle(0, a.heading * DEG - startHeading, 1));
+        turnWeight = Math.sin(progress(frame, a.start, a.end) * Math.PI) * clamp(delta / (60 * DEG));
+        turnPhase = progress(frame, a.start, a.end) * Math.max(1, Math.round(delta / (45 * DEG)));
+      }
+    }
+  }
+  return {pos, heading, stride, walkWeight, turnWeight, turnPhase};
+}
+
+const active = <T extends CharacterAction['type']>(inst: CharacterInstance, type: T, frame: number) =>
+  inst.actions.filter((a): a is Extract<CharacterAction, {type: T}> => a.type === type && frame >= a.start - 30 && frame <= a.end + 30);
+
+/** Mouth openness 0..1 from dialogue text: vowels open wide, consonants half, gaps close. */
+export function mouthFromDialogue(lines: DialogueLine[], speaker: string, frame: number): number {
+  for (const l of lines) {
+    if (l.speaker !== speaker || frame < l.start || frame > l.end) continue;
+    const text = l.text.replace(/\s+/g, ' ');
+    const p = (frame - l.start) / Math.max(1, l.end - l.start);
+    const idx = Math.min(text.length - 1, Math.floor(p * text.length));
+    const ch = text[idx].toLowerCase();
+    const base = 'aeiouy'.includes(ch) ? 1 : /[a-z0-9]/.test(ch) ? 0.45 : 0.05;
+    const jitter = 0.75 + noise1(frame * 0.9 + idx) * 0.25;
+    // Soften the very start/end of the line.
+    return base * jitter * windowBlend(frame, l.start, l.end, 3);
+  }
+  return 0;
+}
+
+export function evaluatePose(
+  inst: CharacterInstance,
+  def: CharacterDef,
+  frame: number,
+  fps: number,
+  dialogue: DialogueLine[] = [],
+): Pose {
+  const P = proportions(def);
+  const t = frame / fps;
+  const seed = hash(inst.id.length * 7.13 + inst.id.charCodeAt(0));
+  const root = evaluateRoot(inst, frame);
+  const slouch = def.slouch ?? 0;
+
+  const pose: Pose = {
+    position: [root.pos[0], 0, root.pos[1]],
+    heading: root.heading,
+    hipsDrop: 0,
+    hips: v(),
+    // Upright joints: -X leans forward. Hunch the torso, keep the face level.
+    spine: v(-0.05 * slouch),
+    chest: v(-0.1 * slouch),
+    neck: v(-0.06 * slouch),
+    head: v(0.16 * slouch),
+    shoulderL: v(0, 0, -0.06),
+    shoulderR: v(0, 0, 0.06),
+    elbowL: 0.12,
+    elbowR: 0.12,
+    hipL: v(),
+    hipR: v(),
+    kneeL: 0,
+    kneeR: 0,
+    ankleL: 0,
+    ankleR: 0,
+    mouth: 0,
+    blink: 0,
+  };
+
+  // ---- idle layer: breathing, weight shift, micro head motion (always on)
+  const breath = Math.sin(t * 1.6 + seed * 6);
+  pose.chest = add(pose.chest, v(breath * 0.015));
+  pose.shoulderL = add(pose.shoulderL, v(0, 0, -breath * 0.01));
+  pose.shoulderR = add(pose.shoulderR, v(0, 0, breath * 0.01));
+  const sway = (noise1(t * 0.35 + seed * 10) - 0.5) * 2;
+  pose.hips = add(pose.hips, v(0, 0, sway * 0.025));
+  pose.spine = add(pose.spine, v(0, 0, -sway * 0.02));
+  pose.head = add(pose.head, v((noise1(t * 0.6 + 3) - 0.5) * 0.05, (noise1(t * 0.4 + 9) - 0.5) * 0.08));
+
+  // ---- walk layer
+  const w = root.walkWeight;
+  if (w > 0) {
+    const ph = root.stride * Math.PI; // one step = half a cycle
+    const s = Math.sin(ph);
+    const c = Math.cos(ph);
+    const legAmp = 0.42 * w;
+    pose.hipL = add(pose.hipL, v(s * legAmp));
+    pose.hipR = add(pose.hipR, v(-s * legAmp));
+    // Knee bends while each leg swings forward (hip angle increasing).
+    pose.kneeL -= Math.max(0, c) * 0.65 * w;
+    pose.kneeR -= Math.max(0, -c) * 0.65 * w;
+    pose.ankleL += -s * 0.15 * w;
+    pose.ankleR += s * 0.15 * w;
+    pose.shoulderL = add(pose.shoulderL, v(-s * 0.3 * w));
+    pose.shoulderR = add(pose.shoulderR, v(s * 0.3 * w));
+    pose.elbowL += 0.2 * w;
+    pose.elbowR += 0.2 * w;
+    pose.hipsDrop += Math.abs(s) * 0.03 * w;
+    pose.hips = add(pose.hips, v(0, s * 0.08 * w));
+    pose.chest = add(pose.chest, v(-0.05 * w, -s * 0.1 * w));
+  }
+
+  // ---- turn layer: small shuffling steps
+  if (root.turnWeight > 0) {
+    const s = Math.sin(root.turnPhase * Math.PI * 2);
+    const tw = root.turnWeight;
+    pose.hipL = add(pose.hipL, v(Math.max(0, s) * 0.25 * tw));
+    pose.kneeL -= Math.max(0, s) * 0.45 * tw;
+    pose.hipR = add(pose.hipR, v(Math.max(0, -s) * 0.25 * tw));
+    pose.kneeR -= Math.max(0, -s) * 0.45 * tw;
+  }
+
+  // ---- sit layer
+  for (const a of active(inst, 'sit', frame)) {
+    const tr = a.transition ?? 20;
+    const sw = smoothstep(a.start, a.start + tr, frame) * (1 - smoothstep(a.end - tr, a.end, frame));
+    if (sw <= 0) continue;
+    const seat = a.seatHeight ?? 0.45;
+    pose.hipsDrop = lerp(pose.hipsDrop, P.legLen - seat, sw);
+    pose.hipL = add(pose.hipL, v(1.5 * sw, 0, -0.08 * sw));
+    pose.hipR = add(pose.hipR, v(1.5 * sw, 0, 0.08 * sw));
+    pose.kneeL -= 1.5 * sw;
+    pose.kneeR -= 1.5 * sw;
+    pose.spine = add(pose.spine, v(0.06 * sw));
+    pose.shoulderL = add(pose.shoulderL, v(0.45 * sw));
+    pose.shoulderR = add(pose.shoulderR, v(0.45 * sw));
+    pose.elbowL += 0.7 * sw;
+    pose.elbowR += 0.7 * sw;
+  }
+
+  // ---- head layers: lookAt and lookAround
+  let yaw = 0;
+  let pitch = 0;
+  for (const a of active(inst, 'lookAt', frame)) {
+    const bw = windowBlend(frame, a.start, a.end, a.blend ?? 15);
+    if (bw <= 0) continue;
+    const headY = P.legLen - pose.hipsDrop + P.torso + P.neck * 0.6 + P.head * 0.5;
+    const dx = a.target[0] - pose.position[0];
+    const dz = a.target[2] - pose.position[2];
+    const dy = a.target[1] - headY;
+    const rel = lerpAngle(0, headingOf(dx, dz) - root.heading, 1);
+    yaw += clamp(rel, -85 * DEG, 85 * DEG) * bw;
+    pitch += clamp(Math.atan2(dy, Math.hypot(dx, dz)), -40 * DEG, 40 * DEG) * bw;
+  }
+  for (const a of active(inst, 'lookAround', frame)) {
+    const bw = windowBlend(frame, a.start, a.end, 12);
+    if (bw <= 0) continue;
+    const amp = (a.amplitude ?? 55) * DEG;
+    const sp = a.speed ?? 0.5;
+    const lt = (frame - a.start) / fps;
+    // Darting glances: smooth noise sharpened into holds-and-snaps.
+    const n = noise1(lt * sp * 2 + seed * 5) * 2 - 1;
+    const sharp = Math.sign(n) * Math.pow(Math.abs(n), 0.6);
+    yaw += sharp * amp * bw;
+    pitch += (noise1(lt * sp + 20) - 0.5) * 0.4 * bw;
+  }
+  // Distribute the twist down the spine so it reads as a body, not a turret.
+  pose.head = add(pose.head, v(pitch * 0.6, yaw * 0.55));
+  pose.neck = add(pose.neck, v(pitch * 0.3, yaw * 0.2));
+  pose.chest = add(pose.chest, v(pitch * 0.1, yaw * 0.15));
+  pose.spine = add(pose.spine, v(0, yaw * 0.1));
+
+  // ---- face
+  pose.mouth = mouthFromDialogue(dialogue, inst.id, frame);
+  if (pose.mouth > 0) pose.head = add(pose.head, v(pose.mouth * 0.03));
+  // Blink every ~3-5 s for ~4 frames.
+  const bt = t + seed * 4;
+  const period = 3.5 + seed * 1.5;
+  const into = bt % period;
+  pose.blink = into < 0.13 ? Math.sin((into / 0.13) * Math.PI) : 0;
+
+  return pose;
+}
+
+/** World-space head position (approx.), used by tracking cameras. */
+export function headPosition(pose: Pose, def: CharacterDef): Vec3 {
+  const P = proportions(def);
+  return [pose.position[0], P.legLen - pose.hipsDrop + P.torso + P.neck * 0.6 + P.head * 0.5, pose.position[2]];
+}

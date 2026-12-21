@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Synthesises the starter sound library with FFmpeg (no downloads, no licences).
+# Replace or add files in public/audio/ freely; scenes reference them by path.
+set -euo pipefail
+cd "$(dirname "$0")/../public/audio"
+F="ffmpeg -hide_banner -loglevel error -y"
+SR=48000
+
+# Low drone bed: brown noise through a low-pass + two detuned sub tones with slow tremolo. 12 s, loopable.
+$F -f lavfi -i "anoisesrc=color=brown:amplitude=0.6:sample_rate=$SR:duration=12" \
+   -f lavfi -i "sine=frequency=55:sample_rate=$SR:duration=12" \
+   -f lavfi -i "sine=frequency=58.3:sample_rate=$SR:duration=12" \
+   -filter_complex "[0]lowpass=f=260,volume=0.6[n];[1]volume=0.35[a];[2]volume=0.3[b];[n][a][b]amix=inputs=3:normalize=0,tremolo=f=0.15:d=0.5,afade=t=in:d=0.5,afade=t=out:st=11.5:d=0.5" \
+   -ac 2 ambience-drone.wav
+
+# Fluorescent / bulb buzz: 120 Hz harmonics, gated randomly to suggest flicker. 6 s.
+$F -f lavfi -i "aevalsrc='0.25*sin(2*PI*120*t)+0.15*sin(2*PI*240*t)+0.08*sin(2*PI*360*t)+0.05*(random(0)-0.5)':s=$SR:d=6" \
+   -af "highpass=f=90,volume='if(lt(mod(t*7,1),0.2),0.25,1)':eval=frame,afade=t=out:st=5.5:d=0.5" -ac 2 light-buzz.wav
+
+# Footstep on old wood: a filtered thump + a short creak.
+$F -f lavfi -i "anoisesrc=color=pink:amplitude=1:sample_rate=$SR:duration=0.35" \
+   -f lavfi -i "sine=frequency=310:sample_rate=$SR:duration=0.35" \
+   -filter_complex "[0]lowpass=f=600,afade=t=out:st=0.02:d=0.25,volume=1.6[th];[1]vibrato=f=18:d=0.6,afade=t=in:d=0.05,afade=t=out:st=0.1:d=0.2,volume=0.15[cr];[th][cr]amix=inputs=2:normalize=0" \
+   -ac 2 footstep.wav
+
+# Low cinematic sting: falling sub sweep + noise swell.
+$F -f lavfi -i "aevalsrc='0.6*sin(2*PI*(90-40*t)*t)*exp(-t*0.9)':s=$SR:d=3" \
+   -f lavfi -i "anoisesrc=color=brown:amplitude=0.5:sample_rate=$SR:duration=3" \
+   -filter_complex "[1]lowpass=f=400,afade=t=in:d=0.3,afade=t=out:st=0.5:d=2.5[n];[0][n]amix=inputs=2:normalize=0,afade=t=out:st=2.4:d=0.6" \
+   -ac 2 sting-low.wav
+
+# Door creak (for future scenes).
+$F -f lavfi -i "aevalsrc='0.3*sin(2*PI*(400+120*sin(2*PI*1.3*t))*t)*(0.6+0.4*sin(2*PI*23*t))':s=$SR:d=1.6" \
+   -af "bandpass=f=700:w=600,afade=t=in:d=0.1,afade=t=out:st=1.2:d=0.4" -ac 2 door-creak.wav
+
+# Tinnitus-like whine (psychological tension).
+$F -f lavfi -i "sine=frequency=6200:sample_rate=$SR:duration=5" -af "volume=0.05,afade=t=in:d=2,afade=t=out:st=4:d=1" -ac 2 whine.wav
+
+ls -1 *.wav

@@ -1,0 +1,32 @@
+{
+  "name": "ps1-horror-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reusable PS1-style survival-horror animation engine (Three.js + React Three Fiber + Remotion + FFmpeg)",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "sfx": "bash scripts/gen-audio.sh",
+    "preview": "node scripts/render.mjs --mode preview",
+    "final": "node scripts/render.mjs --mode final",
+    "still": "node scripts/render.mjs --mode still",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2"
+  }
+}

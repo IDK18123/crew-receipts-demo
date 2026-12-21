@@ -1,0 +1,173 @@
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import {useScene} from '../context';
+import {createPS1Material} from '../ps1/material';
+import {textures} from '../ps1/textures';
+import type {Vec3} from '../types';
+import type {Pose} from './pose';
+import {proportions} from './pose';
+import type {CharacterDef} from './registry';
+
+/**
+ * Low-poly segmented humanoid (~250 triangles). Each body part is a rigid
+ * box/prism parented to a joint group, exactly like PS1-era characters.
+ */
+
+/** Box whose pivot sits at its top centre (for hanging limbs). */
+const hanging = (w: number, h: number, d: number, zOff = 0) => {
+  const g = new THREE.BoxGeometry(w, h, d);
+  g.translate(0, -h / 2, zOff);
+  return g;
+};
+
+/** 4-sided tapered prism (torso), pivot at the bottom. */
+const prism = (wTop: number, wBottom: number, h: number, depth: number) => {
+  const g = new THREE.CylinderGeometry(wTop / Math.SQRT2, wBottom / Math.SQRT2, h, 4, 1);
+  g.rotateY(Math.PI / 4);
+  g.scale(1, 1, depth / wTop);
+  g.translate(0, h / 2, 0);
+  g.computeVertexNormals();
+  return g;
+};
+
+const rot = (r: Vec3): [number, number, number, THREE.EulerOrder] => [r[0], r[1], r[2], 'YXZ'];
+
+export const Character: React.FC<{def: CharacterDef; pose: Pose}> = ({def, pose}) => {
+  const {shared} = useScene();
+  const P = useMemo(() => proportions(def), [def]);
+  const H = def.height;
+
+  const parts = useMemo(() => {
+    const mat = (map: THREE.Texture, color = '#ffffff') => createPS1Material(shared, {map, color});
+    const skin = mat(textures.skin(def.skin));
+    const shirt = mat(textures.cloth(def.shirt));
+    const jacket = def.jacket ? mat(textures.cloth(def.jacket)) : shirt;
+    const pants = mat(textures.cloth(def.pants));
+    const shoes = mat(textures.cloth(def.shoes));
+    const hair = mat(textures.hair(def.hair));
+    const headMat = mat(textures.head(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long'));
+    const dark = createPS1Material(shared, {color: '#140806'});
+    const shadow = createPS1Material(shared, {map: textures.glow(), color: '#000000', transparent: true, opacity: 0.75});
+
+    const bw = def.build;
+    const geo = {
+      pelvis: hanging(P.hipW * 2 + 0.1 * bw, 0.1 * H, 0.12 * H * bw),
+      waist: prism(0.2 * H * bw, 0.17 * H * bw, P.torso * 0.45, 0.11 * H * bw),
+      chest: prism(0.25 * H * bw, 0.2 * H * bw, P.torso * 0.55, 0.12 * H * bw),
+      neck: prism(0.038 * H, 0.045 * H, P.neck + 0.02, 0.04 * H),
+      // Octagonal low-poly sphere head (8x6 segments, ~80 tris), face at u = 0.75 (-Z).
+      head: (() => {
+        const g = new THREE.SphereGeometry(P.head / 2, 8, 6);
+        g.scale(0.8, 1.05, 0.9);
+        g.translate(0, P.head / 2, 0);
+        return g;
+      })(),
+      // Long hair falls down the back as a single slab.
+      hairBack: (() => {
+        const h = P.head * 1.3;
+        const g = new THREE.BoxGeometry(P.head * 0.78, h, P.head * 0.14);
+        g.translate(0, P.head * 0.95 - h / 2, P.head * 0.38);
+        return g;
+      })(),
+      mouth: (() => {
+        const g = new THREE.BoxGeometry(P.head * 0.22, P.head * 0.08, 0.01);
+        return g;
+      })(),
+      lid: new THREE.BoxGeometry(P.head * 0.17, P.head * 0.08, 0.008),
+      upperArm: hanging(0.06 * H * bw, P.upperArm, 0.065 * H * bw),
+      forearm: hanging(0.05 * H, P.forearm, 0.055 * H),
+      hand: hanging(0.045 * H, 0.06 * H, 0.03 * H),
+      thigh: hanging(0.085 * H * bw, P.thigh, 0.09 * H * bw),
+      shin: hanging(0.068 * H, P.shin, 0.072 * H),
+      foot: hanging(0.07 * H, P.foot, 0.15 * H, -0.035 * H),
+      shadow: (() => {
+        const g = new THREE.PlaneGeometry(0.9, 0.9);
+        g.rotateX(-Math.PI / 2);
+        return g;
+      })(),
+    };
+    return {skin, shirt, jacket, pants, shoes, hair, headMat, dark, shadow, geo};
+  }, [def, shared, P, H]);
+
+  const {geo} = parts;
+  const hipsY = P.legLen - pose.hipsDrop;
+
+  const arm = (side: -1 | 1) => {
+    const sh = side < 0 ? pose.shoulderL : pose.shoulderR;
+    const el = side < 0 ? pose.elbowL : pose.elbowR;
+    return (
+      <group position={[side * P.shoulderW, P.torso * 0.5, 0]} rotation={rot(sh)}>
+        <mesh geometry={geo.upperArm} material={parts.jacket} />
+        <group position={[0, -P.upperArm, 0]} rotation={[el, 0, 0]}>
+          <mesh geometry={geo.forearm} material={parts.jacket} />
+          <mesh geometry={geo.hand} material={parts.skin} position={[0, -P.forearm, 0]} />
+        </group>
+      </group>
+    );
+  };
+
+  const leg = (side: -1 | 1) => {
+    const hip = side < 0 ? pose.hipL : pose.hipR;
+    const knee = side < 0 ? pose.kneeL : pose.kneeR;
+    const ankle = side < 0 ? pose.ankleL : pose.ankleR;
+    return (
+      <group position={[side * P.hipW, 0, 0]} rotation={rot(hip)}>
+        <mesh geometry={geo.thigh} material={parts.pants} />
+        <group position={[0, -P.thigh, 0]} rotation={[knee, 0, 0]}>
+          <mesh geometry={geo.shin} material={parts.pants} />
+          <group position={[0, -P.shin, 0]} rotation={[ankle, 0, 0]}>
+            <mesh geometry={geo.foot} material={parts.shoes} />
+          </group>
+        </group>
+      </group>
+    );
+  };
+
+  // Surface depth of the sphere head at the eye / mouth heights.
+  const eyeY = P.head * 0.58;
+  const mouthY = P.head * 0.24;
+  const eyeFront = -P.head * 0.45 - 0.006;
+  const mouthFront = -P.head * 0.36 - 0.008;
+
+  return (
+    <group position={pose.position} rotation={[0, pose.heading, 0]}>
+      <mesh geometry={geo.shadow} material={parts.shadow} position={[0, 0.01, 0]} renderOrder={1} />
+      <group position={[0, hipsY, 0]} rotation={rot(pose.hips)}>
+        <mesh geometry={geo.pelvis} material={parts.pants} position={[0, 0.05 * H, 0]} />
+        {leg(-1)}
+        {leg(1)}
+        <group rotation={rot(pose.spine)}>
+          <mesh geometry={geo.waist} material={parts.shirt} />
+          <group position={[0, P.torso * 0.45, 0]} rotation={rot(pose.chest)}>
+            <mesh geometry={geo.chest} material={parts.jacket} />
+            {arm(-1)}
+            {arm(1)}
+            <group position={[0, P.torso * 0.55, 0]} rotation={rot(pose.neck)}>
+              <mesh geometry={geo.neck} material={parts.skin} />
+              <group position={[0, P.neck * 0.6, 0]} rotation={rot(pose.head)}>
+                <mesh geometry={geo.head} material={parts.headMat} />
+                {def.hairStyle === 'long' && <mesh geometry={geo.hairBack} material={parts.hair} />}
+                <mesh
+                  geometry={geo.mouth}
+                  material={parts.dark}
+                  position={[0, mouthY, mouthFront]}
+                  scale={[1, 0.25 + pose.mouth * 1.1, 1]}
+                />
+                {pose.blink > 0.05 &&
+                  [-1, 1].map((s) => (
+                    <mesh
+                      key={s}
+                      geometry={geo.lid}
+                      material={parts.skin}
+                      position={[s * P.head * 0.19, eyeY + P.head * 0.03 * (1 - pose.blink), eyeFront]}
+                      scale={[1, pose.blink, 1]}
+                    />
+                  ))}
+              </group>
+            </group>
+          </group>
+        </group>
+      </group>
+    </group>
+  );
+};

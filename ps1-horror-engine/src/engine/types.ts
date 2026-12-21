@@ -1,0 +1,173 @@
+/**
+ * Scene description format.
+ *
+ * A future video only needs a new `SceneSpec`: environment + characters +
+ * actions + dialogue + camera + audio. Everything is expressed in frames
+ * (at `fps`) and metres. All animation is evaluated as a pure function of the
+ * frame number, so any frame can be rendered in isolation (required by Remotion
+ * for parallel rendering and scrubbing in the Studio).
+ */
+
+export type Vec3 = [number, number, number];
+export type Vec2 = [number, number];
+
+export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'hesitant';
+
+// ---------------------------------------------------------------- lights
+
+/** Named flicker patterns, all deterministic per frame. */
+export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse';
+
+export interface LightSpec {
+  id: string;
+  position: Vec3;
+  color: string;
+  intensity: number;
+  /** Distance at which the light fades to zero. */
+  range: number;
+  flicker?: FlickerPattern;
+  /** Seed so two flickering lights don't flicker in sync. */
+  seed?: number;
+}
+
+// ---------------------------------------------------------------- environment
+
+export interface FogSpec {
+  color: string;
+  near: number;
+  far: number;
+  /** Drifting fog sheets that move through the space. 0 disables them. */
+  sheets?: number;
+  sheetOpacity?: number;
+  /** Drift velocity of the sheets in m/s (x, z). */
+  drift?: Vec2;
+  /** Axis-aligned volume the sheets are spawned in: [min, max]. */
+  volume?: [Vec3, Vec3];
+}
+
+export interface EnvironmentSpec {
+  /** Key into the environment registry (src/engine/environments/registry.ts). */
+  type: string;
+  /** Free-form params consumed by the environment builder. */
+  params?: Record<string, unknown>;
+  ambient: string;
+  ambientIntensity?: number;
+  fog: FogSpec;
+  lights: LightSpec[];
+  /** Colour behind everything (should usually match the fog colour). */
+  background?: string;
+}
+
+// ---------------------------------------------------------------- characters
+
+export type CharacterAction =
+  | {type: 'stand'; start: number; end: number}
+  /** Walk from the current position to `to` (x, z). */
+  | {type: 'walk'; start: number; end: number; to: Vec2; stride?: number; ease?: Easing}
+  /** Rotate the body to a heading in degrees (0 = facing -Z, i.e. away from a default camera). */
+  | {type: 'turn'; start: number; end: number; heading: number; ease?: Easing}
+  | {type: 'sit'; start: number; end: number; transition?: number; seatHeight?: number}
+  /** Turn the head (and slightly the torso) towards a world point. */
+  | {type: 'lookAt'; start: number; end: number; target: Vec3; blend?: number}
+  /** Nervous scanning of the surroundings. */
+  | {type: 'lookAround'; start: number; end: number; amplitude?: number; speed?: number};
+
+export interface CharacterInstance {
+  id: string;
+  /** Key into the character registry (src/engine/characters/registry.ts). */
+  character: string;
+  position: Vec2;
+  /** Degrees. 0 = facing -Z. */
+  heading: number;
+  actions: CharacterAction[];
+}
+
+// ---------------------------------------------------------------- dialogue
+
+export interface DialogueLine {
+  /** Character instance id, or null for narration (subtitle only, no mouth). */
+  speaker: string | null;
+  text: string;
+  start: number;
+  end: number;
+  /** Optional voice-over clip in /public. */
+  audio?: string;
+  /** Show as subtitle (default true). */
+  subtitle?: boolean;
+}
+
+// ---------------------------------------------------------------- camera
+
+export interface CameraKey {
+  position: Vec3;
+  lookAt: Vec3;
+  fov?: number;
+}
+
+export type CameraShot =
+  /** Classic survival-horror fixed angle. */
+  | ({type: 'fixed'; start: number; end: number} & CameraKey)
+  /** Slow cinematic move between two keys. */
+  | {type: 'move'; start: number; end: number; from: CameraKey; to: CameraKey; ease?: Easing}
+  /** Keep a fixed position but track a character's head. */
+  | {type: 'track'; start: number; end: number; position: Vec3; target: string; fov?: number; offset?: Vec3};
+
+export interface CameraSpec {
+  shots: CameraShot[];
+  /** Subtle handheld drift, in metres. 0 = locked off. */
+  handheld?: number;
+}
+
+// ---------------------------------------------------------------- audio
+
+export interface SoundCue {
+  src: string;
+  start: number;
+  volume?: number;
+  /** Trim length in frames. */
+  duration?: number;
+}
+
+export interface AudioSpec {
+  ambience?: {src: string; volume?: number; fadeIn?: number; fadeOut?: number};
+  sfx?: SoundCue[];
+}
+
+// ---------------------------------------------------------------- render look
+
+export interface LookSpec {
+  /** Internal 3D render resolution divisor relative to the output (4 → 270x480). */
+  pixelation?: number;
+  /** Vertex snapping grid (lower = more wobble). */
+  vertexSnap?: number;
+  /** 0..1 affine (non-perspective) texture warping. */
+  affine?: number;
+  /** Colour depth per channel (PS1 = 32 levels). */
+  colorDepth?: number;
+  /** Brightness multiplier before quantisation (phones are viewed bright: ~1.2–1.5). */
+  exposure?: number;
+  /** <1 lifts shadows, >1 crushes them. */
+  gamma?: number;
+  vignette?: number;
+  grain?: number;
+  /** Fade from / to black, frames. */
+  fadeIn?: number;
+  fadeOut?: number;
+}
+
+// ---------------------------------------------------------------- scene
+
+export interface SceneSpec {
+  id: string;
+  title?: string;
+  fps: number;
+  durationInFrames: number;
+  width?: number;
+  height?: number;
+  environment: EnvironmentSpec;
+  characters: CharacterInstance[];
+  dialogue?: DialogueLine[];
+  camera: CameraSpec;
+  audio?: AudioSpec;
+  look?: LookSpec;
+}

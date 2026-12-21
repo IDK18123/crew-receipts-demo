@@ -1,0 +1,135 @@
+import {ThreeCanvas} from '@remotion/three';
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {SceneAudio} from './audio/SceneAudio';
+import {evaluateCamera} from './camera/evaluate';
+import {CameraRig} from './camera/CameraRig';
+import {Subtitles} from './captions/Subtitles';
+import {Character} from './characters/Character';
+import {evaluatePose, headPosition} from './characters/pose';
+import {characters} from './characters/registry';
+import {SceneContext, type SceneRuntime} from './context';
+import {environments} from './environments/registry';
+import {FogSheets} from './environments/FogSheets';
+import {Overlay} from './overlay/Overlay';
+import {MAX_LIGHTS, createShared} from './ps1/material';
+import {flicker} from './timeline';
+import type {SceneSpec, Vec3} from './types';
+
+const tmp = new THREE.Color();
+
+export const DEFAULT_LOOK = {
+  pixelation: 4,
+  vertexSnap: 0.5,
+  affine: 0.65,
+  colorDepth: 31,
+  exposure: 1.3,
+  gamma: 0.85,
+  vignette: 0.75,
+  grain: 0.06,
+  fadeIn: 12,
+  fadeOut: 12,
+};
+
+/**
+ * Renders any SceneSpec. The 3D layer is drawn at 1/`pixelation` of the output
+ * resolution (270x480 for 1080x1920) and upscaled with nearest-neighbour CSS,
+ * which is both the PS1 look and the main reason renders are fast.
+ */
+export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
+  const frame = useCurrentFrame();
+  const {width, height} = useVideoConfig();
+  const look = {...DEFAULT_LOOK, ...spec.look};
+  const fps = spec.fps;
+  const t = frame / fps;
+  const env = spec.environment;
+
+  const shared = useMemo(() => createShared(), []);
+
+  // ---- characters (pure per-frame evaluation)
+  const posed = spec.characters.map((inst) => {
+    const def = characters[inst.character];
+    if (!def) throw new Error(`Unknown character "${inst.character}"`);
+    return {inst, def, pose: evaluatePose(inst, def, frame, fps, spec.dialogue)};
+  });
+  const heads: Record<string, Vec3> = Object.fromEntries(posed.map((p) => [p.inst.id, headPosition(p.pose, p.def)]));
+  const camera = evaluateCamera(spec.camera, frame, fps, heads);
+
+  // ---- lights → shared uniforms (fake per-vertex lighting)
+  const levels = new Map(env.lights.map((l) => [l.id, flicker(l.flicker, t, l.seed ?? 0)]));
+  shared.uAmbient.value.set(env.ambient).multiplyScalar(env.ambientIntensity ?? 1);
+  for (let i = 0; i < MAX_LIGHTS; i++) {
+    const l = env.lights[i];
+    if (!l) {
+      shared.uLightColor.value[i].set(0, 0, 0);
+      continue;
+    }
+    const k = l.intensity * (levels.get(l.id) ?? 1);
+    shared.uLightPos.value[i].set(...l.position);
+    const c = tmp.set(l.color);
+    shared.uLightColor.value[i].set(c.r * k, c.g * k, c.b * k);
+    shared.uLightRange.value[i] = l.range;
+  }
+  shared.uFogColor.value.set(env.fog.color);
+  shared.uFogNear.value = env.fog.near;
+  shared.uFogFar.value = env.fog.far;
+  const rw = Math.round(width / look.pixelation);
+  const rh = Math.round(height / look.pixelation);
+  shared.uSnap.value.set(rw * look.vertexSnap * 0.5, rh * look.vertexSnap * 0.5);
+  shared.uAffine.value = look.affine;
+  shared.uDepth.value = look.colorDepth;
+  shared.uExposure.value = look.exposure;
+  shared.uGamma.value = look.gamma;
+  shared.uTime.value = frame % 97;
+
+  const runtime: SceneRuntime = {
+    spec,
+    frame,
+    fps,
+    t,
+    shared,
+    lightLevel: (id) => levels.get(id) ?? 1,
+    camera,
+  };
+
+  const Env = environments[env.type];
+  if (!Env) throw new Error(`Unknown environment "${env.type}"`);
+
+  return (
+    <AbsoluteFill style={{backgroundColor: '#000'}}>
+      <div
+        style={{
+          width: rw,
+          height: rh,
+          transform: `scale(${width / rw}, ${height / rh})`,
+          transformOrigin: '0 0',
+          imageRendering: 'pixelated',
+        }}
+      >
+        <ThreeCanvas
+          width={rw}
+          height={rh}
+          dpr={1}
+          flat
+          linear
+          gl={{antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true}}
+          style={{imageRendering: 'pixelated'}}
+        >
+          <SceneContext.Provider value={runtime}>
+            <color attach="background" args={[env.background ?? env.fog.color]} />
+            <CameraRig state={camera} far={env.fog.far + 2} />
+            <Env params={env.params} />
+            {posed.map(({inst, def, pose}) => (
+              <Character key={inst.id} def={def} pose={pose} />
+            ))}
+            <FogSheets fog={env.fog} />
+          </SceneContext.Provider>
+        </ThreeCanvas>
+      </div>
+      <Overlay look={look} frame={frame} durationInFrames={spec.durationInFrames} />
+      <Subtitles lines={spec.dialogue ?? []} frame={frame} />
+      <SceneAudio audio={spec.audio} dialogue={spec.dialogue ?? []} durationInFrames={spec.durationInFrames} />
+    </AbsoluteFill>
+  );
+};
