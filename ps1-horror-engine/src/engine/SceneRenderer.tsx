@@ -120,6 +120,15 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
             <color attach="background" args={[env.background ?? env.fog.color]} />
             <CameraRig state={camera} far={env.fog.far + 2} />
             <Env params={env.params} />
+            {env.extras?.map((x, i) => {
+              const X = environments[x.type];
+              if (!X) throw new Error(`Unknown environment "${x.type}"`);
+              return (
+                <group key={`extra${i}`} position={x.offset}>
+                  <X params={x.params} />
+                </group>
+              );
+            })}
             {posed.map(({inst, def, pose}) => (
               <Character key={inst.id} def={def} pose={pose} />
             ))}

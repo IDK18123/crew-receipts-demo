@@ -35,6 +35,20 @@ export const characters: Record<string, CharacterDef> = {
     shoes: '#1a1612',
     slouch: 0.35,
   },
+  /** Night-shift security guard (The Night Shift). Also used for his double. */
+  guard: {
+    name: 'Guard',
+    height: 1.8,
+    build: 1.02,
+    skin: '#ae8a72',
+    hair: '#2a1e14',
+    hairStyle: 'short',
+    shirt: '#5a6476',
+    jacket: '#3e4656',
+    pants: '#23252b',
+    shoes: '#121212',
+    slouch: 0.3,
+  },
   woman: {
     name: 'Woman',
     height: 1.66,

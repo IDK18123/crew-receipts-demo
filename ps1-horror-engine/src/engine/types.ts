@@ -16,7 +16,7 @@ export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'hesitant';
 // ---------------------------------------------------------------- lights
 
 /** Named flicker patterns, all deterministic per frame. */
-export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse';
+export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse' | 'fluorescent';
 
 export interface LightSpec {
   id: string;
@@ -56,6 +56,11 @@ export interface EnvironmentSpec {
   lights: LightSpec[];
   /** Colour behind everything (should usually match the fog colour). */
   background?: string;
+  /**
+   * Additional locations placed elsewhere in the world (e.g. 50 m away), out of
+   * sight of the main camera. Used for surveillance feeds, windows, cutaways.
+   */
+  extras?: {type: string; offset: Vec3; params?: Record<string, unknown>}[];
 }
 
 // ---------------------------------------------------------------- characters
@@ -70,7 +75,9 @@ export type CharacterAction =
   /** Turn the head (and slightly the torso) towards a world point. */
   | {type: 'lookAt'; start: number; end: number; target: Vec3; blend?: number}
   /** Nervous scanning of the surroundings. */
-  | {type: 'lookAround'; start: number; end: number; amplitude?: number; speed?: number};
+  | {type: 'lookAround'; start: number; end: number; amplitude?: number; speed?: number}
+  /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
+  | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number};
 
 export interface CharacterInstance {
   id: string;

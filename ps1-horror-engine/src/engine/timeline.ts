@@ -78,6 +78,12 @@ export function flicker(pattern: FlickerPattern | undefined, t: number, seed = 0
     }
     case 'strobe':
       return Math.floor(t * 8 + seed) % 2 === 0 ? 1 : 0.05;
+    case 'fluorescent': {
+      // Steady tube with a faint 'breathing' and rare, quick stutters.
+      const slot = Math.floor(t * 24 + seed * 11);
+      const stutter = hash(Math.floor(t * 1.3 + seed)) > 0.8 && hash(slot) < 0.35;
+      return stutter ? 0.45 + hash(slot * 2.3) * 0.2 : 0.95 + noise1(t * 3 + seed) * 0.05;
+    }
     case 'pulse':
       return 0.82 + 0.18 * Math.sin(t * 2 + seed);
     case 'steady':

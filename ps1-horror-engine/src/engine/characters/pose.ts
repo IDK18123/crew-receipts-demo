@@ -242,6 +242,22 @@ export function evaluatePose(
     pose.elbowR += 0.7 * sw;
   }
 
+  // ---- lean layer (e.g. leaning in towards a monitor)
+  for (const a of active(inst, 'lean', frame)) {
+    const bw = windowBlend(frame, a.start, a.end, a.blend ?? 20);
+    if (bw <= 0) continue;
+    const amt = (a.amount ?? 1) * bw;
+    pose.spine = add(pose.spine, v(-0.24 * amt));
+    pose.chest = add(pose.chest, v(-0.12 * amt));
+    // Counter-rotate so the eyes stay on target.
+    pose.neck = add(pose.neck, v(0.14 * amt));
+    pose.head = add(pose.head, v(0.16 * amt, 0, (a.tilt ?? 0) * DEG * bw));
+    pose.shoulderL = add(pose.shoulderL, v(0.35 * amt, 0, 0.08 * amt));
+    pose.shoulderR = add(pose.shoulderR, v(0.35 * amt, 0, -0.08 * amt));
+    pose.elbowL += 0.5 * amt;
+    pose.elbowR += 0.5 * amt;
+  }
+
   // ---- head layers: lookAt and lookAround
   let yaw = 0;
   let pitch = 0;

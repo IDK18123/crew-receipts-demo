@@ -3,7 +3,14 @@
 # Replace or add files in public/audio/ freely; scenes reference them by path.
 set -euo pipefail
 cd "$(dirname "$0")/../public/audio"
-F="ffmpeg -hide_banner -loglevel error -y"
+# Never overwrite an existing file (noise sources are random, so regenerating
+# would change approved sounds). Set FORCE=1 to rebuild everything.
+gen() {
+  local out="${@: -1}"
+  if [ -f "$out" ] && [ "${FORCE:-0}" != 1 ]; then return 0; fi
+  ffmpeg -hide_banner -loglevel error -y "$@"
+}
+F=gen
 SR=48000
 
 # Low drone bed: brown noise through a low-pass + two detuned sub tones with slow tremolo. 12 s, loopable.
@@ -35,5 +42,30 @@ $F -f lavfi -i "aevalsrc='0.3*sin(2*PI*(400+120*sin(2*PI*1.3*t))*t)*(0.6+0.4*sin
 
 # Tinnitus-like whine (psychological tension).
 $F -f lavfi -i "sine=frequency=6200:sample_rate=$SR:duration=5" -af "volume=0.05,afade=t=in:d=2,afade=t=out:st=4:d=1" -ac 2 whine.wav
+
+# ---------------------------------------------------------------- added for The Night Shift
+
+# Fluorescent tube: steady 120 Hz mains hum + harmonics, faint crackle. 16 s.
+[ -f fluorescent-buzz.wav ] || $F -f lavfi -i "aevalsrc='0.22*sin(2*PI*120*t)+0.12*sin(2*PI*240*t)+0.06*sin(2*PI*360*t)+0.03*sin(2*PI*480*t)':s=$SR:d=16" \
+   -f lavfi -i "anoisesrc=color=white:amplitude=0.04:sample_rate=$SR:duration=16" \
+   -filter_complex "[1]highpass=f=3000,volume='0.6+0.4*sin(2*PI*0.7*t)':eval=frame[c];[0][c]amix=inputs=2:normalize=0,highpass=f=80,afade=t=out:st=15.5:d=0.5" \
+   -ac 2 fluorescent-buzz.wav
+
+# Ventilation: low rumbling airflow. 16 s.
+[ -f vent-hum.wav ] || $F -f lavfi -i "anoisesrc=color=pink:amplitude=0.5:sample_rate=$SR:duration=16" \
+   -f lavfi -i "sine=frequency=48:sample_rate=$SR:duration=16" \
+   -filter_complex "[0]lowpass=f=450,highpass=f=60,volume=0.7[a];[1]volume=0.18[b];[a][b]amix=inputs=2:normalize=0,tremolo=f=0.3:d=0.15,afade=t=out:st=15.5:d=0.5" \
+   -ac 2 vent-hum.wav
+
+# CRT: soft hiss + 15.7 kHz flyback whine (quiet). 16 s.
+[ -f crt-static.wav ] || $F -f lavfi -i "anoisesrc=color=white:amplitude=0.25:sample_rate=$SR:duration=16" \
+   -f lavfi -i "sine=frequency=15734:sample_rate=$SR:duration=16" \
+   -filter_complex "[0]bandpass=f=4000:w=5000,volume='0.7+0.3*sin(2*PI*0.23*t)':eval=frame[n];[1]volume=0.025[w];[n][w]amix=inputs=2:normalize=0,afade=t=out:st=15.5:d=0.5" \
+   -ac 2 crt-static.wav
+
+# CRT interference burst: harsh crackle, 0.35 s.
+[ -f crt-burst.wav ] || $F -f lavfi -i "anoisesrc=color=white:amplitude=0.9:sample_rate=$SR:duration=0.35" \
+   -af "highpass=f=500,volume='if(lt(mod(t*40,1),0.5),1,0.3)':eval=frame,afade=t=in:d=0.01,afade=t=out:st=0.2:d=0.15" \
+   -ac 2 crt-burst.wav
 
 ls -1 *.wav

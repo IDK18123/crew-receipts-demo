@@ -287,6 +287,150 @@ export const textures = {
       g.fillRect(0, 0, 16, 32);
       speckle(g, r, 16, 32, 40, 0.2);
     }, false),
+
+  // ------------------------------------------------------------ office / surveillance
+
+  /** Painted cinder-block wall. */
+  blockWall: (base = '#464a44') =>
+    make(`block${base}`, 32, 32, (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 32, 32);
+      g.fillStyle = 'rgba(0,0,0,0.28)';
+      for (let y = 0; y < 32; y += 8) {
+        g.fillRect(0, y, 32, 1);
+        const off = (y / 8) % 2 ? 8 : 0;
+        for (let x = off; x < 32; x += 16) g.fillRect(x, y, 1, 8);
+      }
+      speckle(g, r, 32, 32, 180, 0.22);
+      stain(g, r, 32, 32, 2, '30,30,20');
+    }),
+
+  /** Grimy linoleum floor tiles. */
+  linoleum: (a = '#4c4a42', b = '#44423b') =>
+    make(`lino${a}${b}`, 32, 32, (g, r) => {
+      for (let y = 0; y < 2; y++)
+        for (let x = 0; x < 2; x++) {
+          g.fillStyle = (x + y) % 2 ? a : b;
+          g.fillRect(x * 16, y * 16, 16, 16);
+        }
+      g.fillStyle = 'rgba(0,0,0,0.3)';
+      g.fillRect(0, 0, 32, 1);
+      g.fillRect(0, 16, 32, 1);
+      g.fillRect(0, 0, 1, 32);
+      g.fillRect(16, 0, 1, 32);
+      speckle(g, r, 32, 32, 220, 0.25);
+      speckle(g, r, 32, 32, 40, 0.12, false);
+      stain(g, r, 32, 32, 2, '20,15,5');
+    }),
+
+  /** Drop-ceiling tiles. */
+  ceilingTiles: (base = '#6a6860') =>
+    make(`ctile${base}`, 32, 32, (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 32, 32);
+      speckle(g, r, 32, 32, 260, 0.3);
+      g.fillStyle = '#3a3a36';
+      g.fillRect(0, 0, 32, 1);
+      g.fillRect(0, 0, 1, 32);
+      stain(g, r, 32, 32, 1, '60,45,10');
+    }),
+
+  /** Scratched sheet metal / painted steel. */
+  metal: (base = '#5a5c5e') =>
+    make(`metal${base}`, 16, 16, (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 16, 16);
+      for (let i = 0; i < 14; i++) {
+        g.fillStyle = `rgba(255,255,255,${r() * 0.08})`;
+        g.fillRect(Math.floor(r() * 16), Math.floor(r() * 16), 1 + Math.floor(r() * 5), 1);
+      }
+      speckle(g, r, 16, 16, 40, 0.25);
+    }),
+
+  /** Beige CRT / equipment plastic. */
+  plastic: (base = '#8a8676') =>
+    make(`plastic${base}`, 16, 16, (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 16, 16);
+      speckle(g, r, 16, 16, 30, 0.15);
+      g.fillStyle = 'rgba(0,0,0,0.15)';
+      g.fillRect(0, 15, 16, 1);
+    }),
+
+  /** Desk laminate (fake wood). */
+  laminate: (base = '#5e4a36') =>
+    make(`laminate${base}`, 32, 16, (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 32, 16);
+      for (let i = 0; i < 18; i++) {
+        g.fillStyle = `rgba(0,0,0,${0.06 + r() * 0.1})`;
+        g.fillRect(0, Math.floor(r() * 16), 32, 1);
+      }
+      stain(g, r, 32, 16, 2, '20,10,0');
+    }),
+
+  /** Typed form with lines of text. */
+  paper: (seed = 0) =>
+    make(`paper${seed}`, 16, 20, (g, r) => {
+      g.fillStyle = '#c8c4b0';
+      g.fillRect(0, 0, 16, 20);
+      g.fillStyle = 'rgba(30,30,40,0.55)';
+      g.fillRect(2, 2, 8, 1);
+      for (let y = 5; y < 18; y += 2) g.fillRect(2, y, 6 + Math.floor(r() * 7), 1);
+      stain(g, r, 16, 20, 1, '90,70,30');
+    }, false),
+
+  /** Cork board. */
+  cork: () =>
+    make('cork', 16, 16, (g, r) => {
+      g.fillStyle = '#7a5a36';
+      g.fillRect(0, 0, 16, 16);
+      speckle(g, r, 16, 16, 90, 0.35);
+      speckle(g, r, 16, 16, 30, 0.2, false);
+    }),
+
+  /** Analogue wall-clock face (hands are geometry). */
+  clockFace: () =>
+    make('clockFace', 32, 32, (g) => {
+      g.fillStyle = 'rgba(0,0,0,0)';
+      g.clearRect(0, 0, 32, 32);
+      g.fillStyle = '#d8d4c4';
+      g.beginPath();
+      g.arc(16, 16, 15, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#1a1a1a';
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const len = i % 3 === 0 ? 3 : 1.5;
+        for (let k = 0; k < len; k++) g.fillRect(Math.round(16 + Math.sin(a) * (13 - k)), Math.round(16 - Math.cos(a) * (13 - k)), 1, 1);
+      }
+      g.strokeStyle = '#2a2a2a';
+      g.beginPath();
+      g.arc(16, 16, 15, 0, Math.PI * 2);
+      g.stroke();
+    }, false),
+
+  /** Grey TV static; animate by offsetting UVs per frame. */
+  tvStatic: () =>
+    make('tvStatic', 64, 64, (g, r) => {
+      const img = g.createImageData(64, 64);
+      for (let i = 0; i < 64 * 64; i++) {
+        const v = Math.floor(r() * 255);
+        img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+        img.data[i * 4 + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+    }),
+
+  /** CRT scanline / shadow-mask overlay (tiled). */
+  scanlines: () =>
+    make('scanlines', 4, 4, (g) => {
+      g.clearRect(0, 0, 4, 4);
+      g.fillStyle = 'rgba(255,255,255,1)';
+      g.fillRect(0, 0, 4, 2);
+      g.fillStyle = 'rgba(255,255,255,0.35)';
+      g.fillRect(0, 2, 4, 2);
+    }),
 };
 
 /** Load a hand-made texture with PS1 sampling settings. */
@@ -297,5 +441,41 @@ export function loadPixelTexture(url: string) {
   t.generateMipmaps = false;
   t.colorSpace = THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+const osdCache = new Map<string, THREE.Texture>();
+/**
+ * Surveillance on-screen display (camera name, timestamp, REC dot) as a small
+ * transparent texture. Cached per distinct text, so a ticking clock creates
+ * only one texture per second of footage.
+ */
+export function osdTexture(lines: string[], rec: boolean, w = 128, h = 96) {
+  const key = `${lines.join('|')}${rec}${w}x${h}`;
+  const hit = osdCache.get(key);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  g.font = 'bold 9px monospace';
+  g.textBaseline = 'top';
+  lines.forEach((l, i) => {
+    const y = i === 0 ? 4 : h - 13 * (lines.length - i);
+    g.fillStyle = 'rgba(0,0,0,0.8)';
+    g.fillText(l, 5, y + 1);
+    g.fillStyle = '#e8e8e0';
+    g.fillText(l, 4, y);
+  });
+  if (rec) {
+    g.fillStyle = '#e02020';
+    g.beginPath();
+    g.arc(w - 26, 9, 3, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#e8e8e0';
+    g.fillText('REC', w - 20, 4);
+  }
+  const t = finish(c, false);
+  osdCache.set(key, t);
   return t;
 }

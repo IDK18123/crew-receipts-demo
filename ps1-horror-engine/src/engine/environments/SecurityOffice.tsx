@@ -1,0 +1,303 @@
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import {usePS1Material, useScene} from '../context';
+import {textures} from '../ps1/textures';
+import {hash} from '../timeline';
+import type {Vec3} from '../types';
+import {Block, Panel} from './blocks';
+import {CRTMonitor, type FeedCam} from './surveillance';
+
+/**
+ * Industrial night-shift security office (~2.5k triangles).
+ *
+ * Layout (metres): room x -2..2, z -1.9..2.2, height 2.7. The desk runs along
+ * the -Z wall with a two-row CRT monitor bank (3 + 3). The guard's chair is at
+ * (0, -0.2) facing the monitors. Fluorescent fixture overhead.
+ */
+export interface MonitorSpec {
+  /** Column -1, 0, 1 and row 0 (desk) or 1 (shelf). */
+  col: -1 | 0 | 1;
+  row: 0 | 1;
+  label: string;
+  feed?: FeedCam;
+  noise?: number;
+  glitches?: [number, number][];
+  tint?: string;
+}
+
+export interface SecurityOfficeParams {
+  monitors?: MonitorSpec[];
+  /** Clock time at frame 0, HH:MM:SS (drives the wall clock and monitor OSDs). */
+  clock?: string;
+  /** Light id that drives the fluorescent tube's brightness. */
+  tubeLight?: string;
+  /** Chair placement (should match the seated character). */
+  chair?: {x: number; z: number; heading?: number};
+}
+
+// Shared layout constants (exported so scenes can aim cameras at monitors).
+export const OFFICE = {
+  W: 4,
+  back: -1.9,
+  front: 2.2,
+  H: 2.7,
+  deskTop: 0.74,
+  deskZ: -1.4,
+  deskDepth: 1.0,
+  deskWidth: 2.6,
+  monitorZ: -1.58,
+  shelfY: 1.18,
+  colX: 0.56,
+  /** Screen centre of a monitor: [x, y, z-front]. */
+  screen: (col: number, row: number): Vec3 => [col * 0.56, row === 0 ? 0.74 + 0.42 * 0.53 : 1.2 + 0.42 * 0.53, -1.58 + 0.16],
+};
+
+const Chair: React.FC<{x: number; z: number; heading?: number}> = ({x, z, heading = 0}) => {
+  const fabric = usePS1Material({map: textures.cloth('#26282c')});
+  const metal = usePS1Material({map: textures.metal('#2c2c2e')});
+  const geo = useMemo(() => {
+    const leg = new THREE.BoxGeometry(0.035, 0.03, 0.3);
+    leg.translate(0, 0, 0.15);
+    return {leg, pole: new THREE.CylinderGeometry(0.025, 0.025, 0.36, 6), seat: new THREE.BoxGeometry(0.48, 0.07, 0.46), back: new THREE.BoxGeometry(0.44, 0.5, 0.06)};
+  }, []);
+  return (
+    <group position={[x, 0, z]} rotation={[0, heading, 0]}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <mesh key={i} geometry={geo.leg} material={metal} position={[0, 0.05, 0]} rotation={[0, (i / 5) * Math.PI * 2 + 0.3, 0]} />
+      ))}
+      <mesh geometry={geo.pole} material={metal} position={[0, 0.23, 0]} />
+      <mesh geometry={geo.seat} material={fabric} position={[0, 0.43, 0.02]} />
+      <mesh geometry={geo.back} material={fabric} position={[0, 0.8, 0.27]} rotation={[-0.12, 0, 0]} />
+      <Block size={[0.04, 0.32, 0.04]} position={[0, 0.58, 0.26]} material={{map: textures.metal('#2c2c2e')}} />
+    </group>
+  );
+};
+
+const WallClock: React.FC<{position: Vec3; clock: string}> = ({position, clock}) => {
+  const {t} = useScene();
+  const face = usePS1Material({map: textures.clockFace(), emissive: 0.15, alphaTest: 0.5});
+  const hand = usePS1Material({color: '#101010'});
+  const red = usePS1Material({color: '#901010'});
+  const rim = usePS1Material({map: textures.plastic('#2a2a28')});
+  const geo = useMemo(() => {
+    const mk = (w: number, l: number) => {
+      const g = new THREE.BoxGeometry(w, l, 0.006);
+      g.translate(0, l / 2 - 0.01, 0);
+      return g;
+    };
+    const rimG = new THREE.CylinderGeometry(0.17, 0.17, 0.04, 12);
+    rimG.rotateX(Math.PI / 2);
+    return {face: new THREE.PlaneGeometry(0.32, 0.32), rim: rimG, hour: mk(0.018, 0.08), min: mk(0.012, 0.12), sec: mk(0.005, 0.13)};
+  }, []);
+  const [h, m, s] = clock.split(':').map(Number);
+  const secs = h * 3600 + m * 60 + s + Math.floor(t); // ticking second hand
+  const a = (v: number) => -v * Math.PI * 2;
+  return (
+    <group position={position} rotation={[0, Math.PI / 2, 0]}>
+      <mesh geometry={geo.rim} material={rim} position={[0, 0, -0.02]} />
+      <mesh geometry={geo.face} material={face} position={[0, 0, 0.002]} />
+      <mesh geometry={geo.hour} material={hand} position={[0, 0, 0.008]} rotation={[0, 0, a(((secs / 3600) % 12) / 12)]} />
+      <mesh geometry={geo.min} material={hand} position={[0, 0, 0.012]} rotation={[0, 0, a(((secs / 60) % 60) / 60)]} />
+      <mesh geometry={geo.sec} material={red} position={[0, 0, 0.016]} rotation={[0, 0, a((secs % 60) / 60)]} />
+    </group>
+  );
+};
+
+/** Fluorescent ceiling fixture whose diffuser follows a scene light (or stays dead). */
+const Fluorescent: React.FC<{position: Vec3; light?: string; dead?: boolean}> = ({position, light, dead}) => {
+  const {lightLevel} = useScene();
+  const housing = usePS1Material({map: textures.metal('#6a6a66')});
+  const tube = usePS1Material({emissive: 1, fog: 0.3});
+  const halo = usePS1Material({map: textures.glow(), transparent: true, additive: true, emissive: 1, flat: true, fog: 0.4});
+  const level = dead ? 0.06 : light ? lightLevel(light) : 1;
+  tube.uniforms.uColor.value.set('#e4ecd8').multiplyScalar(level);
+  halo.uniforms.uColor.value.set('#c8d4c0').multiplyScalar(level * 0.25);
+  const geo = useMemo(() => {
+    const h = new THREE.PlaneGeometry(1.8, 0.9);
+    h.rotateX(Math.PI / 2);
+    return {housing: new THREE.BoxGeometry(1.3, 0.06, 0.3), tube: new THREE.BoxGeometry(1.2, 0.02, 0.22), halo: h};
+  }, []);
+  return (
+    <group position={position}>
+      <mesh geometry={geo.housing} material={housing} />
+      <mesh geometry={geo.tube} material={tube} position={[0, -0.035, 0]} />
+      {!dead && <mesh geometry={geo.halo} material={halo} position={[0, -0.02, 0]} renderOrder={3} />}
+    </group>
+  );
+};
+
+const Radio: React.FC<{position: Vec3; rotationY?: number}> = ({position, rotationY = 0}) => {
+  const {frame} = useScene();
+  const ledMat = usePS1Material({emissive: 1});
+  ledMat.uniforms.uColor.value.set(Math.floor(frame / 20) % 3 === 0 ? '#ff3020' : '#401008');
+  const led = useMemo(() => new THREE.BoxGeometry(0.012, 0.012, 0.008), []);
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Charger base + handset + antenna + speaker grille */}
+      <Block size={[0.11, 0.04, 0.09]} position={[0, 0.02, 0]} material={{map: textures.plastic('#1c1c1c')}} />
+      <Block size={[0.07, 0.19, 0.04]} position={[0, 0.135, 0]} material={{map: textures.plastic('#222222')}} />
+      <Block size={[0.012, 0.13, 0.012]} position={[0.02, 0.29, 0]} material={{color: '#111111'}} />
+      <Block size={[0.05, 0.06, 0.004]} position={[0, 0.1, 0.022]} material={{map: textures.metal('#3a3a3a')}} />
+      <mesh geometry={led} material={ledMat} position={[-0.022, 0.215, 0.022]} />
+    </group>
+  );
+};
+
+export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({params = {}}) => {
+  const O = OFFICE;
+  const clock = params.clock ?? '03:07:12';
+  const depth = O.front - O.back;
+  const midZ = (O.front + O.back) / 2;
+  const wall = {map: textures.blockWall()};
+  const chair = params.chair ?? {x: 0, z: -0.2};
+
+  const papers = useMemo(
+    () =>
+      Array.from({length: 7}, (_, i) => ({
+        x: -0.9 + hash(i * 3.7) * 1.0 + (i > 4 ? 1.2 : 0),
+        z: -0.98 - hash(i * 5.3) * 0.22,
+        r: (hash(i * 7.1) - 0.5) * 0.9,
+        y: O.deskTop + 0.002 + i * 0.0015,
+        seed: i % 3,
+      })),
+    [],
+  );
+  const paperGeo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(0.21, 0.28);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  }, []);
+  const paperMats = [
+    usePS1Material({map: textures.paper(0)}),
+    usePS1Material({map: textures.paper(1)}),
+    usePS1Material({map: textures.paper(2)}),
+  ];
+  const mug = useMemo(() => ({body: new THREE.CylinderGeometry(0.04, 0.037, 0.1, 8), coffee: new THREE.CircleGeometry(0.036, 8)}), []);
+  const mugMat = usePS1Material({map: textures.plastic('#9a9488')});
+  const coffeeMat = usePS1Material({color: '#1a0e06'});
+  const binGeo = useMemo(() => new THREE.CylinderGeometry(0.15, 0.12, 0.36, 8, 1, true), []);
+  const binMat = usePS1Material({map: textures.metal('#3c3e40'), side: THREE.DoubleSide});
+  const extGeo = useMemo(() => new THREE.CylinderGeometry(0.075, 0.075, 0.45, 8), []);
+  const extMat = usePS1Material({map: textures.metal('#8a1a14')});
+  const btnGeo = useMemo(() => new THREE.BoxGeometry(0.018, 0.008, 0.018), []);
+  const btnMats = [usePS1Material({emissive: 0.8, color: '#c03020'}), usePS1Material({emissive: 0.8, color: '#30a040'}), usePS1Material({color: '#b0b0a0'})];
+
+  return (
+    <group>
+      {/* Shell */}
+      <Panel size={[O.W, depth]} position={[0, 0, midZ]} rotation={[-Math.PI / 2, 0, 0]} tile={[0.6, 0.6]} material={{map: textures.linoleum()}} />
+      <Panel size={[O.W, depth]} position={[0, O.H, midZ]} rotation={[Math.PI / 2, 0, 0]} tile={[0.6, 0.6]} material={{map: textures.ceilingTiles()}} />
+      <Panel size={[depth, O.H]} position={[-O.W / 2, O.H / 2, midZ]} rotation={[0, Math.PI / 2, 0]} tile={[0.8, 0.8]} material={wall} />
+      <Panel size={[depth, O.H]} position={[O.W / 2, O.H / 2, midZ]} rotation={[0, -Math.PI / 2, 0]} tile={[0.8, 0.8]} material={wall} />
+      <Panel size={[O.W, O.H]} position={[0, O.H / 2, O.back]} tile={[0.8, 0.8]} material={wall} />
+      <Panel size={[O.W, O.H]} position={[0, O.H / 2, O.front]} rotation={[0, Math.PI, 0]} tile={[0.8, 0.8]} material={wall} />
+      {/* Skirting */}
+      <Block size={[O.W, 0.1, 0.02]} position={[0, 0.05, O.back + 0.01]} material={{color: '#1e1e1c'}} />
+
+      {/* Desk */}
+      <Block size={[O.deskWidth, 0.04, O.deskDepth]} position={[0, O.deskTop - 0.02, O.deskZ]} material={{map: textures.laminate()}} />
+      <Block size={[O.deskWidth - 0.1, 0.62, 0.03]} position={[0, 0.38, O.deskZ - 0.1]} material={{map: textures.metal('#3e3c38')}} />
+      {[-1, 1].map((s) => (
+        <Block key={s} size={[0.04, O.deskTop - 0.04, O.deskDepth - 0.05]} position={[s * (O.deskWidth / 2 - 0.04), (O.deskTop - 0.04) / 2, O.deskZ]} material={{map: textures.metal('#3e3c38')}} />
+      ))}
+      {/* Drawer pedestal */}
+      <Block size={[0.42, 0.66, 0.7]} position={[-0.95, 0.35, O.deskZ + 0.1]} material={{map: textures.metal('#46443e')}} />
+      {[0.18, 0.4, 0.6].map((y) => (
+        <Block key={y} size={[0.12, 0.015, 0.02]} position={[-0.95, y, O.deskZ + 0.46]} material={{color: '#8a8a80'}} />
+      ))}
+
+      {/* Monitor shelf (steel uprights + board) */}
+      <Block size={[2.0, 0.03, 0.5]} position={[0, O.shelfY, O.monitorZ]} material={{map: textures.metal('#4a4c4c')}} />
+      {[-1.03, 1.03].map((x) => (
+        <Block key={x} size={[0.04, 1.1, 0.04]} position={[x, O.deskTop + 0.55, O.monitorZ]} material={{map: textures.metal('#3a3c3c')}} />
+      ))}
+
+      {/* CRT bank */}
+      {params.monitors?.map((mon, i) => (
+        <CRTMonitor
+          key={i}
+          position={[mon.col * O.colX, mon.row === 0 ? O.deskTop : O.shelfY + 0.015, O.monitorZ]}
+          rotationY={-mon.col * 0.08}
+          label={mon.label}
+          feed={mon.feed}
+          clock={clock}
+          noise={mon.noise}
+          glitches={mon.glitches}
+          tint={mon.tint}
+        />
+      ))}
+
+      {/* CCTV switcher / joystick console */}
+      <group position={[0.05, O.deskTop, -1.08]} rotation={[-0.15, 0, 0]}>
+        <Block size={[0.42, 0.05, 0.17]} position={[0, 0.025, 0]} material={{map: textures.plastic('#2e2e2c')}} />
+        {Array.from({length: 8}, (_, i) => (
+          <mesh key={i} geometry={btnGeo} material={btnMats[i === 2 ? 0 : i === 5 ? 1 : 2]} position={[-0.17 + i * 0.03, 0.054, 0.04]} />
+        ))}
+        <Block size={[0.02, 0.07, 0.02]} position={[0.15, 0.08, -0.02]} material={{color: '#151515'}} />
+        <Block size={[0.035, 0.03, 0.035]} position={[0.15, 0.12, -0.02]} material={{color: '#a01010'}} />
+      </group>
+
+      {/* Paperwork, logbook, clipboard, mug */}
+      {papers.map((p, i) => (
+        <mesh key={i} geometry={paperGeo} material={paperMats[p.seed]} position={[p.x, p.y, p.z]} rotation={[0, p.r, 0]} />
+      ))}
+      <Block size={[0.24, 0.025, 0.32]} position={[-0.45, O.deskTop + 0.013, -1.1]} rotation={[0, 0.2, 0]} material={{map: textures.cloth('#1e3326')}} />
+      <group position={[0.62, O.deskTop + 0.006, -1.04]} rotation={[0, -0.3, 0]}>
+        <Block size={[0.23, 0.008, 0.32]} position={[0, 0, 0]} material={{map: textures.laminate('#6a4a2a')}} />
+        <mesh geometry={paperGeo} material={paperMats[1]} position={[0, 0.006, 0.01]} scale={[0.95, 1, 0.95]} />
+        <Block size={[0.08, 0.02, 0.025]} position={[0, 0.012, -0.14]} material={{map: textures.metal('#9a9a96')}} />
+      </group>
+      <group position={[0.98, O.deskTop, -1.12]}>
+        <mesh geometry={mug.body} material={mugMat} position={[0, 0.05, 0]} />
+        <mesh geometry={mug.coffee} material={coffeeMat} position={[0, 0.09, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+      </group>
+      <Radio position={[-0.98, O.deskTop, -1.15]} rotationY={0.35} />
+
+      {/* Chair + bin */}
+      <Chair x={chair.x} z={chair.z} heading={chair.heading} />
+      <mesh geometry={binGeo} material={binMat} position={[1.05, 0.18, -0.6]} />
+
+      {/* Lighting fixtures: one working tube, one dead */}
+      <Fluorescent position={[0, O.H - 0.04, -0.35]} light={params.tubeLight} />
+      <Fluorescent position={[0, O.H - 0.04, 1.4]} dead />
+
+      {/* Left wall: clock, calendar, extinguisher */}
+      <WallClock position={[-O.W / 2 + 0.03, 2.05, -0.5]} clock={clock} />
+      <Panel size={[0.3, 0.42]} position={[-O.W / 2 + 0.01, 1.55, 0.3]} rotation={[0, Math.PI / 2, 0]} material={{map: textures.paper(2)}} />
+      <mesh geometry={extGeo} material={extMat} position={[-O.W / 2 + 0.1, 0.6, 1.5]} />
+      <Block size={[0.03, 0.08, 0.03]} position={[-O.W / 2 + 0.1, 0.87, 1.5]} material={{color: '#111111'}} />
+
+      {/* Right wall: filing cabinet, cork board with notices */}
+      <group position={[O.W / 2 - 0.32, 0, -1.2]}>
+        <Block size={[0.5, 1.32, 0.62]} position={[0, 0.66, 0]} material={{map: textures.metal('#55585a')}} />
+        {[0.32, 0.64, 0.96, 1.22].map((y) => (
+          <Block key={y} size={[0.02, 0.012, 0.16]} position={[-0.26, y, 0]} material={{color: '#9a9a96'}} />
+        ))}
+      </group>
+      <group position={[O.W / 2 - 0.01, 1.6, 0.2]} rotation={[0, -Math.PI / 2, 0]}>
+        <Block size={[0.9, 0.6, 0.02]} position={[0, 0, 0]} material={{map: textures.cork()}} />
+        {[
+          [-0.28, 0.1, 0.1],
+          [0.05, 0.12, -0.08],
+          [0.3, -0.08, 0.15],
+          [-0.12, -0.14, -0.05],
+        ].map(([x, y, r], i) => (
+          <Panel key={i} size={[0.18, 0.24]} position={[x, y, 0.012]} rotation={[0, 0, r]} material={{map: textures.paper(i % 3)}} />
+        ))}
+      </group>
+
+      {/* Back wall: door with wired-glass window, air vent */}
+      <group position={[1.0, 0, O.front - 0.02]} rotation={[0, Math.PI, 0]}>
+        <Block size={[0.92, 2.05, 0.05]} position={[0, 1.025, 0]} material={{map: textures.metal('#4a4e50')}} />
+        <Block size={[0.3, 0.4, 0.01]} position={[0, 1.55, 0.03]} material={{color: '#0a0c10'}} />
+        <Block size={[0.04, 0.12, 0.05]} position={[0.36, 1.0, 0.04]} material={{color: '#8a8a86'}} />
+      </group>
+      <group position={[-0.9, O.H - 0.25, O.front - 0.02]} rotation={[0, Math.PI, 0]}>
+        <Block size={[0.6, 0.3, 0.03]} position={[0, 0, 0]} material={{map: textures.metal('#5a5c5c')}} />
+        {[-0.09, -0.03, 0.03, 0.09].map((y) => (
+          <Block key={y} size={[0.54, 0.02, 0.02]} position={[0, y, 0.02]} material={{color: '#141414'}} />
+        ))}
+      </group>
+    </group>
+  );
+};
