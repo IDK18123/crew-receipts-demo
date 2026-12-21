@@ -99,6 +99,10 @@ export interface CharacterInstance {
   actions: CharacterAction[];
   /** Hand-held props, e.g. a radio. */
   props?: CharacterProp[];
+  /** Frame ranges in which the character exists. Default: always. */
+  visible?: [number, number][];
+  /** Uncanny distortion: stretched body, crooked head, nervous twitching. */
+  distort?: {stretch?: number; tilt?: number; twitch?: number};
 }
 
 export interface CharacterProp {
@@ -183,6 +187,8 @@ export interface LookSpec {
   fadeOut?: number;
   /** Hard cut to black from this frame to the end. */
   cutToBlack?: number;
+  /** Frame ranges where the whole frame is filled with TV static. */
+  staticBurst?: [number, number][];
 }
 
 // ---------------------------------------------------------------- scene

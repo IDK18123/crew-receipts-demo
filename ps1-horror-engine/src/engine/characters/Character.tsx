@@ -66,7 +66,7 @@ const HandRadio: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
   );
 };
 
-export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: CharacterProp[]}> = ({def, pose, props}) => {
+export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: CharacterProp[]; stretch?: number}> = ({def, pose, props, stretch}) => {
   const {shared} = useScene();
   const P = useMemo(() => proportions(def), [def]);
   const H = def.height;
@@ -171,7 +171,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
   const mouthFront = -P.head * 0.36 - 0.008;
 
   return (
-    <group position={pose.position} rotation={[0, pose.heading, 0]}>
+    <group position={pose.position} rotation={[0, pose.heading, 0]} scale={stretch ? [1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)] : undefined}>
       <mesh geometry={geo.shadow} material={parts.shadow} position={[0, 0.01, 0]} renderOrder={1} />
       <group position={[0, hipsY, 0]} rotation={rot(pose.hips)}>
         <mesh geometry={geo.pelvis} material={parts.pants} position={[0, 0.05 * H, 0]} />

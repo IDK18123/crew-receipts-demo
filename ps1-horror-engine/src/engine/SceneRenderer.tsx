@@ -7,7 +7,7 @@ import {evaluateCamera} from './camera/evaluate';
 import {CameraRig} from './camera/CameraRig';
 import {Subtitles} from './captions/Subtitles';
 import {Character} from './characters/Character';
-import {evaluatePose, headPosition} from './characters/pose';
+import {distortPose, evaluatePose, headPosition} from './characters/pose';
 import {characters} from './characters/registry';
 import {SceneContext, type SceneRuntime} from './context';
 import {environments} from './environments/registry';
@@ -48,11 +48,15 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
   const shared = useMemo(() => createShared(), []);
 
   // ---- characters (pure per-frame evaluation)
-  const posed = spec.characters.map((inst) => {
-    const def = characters[inst.character];
-    if (!def) throw new Error(`Unknown character "${inst.character}"`);
-    return {inst, def, pose: evaluatePose(inst, def, frame, fps, spec.dialogue)};
-  });
+  const posed = spec.characters
+    .filter((inst) => !inst.visible || inst.visible.some(([a, b]) => frame >= a && frame < b))
+    .map((inst) => {
+      const def = characters[inst.character];
+      if (!def) throw new Error(`Unknown character "${inst.character}"`);
+      const pose = evaluatePose(inst, def, frame, fps, spec.dialogue);
+      if (inst.distort) distortPose(pose, inst.distort, frame);
+      return {inst, def, pose};
+    });
   const heads: Record<string, Vec3> = Object.fromEntries(posed.map((p) => [p.inst.id, headPosition(p.pose, p.def)]));
   const camera = evaluateCamera(spec.camera, frame, fps, heads);
 
@@ -132,13 +136,13 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
               );
             })}
             {posed.map(({inst, def, pose}) => (
-              <Character key={inst.id} def={def} pose={pose} props={inst.props} />
+              <Character key={inst.id} def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
             ))}
             <FogSheets fog={env.fog} />
           </SceneContext.Provider>
         </ThreeCanvas>
       </div>
-      <Overlay look={look} cutToBlack={spec.look?.cutToBlack} frame={frame} durationInFrames={spec.durationInFrames} />
+      <Overlay look={look} cutToBlack={spec.look?.cutToBlack} staticBurst={spec.look?.staticBurst} frame={frame} durationInFrames={spec.durationInFrames} />
       <Subtitles lines={spec.dialogue ?? []} frame={frame} />
       <SceneAudio audio={spec.audio} dialogue={spec.dialogue ?? []} durationInFrames={spec.durationInFrames} />
     </AbsoluteFill>

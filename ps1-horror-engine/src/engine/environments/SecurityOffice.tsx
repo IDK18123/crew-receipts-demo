@@ -5,7 +5,7 @@ import {textures} from '../ps1/textures';
 import {hash} from '../timeline';
 import type {Vec3} from '../types';
 import {Block, Panel} from './blocks';
-import {CRTMonitor, type FeedCam} from './surveillance';
+import {CRTMonitor, clockString, type FeedCam} from './surveillance';
 
 /**
  * Industrial night-shift security office (~2.5k triangles).
@@ -22,6 +22,7 @@ export interface MonitorSpec {
   feed?: FeedCam;
   noise?: number;
   glitches?: [number, number][];
+  fullStatic?: [number, number][];
   tint?: string;
 }
 
@@ -46,6 +47,16 @@ export interface SecurityOfficeParams {
   doorOpen?: {start: number; end: number; angle?: number};
   /** Chair placement (should match the seated character). */
   chair?: {x: number; z: number; heading?: number};
+  /** Empty chair left spinning: `turns` full rotations between start and end, slowing to a stop. */
+  chairSpin?: {start: number; end: number; turns: number};
+  /** Light id that drives the second (normally dead) ceiling tube. */
+  frontTubeLight?: string;
+  /**
+   * Timed state changes, e.g. a hard cut to the next morning. From frame `at`
+   * the given params override the base params. A phase `clock` is the time
+   * shown at frame `at`.
+   */
+  phases?: {at: number; params: Omit<SecurityOfficeParams, 'phases'>}[];
 }
 
 // Shared layout constants (exported so scenes can aim cameras at monitors).
@@ -260,7 +271,15 @@ const SwingingDoor: React.FC<{anim: NonNullable<SecurityOfficeParams['doorOpen']
   );
 };
 
-export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({params = {}}) => {
+export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({params: base = {}}) => {
+  const {frame, fps} = useScene();
+  let params = base;
+  for (const ph of base.phases ?? []) {
+    if (frame < ph.at) continue;
+    params = {...params, ...ph.params};
+    // Shift the phase clock so it reads `ph.params.clock` at frame `ph.at`.
+    if (ph.params.clock) params.clock = clockString(ph.params.clock, -ph.at / fps);
+  }
   const O = OFFICE;
   const clock = params.clock ?? '03:07:12';
   const depth = O.front - O.back;
@@ -344,6 +363,7 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
           clock={clock}
           noise={mon.noise}
           glitches={mon.glitches}
+          fullStatic={mon.fullStatic}
           tint={mon.tint}
         />
       ))}
@@ -375,12 +395,25 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
       {params.radioOnDesk !== false && <Radio position={[-0.98, O.deskTop, -1.15]} rotationY={0.35} radio={params.radio} />}
 
       {/* Chair + bin */}
-      <Chair x={chair.x} z={chair.z} heading={chair.heading} />
+      <Chair
+        x={chair.x}
+        z={chair.z}
+        heading={
+          params.chairSpin
+            ? (chair.heading ?? 0) +
+              params.chairSpin.turns * Math.PI * 2 * (1 - (1 - Math.min(1, Math.max(0, (frame - params.chairSpin.start) / (params.chairSpin.end - params.chairSpin.start)))) ** 2)
+            : chair.heading
+        }
+      />
       <mesh geometry={binGeo} material={binMat} position={[1.05, 0.18, -0.6]} />
 
       {/* Lighting fixtures: one working tube, one dead */}
       <Fluorescent position={[0, O.H - 0.04, -0.35]} light={params.tubeLight} />
-      <Fluorescent position={[0, O.H - 0.04, 1.4]} dead />
+      {params.frontTubeLight ? (
+        <Fluorescent position={[0, O.H - 0.04, 1.4]} light={params.frontTubeLight} />
+      ) : (
+        <Fluorescent position={[0, O.H - 0.04, 1.4]} dead />
+      )}
 
       {/* Left wall: clock, calendar, extinguisher */}
       <WallClock position={[-O.W / 2 + 0.03, 2.05, -0.5]} clock={clock} />

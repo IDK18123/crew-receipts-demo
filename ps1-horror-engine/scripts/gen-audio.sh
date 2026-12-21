@@ -106,4 +106,32 @@ $F -f lavfi -i "anoisesrc=color=brown:amplitude=1:sample_rate=$SR:duration=0.5" 
    -filter_complex "[0]lowpass=f=900,afade=t=out:st=0.01:d=0.2,volume=1.4[a];[a][1]amix=inputs=2:normalize=0,aecho=0.7:0.5:120:0.3" \
    -ac 2 light-click.wav
 
+# ---------------------------------------------------------------- added for The Night Shift, Part 4
+
+# Office chair swivel: squeaky bearing, squeaks slowing down as the spin dies. 4 s.
+$F -f lavfi -i "aevalsrc='0.5*sin(2*PI*(820+260*sin(2*PI*9*t))*t)*exp(-mod(t,0.42+0.18*t)*7)*(1-t/4.2)':s=$SR:d=4" \
+   -af "bandpass=f=1100:w=900,aecho=0.6:0.3:25:0.25,afade=t=in:d=0.02,afade=t=out:st=3.5:d=0.5" -ac 2 chair-creak.wav
+
+# Someone sitting down heavily in the chair: thump + one creak. 1.2 s.
+$F -f lavfi -i "anoisesrc=color=brown:amplitude=1:sample_rate=$SR:duration=1.2" \
+   -f lavfi -i "aevalsrc='0.35*sin(2*PI*(600+150*sin(2*PI*5*t))*t)*exp(-abs(t-0.35)*9)':s=$SR:d=1.2" \
+   -filter_complex "[0]lowpass=f=300,afade=t=out:st=0.02:d=0.25,volume=1.6[a];[1]bandpass=f=900:w=700[b];[a][b]amix=inputs=2:normalize=0,afade=t=out:st=0.9:d=0.3" \
+   -ac 2 chair-sit.wav
+
+# Fist on a camera housing, heard through the monitor speaker: dull, boxy thump. 0.5 s.
+$F -f lavfi -i "aevalsrc='0.9*sin(2*PI*(95-50*t)*t)*exp(-t*14)':s=$SR:d=0.5" \
+   -f lavfi -i "anoisesrc=color=pink:amplitude=0.9:sample_rate=$SR:duration=0.5" \
+   -filter_complex "[1]lowpass=f=700,afade=t=out:st=0.005:d=0.08[n];[0][n]amix=inputs=2:normalize=0,lowpass=f=900,highpass=f=60,acrusher=bits=8:mix=0.3,aecho=0.5:0.4:18:0.3" \
+   -ac 2 bang-muffled.wav
+
+# Morning room tone: brighter HVAC airflow + faint building rumble. 16 s.
+$F -f lavfi -i "anoisesrc=color=pink:amplitude=0.4:sample_rate=$SR:duration=16" \
+   -f lavfi -i "anoisesrc=color=brown:amplitude=0.4:sample_rate=$SR:duration=16" \
+   -filter_complex "[0]bandpass=f=1200:w=1800,volume=0.5[a];[1]lowpass=f=120,volume=0.6[b];[a][b]amix=inputs=2:normalize=0,afade=t=out:st=15.5:d=0.5" \
+   -ac 2 room-tone.wav
+
+# Hard TV static hit (cut to black). 0.25 s, full band.
+$F -f lavfi -i "anoisesrc=color=white:amplitude=1:sample_rate=$SR:duration=0.25" \
+   -af "highpass=f=200,afade=t=in:d=0.003,afade=t=out:st=0.15:d=0.1" -ac 2 static-hit.wav
+
 ls -1 *.wav

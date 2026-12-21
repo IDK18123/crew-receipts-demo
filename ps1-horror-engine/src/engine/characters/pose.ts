@@ -360,6 +360,23 @@ export function evaluatePose(
   return pose;
 }
 
+/**
+ * Uncanny layer for a "wrong" copy of a character: crooked head, shoulders
+ * hitched up, and sudden small twitches held for a few frames.
+ */
+export function distortPose(pose: Pose, d: {tilt?: number; twitch?: number}, frame: number) {
+  const tilt = (d.tilt ?? 28) * DEG;
+  const tw = d.twitch ?? 1;
+  const slot = Math.floor(frame / 3);
+  const jerk = hash(slot * 1.93) > 0.72 ? 1 : 0;
+  pose.head = add(pose.head, v((hash(slot * 2.7) - 0.5) * 0.5 * tw * jerk, (hash(slot * 3.1) - 0.5) * 0.6 * tw * jerk, tilt));
+  pose.neck = add(pose.neck, v(-0.25, 0, tilt * 0.4));
+  pose.shoulderL = add(pose.shoulderL, v(0, 0, -0.12));
+  pose.shoulderR = add(pose.shoulderR, v(0, 0, 0.12));
+  pose.elbowL += 0.15;
+  pose.elbowR += 0.15;
+}
+
 /** World-space head position (approx.), used by tracking cameras. */
 export function headPosition(pose: Pose, def: CharacterDef): Vec3 {
   const P = proportions(def);

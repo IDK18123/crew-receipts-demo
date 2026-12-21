@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import {useScene} from '../context';
 import {createPS1Material} from '../ps1/material';
 import {osdTexture, textures} from '../ps1/textures';
-import {hash, noise1} from '../timeline';
-import type {Vec3} from '../types';
+import {MAX_LIGHTS} from '../ps1/material';
+import {flicker, hash, noise1} from '../timeline';
+import type {LightSpec, Vec3} from '../types';
 
 /**
  * Surveillance building blocks.
@@ -20,12 +21,19 @@ export interface FeedCam {
   position: Vec3;
   lookAt: Vec3;
   fov?: number;
+  /**
+   * Lights used only while rendering this feed (replacing the scene's lights
+   * for that pass). Lets every remote CCTV location have its own lighting
+   * without using up the scene's light slots.
+   */
+  lights?: Omit<LightSpec, 'id'>[];
 }
 
 export const FEED_W = 192;
 export const FEED_H = 144;
 
 export function useFeed(cam: FeedCam | undefined) {
+  const {shared, t} = useScene();
   const rt = useMemo(() => {
     const t = new THREE.WebGLRenderTarget(FEED_W, FEED_H, {
       minFilter: THREE.NearestFilter,
@@ -48,10 +56,35 @@ export function useFeed(cam: FeedCam | undefined) {
   }
   useFrame(({gl, scene}) => {
     if (!cam) return;
+    const L = cam.lights;
+    const saved = L && {
+      pos: shared.uLightPos.value.map((p) => p.clone()),
+      col: shared.uLightColor.value.map((c) => c.clone()),
+      range: [...shared.uLightRange.value],
+    };
+    if (L) {
+      for (let i = 0; i < MAX_LIGHTS; i++) {
+        const l = L[i];
+        if (!l) {
+          shared.uLightColor.value[i].set(0, 0, 0);
+          continue;
+        }
+        const k = l.intensity * flicker(l.flicker, t, l.seed ?? 0);
+        const c = new THREE.Color(l.color);
+        shared.uLightPos.value[i].set(...l.position);
+        shared.uLightColor.value[i].set(c.r * k, c.g * k, c.b * k);
+        shared.uLightRange.value[i] = l.range;
+      }
+    }
     const prev = gl.getRenderTarget();
     gl.setRenderTarget(rt);
     gl.render(scene, camera);
     gl.setRenderTarget(prev);
+    if (saved) {
+      saved.pos.forEach((p, i) => shared.uLightPos.value[i].copy(p));
+      saved.col.forEach((c, i) => shared.uLightColor.value[i].copy(c));
+      saved.range.forEach((r, i) => (shared.uLightRange.value[i] = r));
+    }
   });
   return cam ? rt.texture : null;
 }
@@ -76,6 +109,8 @@ export interface CRTMonitorProps {
   noise?: number;
   /** Frame ranges with a burst of interference. */
   glitches?: [number, number][];
+  /** Frame ranges where the picture is lost completely to static. */
+  fullStatic?: [number, number][];
   /** Feed tint. */
   tint?: string;
   /** Overall casing size multiplier. */
@@ -91,6 +126,7 @@ export const CRTMonitor: React.FC<CRTMonitorProps> = ({
   clock = '03:00:00',
   noise = 0.08,
   glitches = [],
+  fullStatic,
   tint = '#b4ccbc',
   scale = 1,
 }) => {
@@ -124,11 +160,12 @@ export const CRTMonitor: React.FC<CRTMonitorProps> = ({
 
   // ---- per-frame screen state (deterministic)
   const inGlitch = glitches.some(([a, b]) => frame >= a && frame <= b);
+  const lost = !!fullStatic?.some(([a, b]) => frame >= a && frame <= b);
   const noSignal = !tex;
-  const staticAmt = noSignal ? 0.5 : Math.min(1, noise + (inGlitch ? 0.55 : 0) + (noise1(t * 2.3 + position[0] * 3) > 0.93 ? 0.12 : 0));
+  const staticAmt = lost ? 1 : noSignal ? 0.5 : Math.min(1, noise + (inGlitch ? 0.55 : 0) + (noise1(t * 2.3 + position[0] * 3) > 0.93 ? 0.12 : 0));
   m.screen.uniforms.map.value = tex ?? m.screen.uniforms.map.value;
   const brightness = noSignal ? 0 : 0.88 + noise1(t * 7 + position[0]) * 0.12;
-  m.screen.uniforms.uColor.value.set(tint).multiplyScalar(brightness * (inGlitch ? 0.7 : 1));
+  m.screen.uniforms.uColor.value.set(tint).multiplyScalar(brightness * (inGlitch ? 0.7 : 1) * (lost ? 0.15 : 1));
   // Horizontal jitter on glitch frames.
   m.screen.uniforms.uOffset.value.set(inGlitch ? (hash(frame) - 0.5) * 0.06 : 0, 0);
   m.stat.uniforms.uOpacity.value = staticAmt;
