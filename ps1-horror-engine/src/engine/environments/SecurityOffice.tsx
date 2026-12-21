@@ -31,6 +31,12 @@ export interface SecurityOfficeParams {
   clock?: string;
   /** Light id that drives the fluorescent tube's brightness. */
   tubeLight?: string;
+  /** Radio LED behaviour: crackle = rapid flicker, active = solid (transmitting). Default: idle blink. */
+  radio?: {crackle?: [number, number][]; active?: [number, number][]};
+  /** Animate the door handle: rattles from `start`, turns down to `turn` radians by `end`. */
+  doorHandle?: {start: number; end: number; turn?: number};
+  /** Light id glowing faintly through the door's wired-glass window (only used with doorHandle). */
+  doorWindowLight?: string;
   /** Chair placement (should match the seated character). */
   chair?: {x: number; z: number; heading?: number};
 }
@@ -126,10 +132,17 @@ const Fluorescent: React.FC<{position: Vec3; light?: string; dead?: boolean}> = 
   );
 };
 
-const Radio: React.FC<{position: Vec3; rotationY?: number}> = ({position, rotationY = 0}) => {
+const within = (f: number, ranges?: [number, number][]) => !!ranges?.some(([a, b]) => f >= a && f <= b);
+
+const Radio: React.FC<{position: Vec3; rotationY?: number; radio?: SecurityOfficeParams['radio']}> = ({position, rotationY = 0, radio}) => {
   const {frame} = useScene();
   const ledMat = usePS1Material({emissive: 1});
-  ledMat.uniforms.uColor.value.set(Math.floor(frame / 20) % 3 === 0 ? '#ff3020' : '#401008');
+  const on = within(frame, radio?.active)
+    ? true
+    : within(frame, radio?.crackle)
+      ? hash(frame * 3.7) > 0.4
+      : Math.floor(frame / 20) % 3 === 0;
+  ledMat.uniforms.uColor.value.set(on ? '#ff3020' : '#401008');
   const led = useMemo(() => new THREE.BoxGeometry(0.012, 0.012, 0.008), []);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -139,6 +152,57 @@ const Radio: React.FC<{position: Vec3; rotationY?: number}> = ({position, rotati
       <Block size={[0.012, 0.13, 0.012]} position={[0.02, 0.29, 0]} material={{color: '#111111'}} />
       <Block size={[0.05, 0.06, 0.004]} position={[0, 0.1, 0.022]} material={{map: textures.metal('#3a3a3a')}} />
       <mesh geometry={led} material={ledMat} position={[-0.022, 0.215, 0.022]} />
+    </group>
+  );
+};
+
+/** Wired-glass window with a faint, flickering light somewhere beyond it. */
+const DoorWindow: React.FC<{light?: string}> = ({light}) => {
+  const {lightLevel} = useScene();
+  const glass = usePS1Material({emissive: 1, fog: 0.2});
+  const wire = usePS1Material({color: '#050505'});
+  glass.uniforms.uColor.value.set('#3a444c').multiplyScalar(0.5 + (light ? lightLevel(light) : 1) * 0.7);
+  const geo = useMemo(() => ({pane: new THREE.PlaneGeometry(0.3, 0.4), h: new THREE.BoxGeometry(0.3, 0.006, 0.004), v: new THREE.BoxGeometry(0.006, 0.4, 0.004)}), []);
+  return (
+    <group position={[0, 1.55, 0.03]}>
+      <mesh geometry={geo.pane} material={glass} position={[0, 0, 0.004]} />
+      {[-0.12, -0.04, 0.04, 0.12].map((y) => (
+        <mesh key={`h${y}`} geometry={geo.h} material={wire} position={[0, y, 0.008]} />
+      ))}
+      {[-0.1, 0, 0.1].map((x) => (
+        <mesh key={`v${x}`} geometry={geo.v} material={wire} position={[x, 0, 0.008]} />
+      ))}
+    </group>
+  );
+};
+
+/** Door lever. With no `anim` it is the static Part-1 handle, pixel for pixel. */
+const DoorHandle: React.FC<{anim?: SecurityOfficeParams['doorHandle']}> = ({anim}) => {
+  const {frame} = useScene();
+  let angle = 0;
+  let shake = 0;
+  if (anim && frame >= anim.start) {
+    const p = Math.min(1, (frame - anim.start) / Math.max(1, anim.end - anim.start));
+    // Jerky, tentative turning: rattles, partial turns, then a slow full press.
+    const rattle = (hash(Math.floor(frame / 2) * 1.37) - 0.5) * 0.18 * (1 - p * 0.5);
+    angle = -(Math.pow(p, 1.6) * (anim.turn ?? 0.75) + Math.max(0, rattle));
+    shake = (hash(frame * 2.1) - 0.5) * 0.004;
+  }
+  if (!anim) {
+    return (
+      <group position={[0.36, 1.06, 0.04]}>
+        <Block size={[0.04, 0.12, 0.05]} position={[0, -0.06, 0]} material={{color: '#8a8a86'}} />
+      </group>
+    );
+  }
+  // Animated: a lever handle on a rose plate, pivoting down.
+  return (
+    <group position={[0.36 + shake, 1.0, 0.03]}>
+      <Block size={[0.07, 0.16, 0.012]} position={[0, -0.02, 0]} material={{map: textures.metal('#5e5e5a')}} />
+      <group rotation={[0, 0, -angle]}>
+        <Block size={[0.03, 0.03, 0.05]} position={[0, 0, 0.03]} material={{color: '#9a9a94'}} />
+        <Block size={[0.14, 0.024, 0.026]} position={[-0.07, 0, 0.055]} material={{color: '#a4a49c'}} />
+      </group>
     </group>
   );
 };
@@ -251,7 +315,7 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
         <mesh geometry={mug.body} material={mugMat} position={[0, 0.05, 0]} />
         <mesh geometry={mug.coffee} material={coffeeMat} position={[0, 0.09, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       </group>
-      <Radio position={[-0.98, O.deskTop, -1.15]} rotationY={0.35} />
+      <Radio position={[-0.98, O.deskTop, -1.15]} rotationY={0.35} radio={params.radio} />
 
       {/* Chair + bin */}
       <Chair x={chair.x} z={chair.z} heading={chair.heading} />
@@ -289,8 +353,12 @@ export const SecurityOffice: React.FC<{params?: SecurityOfficeParams}> = ({param
       {/* Back wall: door with wired-glass window, air vent */}
       <group position={[1.0, 0, O.front - 0.02]} rotation={[0, Math.PI, 0]}>
         <Block size={[0.92, 2.05, 0.05]} position={[0, 1.025, 0]} material={{map: textures.metal('#4a4e50')}} />
-        <Block size={[0.3, 0.4, 0.01]} position={[0, 1.55, 0.03]} material={{color: '#0a0c10'}} />
-        <Block size={[0.04, 0.12, 0.05]} position={[0.36, 1.0, 0.04]} material={{color: '#8a8a86'}} />
+        {params.doorHandle ? (
+          <DoorWindow light={params.doorWindowLight} />
+        ) : (
+          <Block size={[0.3, 0.4, 0.01]} position={[0, 1.55, 0.03]} material={{color: '#0a0c10'}} />
+        )}
+        <DoorHandle anim={params.doorHandle} />
       </group>
       <group position={[-0.9, O.H - 0.25, O.front - 0.02]} rotation={[0, Math.PI, 0]}>
         <Block size={[0.6, 0.3, 0.03]} position={[0, 0, 0]} material={{map: textures.metal('#5a5c5c')}} />

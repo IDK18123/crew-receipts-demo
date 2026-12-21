@@ -15,7 +15,7 @@ export const Subtitles: React.FC<{lines: DialogueLine[]; frame: number; typeOn?:
   const shown = line.text.slice(0, Math.ceil(line.text.length * p));
   const italic = line.speaker === null;
   return (
-    <AbsoluteFill style={{top: '66%', bottom: 'auto', alignItems: 'center'}}>
+    <AbsoluteFill style={{top: `${line.y ?? 66}%`, bottom: 'auto', alignItems: 'center'}}>
       <div
         style={{
           maxWidth: '82%',

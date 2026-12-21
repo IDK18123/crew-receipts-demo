@@ -77,7 +77,13 @@ export type CharacterAction =
   /** Nervous scanning of the surroundings. */
   | {type: 'lookAround'; start: number; end: number; amplitude?: number; speed?: number}
   /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
-  | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number};
+  | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number}
+  /** Aim an arm at a world point (reaching for an object). `amount` 0..1 = how far it extends. */
+  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number}
+  /** Startle jolt: sharp attack at `start`, settles over `decay` frames. */
+  | {type: 'flinch'; start: number; end: number; strength?: number; decay?: number}
+  /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
+  | {type: 'expression'; start: number; end: number; fear?: number; blend?: number};
 
 export interface CharacterInstance {
   id: string;
@@ -101,6 +107,8 @@ export interface DialogueLine {
   audio?: string;
   /** Show as subtitle (default true). */
   subtitle?: boolean;
+  /** Caption vertical position as % of frame height (default 66). Keep <= 80 for Reels UI. */
+  y?: number;
 }
 
 // ---------------------------------------------------------------- camera

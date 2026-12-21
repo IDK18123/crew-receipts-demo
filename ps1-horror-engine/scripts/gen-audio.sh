@@ -68,4 +68,31 @@ $F -f lavfi -i "sine=frequency=6200:sample_rate=$SR:duration=5" -af "volume=0.05
    -af "highpass=f=500,volume='if(lt(mod(t*40,1),0.5),1,0.3)':eval=frame,afade=t=in:d=0.01,afade=t=out:st=0.2:d=0.15" \
    -ac 2 crt-burst.wav
 
+# ---------------------------------------------------------------- added for The Night Shift, Part 2
+
+# Radio crackle: sudden burst of hiss with dropouts, 1.6 s.
+$F -f lavfi -i "anoisesrc=color=white:amplitude=0.8:sample_rate=$SR:duration=1.6" \
+   -af "bandpass=f=1800:w=2600,volume='if(gt(sin(2*PI*13*t)+sin(2*PI*7.3*t),0.3),1,0.15)':eval=frame,afade=t=in:d=0.01,afade=t=out:st=1.1:d=0.5" \
+   -ac 2 radio-crackle.wav
+
+# Radio squelch click (key-up / key-down), 0.18 s.
+$F -f lavfi -i "anoisesrc=color=white:amplitude=1:sample_rate=$SR:duration=0.18" \
+   -af "bandpass=f=2500:w=1500,afade=t=in:d=0.003,afade=t=out:st=0.03:d=0.15" -ac 2 radio-squelch.wav
+
+# Garbled transmission: band-limited static with a speech-like syllable rhythm, 3.6 s. No voice.
+$F -f lavfi -i "anoisesrc=color=pink:amplitude=0.9:sample_rate=$SR:duration=3.6" \
+   -f lavfi -i "sine=frequency=170:sample_rate=$SR:duration=3.6" \
+   -filter_complex "[1]volume=0.08,vibrato=f=5:d=0.4[t];[0][t]amix=inputs=2:normalize=0,bandpass=f=1400:w=1800,volume='0.25+0.75*pow(abs(sin(2*PI*2.6*t)*sin(2*PI*0.9*t)),0.6)':eval=frame,acrusher=bits=6:mix=0.5,afade=t=in:d=0.05,afade=t=out:st=3.2:d=0.4" \
+   -ac 2 radio-transmission.wav
+
+# Metallic door-handle rattle: clicks of a lever latch, 2.5 s.
+$F -f lavfi -i "aevalsrc='0.9*exp(-mod(t,0.11)*90)*sin(2*PI*2300*t)*gt(sin(2*PI*3.1*t+1),-0.4)+0.5*exp(-mod(t+0.05,0.17)*70)*sin(2*PI*1450*t)':s=$SR:d=2.5" \
+   -af "highpass=f=400,aecho=0.6:0.3:12:0.3,afade=t=in:d=0.02,afade=t=out:st=2.2:d=0.3" -ac 2 door-rattle.wav
+
+# Rising tension bed: low tone whose pitch and brightness climb over 15 s.
+$F -f lavfi -i "aevalsrc='0.35*sin(2*PI*(45*t+1.2*t*t))+0.2*sin(2*PI*(67*t+1.8*t*t))':s=$SR:d=15" \
+   -f lavfi -i "anoisesrc=color=brown:amplitude=0.4:sample_rate=$SR:duration=15" \
+   -filter_complex "[1]lowpass=f=300[n];[0][n]amix=inputs=2:normalize=0,volume='0.2+0.8*t/15':eval=frame,afade=t=in:d=2" \
+   -ac 2 riser.wav
+
 ls -1 *.wav

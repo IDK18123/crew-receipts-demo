@@ -290,14 +290,72 @@ export function evaluatePose(
   pose.chest = add(pose.chest, v(pitch * 0.1, yaw * 0.15));
   pose.spine = add(pose.spine, v(0, yaw * 0.1));
 
+  // ---- flinch layer (startle)
+  for (const a of active(inst, 'flinch', frame)) {
+    if (frame < a.start || frame > a.end) continue;
+    const k = frame - a.start;
+    const decay = a.decay ?? 18;
+    const e = (k < 3 ? k / 3 : Math.exp(-(k - 3) / (decay / 3))) * (a.strength ?? 1);
+    pose.spine = add(pose.spine, v(0.1 * e));
+    pose.chest = add(pose.chest, v(0.06 * e));
+    pose.head = add(pose.head, v(0.14 * e));
+    pose.shoulderL = add(pose.shoulderL, v(0.15 * e, 0, -0.18 * e));
+    pose.shoulderR = add(pose.shoulderR, v(0.15 * e, 0, 0.18 * e));
+    pose.elbowL += 0.45 * e;
+    pose.elbowR += 0.45 * e;
+  }
+
+  // ---- reach layer (after the twist layers so the arm compensates for them)
+  for (const a of active(inst, 'reach', frame)) {
+    const w = windowBlend(frame, a.start, a.end, a.blend ?? 30) * (a.amount ?? 1);
+    if (w <= 0) continue;
+    const side = a.side === 'left' ? -1 : 1;
+    const h = root.heading + pose.hips[1] + pose.spine[1] + pose.chest[1];
+    const sy = P.legLen - pose.hipsDrop + P.torso;
+    const sx = side * P.shoulderW;
+    const shoulder: Vec3 = [
+      pose.position[0] + sx * Math.cos(root.heading),
+      sy,
+      pose.position[2] - sx * Math.sin(root.heading),
+    ];
+    const wx = a.target[0] - shoulder[0], wy = a.target[1] - shoulder[1], wz = a.target[2] - shoulder[2];
+    let lx = wx * Math.cos(h) - wz * Math.sin(h);
+    let lz = wx * Math.sin(h) + wz * Math.cos(h);
+    let ly = wy;
+    const len = Math.hypot(lx, ly, lz) || 1;
+    lx /= len; ly /= len; lz /= len;
+    const c = Math.asin(clamp(lx, -1, 1));
+    const ax = Math.atan2(-lz, -ly) - (pose.hips[0] + pose.spine[0] + pose.chest[0]);
+    const cur = side < 0 ? pose.shoulderL : pose.shoulderR;
+    const next: Vec3 = [lerp(cur[0], ax, w), lerp(cur[1], 0, w), lerp(cur[2], c, w)];
+    if (side < 0) {
+      pose.shoulderL = next;
+      pose.elbowL = lerp(pose.elbowL, 0.12, w);
+    } else {
+      pose.shoulderR = next;
+      pose.elbowR = lerp(pose.elbowR, 0.12, w);
+    }
+  }
+
+  // ---- expression layer
+  let fear = 0;
+  for (const a of active(inst, 'expression', frame)) {
+    fear = Math.max(fear, windowBlend(frame, a.start, a.end, a.blend ?? 15) * (a.fear ?? 1));
+  }
+  if (fear > 0) {
+    // Shallow, quick breathing and a fine tremble.
+    pose.chest = add(pose.chest, v(Math.sin(t * 7.5) * 0.012 * fear));
+    pose.head = add(pose.head, v((noise1(t * 22) - 0.5) * 0.03 * fear, (noise1(t * 19 + 4) - 0.5) * 0.03 * fear));
+  }
+
   // ---- face
-  pose.mouth = mouthFromDialogue(dialogue, inst.id, frame);
+  pose.mouth = Math.max(mouthFromDialogue(dialogue, inst.id, frame), 0.32 * fear);
   if (pose.mouth > 0) pose.head = add(pose.head, v(pose.mouth * 0.03));
   // Blink every ~3-5 s for ~4 frames.
   const bt = t + seed * 4;
   const period = 3.5 + seed * 1.5;
   const into = bt % period;
-  pose.blink = into < 0.13 ? Math.sin((into / 0.13) * Math.PI) : 0;
+  pose.blink = (into < 0.13 ? Math.sin((into / 0.13) * Math.PI) : 0) * (1 - fear);
 
   return pose;
 }
