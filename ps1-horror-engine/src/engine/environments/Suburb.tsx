@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {usePS1Material, useScene} from '../context';
 import {houseTextures as HT} from '../ps1/houseTextures';
 import {textures} from '../ps1/textures';
-import {hash} from '../timeline';
+import {flicker, hash, keyed} from '../timeline';
 import type {Vec3} from '../types';
 import {Block, Panel} from './blocks';
 
@@ -48,6 +48,10 @@ export interface CarSpec {
   color: string;
   /** Light id that drives flashing hazard / headlights (car alarm). */
   alarm?: string;
+  /** Police car: roof light bar flashing red/blue (silent), white doors. */
+  police?: boolean;
+  /** Driving: [frame, x] keys along the car's lane (overrides x). */
+  drive?: [number, number][];
 }
 
 export interface SuburbParams {
@@ -242,8 +246,43 @@ const Tree: React.FC<{x: number; z: number; s?: number; pine?: boolean}> = ({x, 
 
 // ---------------------------------------------------------------- car
 
+/** Silent light bar: alternating red / blue flash pairs, with halos. */
+const PoliceBar: React.FC = () => {
+  const {frame} = useScene();
+  const t = frame / 30;
+  const red = usePS1Material({emissive: 1, fog: 0.3});
+  const blue = usePS1Material({emissive: 1, fog: 0.3});
+  const haloR = usePS1Material({map: textures.glow(), transparent: true, additive: true, emissive: 1, flat: true, fog: 0.3});
+  const haloB = usePS1Material({map: textures.glow(), transparent: true, additive: true, emissive: 1, flat: true, fog: 0.3});
+  const r = flicker('police', t, 0);
+  const b = flicker('police', t, 0.5);
+  red.uniforms.uColor.value.set('#ff1a10').multiplyScalar(0.2 + r);
+  blue.uniforms.uColor.value.set('#1a40ff').multiplyScalar(0.2 + b * 1.2);
+  haloR.uniforms.uColor.value.set('#ff2010').multiplyScalar(r * 0.8);
+  haloB.uniforms.uColor.value.set('#2050ff').multiplyScalar(b * 0.9);
+  const halo = useMemo(() => new THREE.PlaneGeometry(2.6, 2.6), []);
+  return (
+    <group position={[-0.2, 1.53, 0]}>
+      <Block size={[0.3, 0.06, 1.2]} position={[0, -0.03, 0]} material={{color: '#141414'}} />
+      <mesh material={red} position={[0, 0.04, 0.3]}>
+        <boxGeometry args={[0.26, 0.1, 0.5]} />
+      </mesh>
+      <mesh material={blue} position={[0, 0.04, -0.3]}>
+        <boxGeometry args={[0.26, 0.1, 0.5]} />
+      </mesh>
+      {/* Billboards facing the street both ways */}
+      {[0, Math.PI / 2, -Math.PI / 2, Math.PI].map((ry) => (
+        <group key={ry} rotation={[0, ry, 0]}>
+          {r > 0.5 && <mesh geometry={halo} material={haloR} position={[0, 0.05, 0.3]} renderOrder={5} />}
+          {b > 0.5 && <mesh geometry={halo} material={haloB} position={[0, 0.05, -0.3]} renderOrder={5} />}
+        </group>
+      ))}
+    </group>
+  );
+};
+
 const Car: React.FC<{car: CarSpec}> = ({car}) => {
-  const {lightLevel} = useScene();
+  const {lightLevel, frame} = useScene();
   const paint = {map: HT.carPaint(car.color)};
   const glass = usePS1Material({map: HT.glass('#0c1218')});
   const tyre = usePS1Material({map: HT.tyre()});
@@ -275,8 +314,10 @@ const Car: React.FC<{car: CarSpec}> = ({car}) => {
     return {cabin, wheel, win, halo: new THREE.PlaneGeometry(1.4, 1.4)};
   }, []);
   return (
-    <group position={[car.x, 0, car.z]} rotation={[0, -car.rot, 0]}>
+    <group position={[car.drive ? keyed(car.drive, frame) : car.x, 0, car.z]} rotation={[0, -car.rot, 0]}>
       <Block size={[4.3, 0.55, 1.76]} position={[0, 0.6, 0]} material={paint} />
+      {car.police && <PoliceBar />}
+      {car.police && [-1, 1].map((k) => <Block key={`pd${k}`} size={[1.5, 0.5, 0.02]} position={[0.1, 0.62, k * 0.885]} material={{color: '#d8d8d4'}} />)}
       <mesh geometry={geo.cabin} material={usePS1Material(paint)} position={[-0.15, 1.18, 0]} />
       <mesh geometry={geo.win} material={glass} position={[-0.15, 1.17, 0]} scale={[1, 1, 1.005]} />
       {/* Bumpers, grille, lights */}

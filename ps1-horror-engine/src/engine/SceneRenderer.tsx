@@ -6,6 +6,7 @@ import {SceneAudio} from './audio/SceneAudio';
 import {evaluateCamera} from './camera/evaluate';
 import {CameraRig} from './camera/CameraRig';
 import {Subtitles} from './captions/Subtitles';
+import {CinematicCaptions} from './captions/CinematicCaptions';
 import {Character} from './characters/Character';
 import {distortPose, evaluatePose, headPosition} from './characters/pose';
 import {characters} from './characters/registry';
@@ -92,7 +93,11 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
       continue;
     }
     const k = l.intensity * (levels.get(l.id) ?? 1);
-    shared.uLightPos.value[i].set(...l.position);
+    if (l.path) {
+      const P = l.path;
+      const k3 = (j: number) => keyed(P.map((p) => [p[0], p[j]] as [number, number]), frame);
+      shared.uLightPos.value[i].set(k3(1), k3(2), k3(3));
+    } else shared.uLightPos.value[i].set(...l.position);
     const c = tmp.set(l.color);
     shared.uLightColor.value[i].set(c.r * k, c.g * k, c.b * k);
     shared.uLightRange.value[i] = l.range;
@@ -163,7 +168,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
         </ThreeCanvas>
       </div>
       <Overlay look={look} cutToBlack={spec.look?.cutToBlack} staticBurst={spec.look?.staticBurst} frame={frame} durationInFrames={spec.durationInFrames} />
-      <Subtitles lines={spec.dialogue ?? []} frame={frame} />
+      {spec.look?.captions === 'cinematic' ? <CinematicCaptions lines={spec.dialogue ?? []} frame={frame} fps={fps} /> : <Subtitles lines={spec.dialogue ?? []} frame={frame} />}
       <SceneAudio audio={spec.audio} dialogue={spec.dialogue ?? []} durationInFrames={spec.durationInFrames} />
     </AbsoluteFill>
   );

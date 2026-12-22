@@ -117,6 +117,11 @@ export function flicker(pattern: FlickerPattern | undefined, t: number, seed = 0
       return (t * 1.6 + seed * 0.37) % 1 < 0.5 ? 1 : 0.05;
     case 'candle':
       return 0.8 + noise1(t * 6 + seed) * 0.15 + noise1(t * 17 + seed * 3) * 0.08;
+    case 'police': {
+      // Light bar: two quick flashes per half-cycle; `seed` 0.5 gives the opposite colour's phase.
+      const ph = (t * 1.4 + seed) % 1;
+      return ph < 0.5 && ph % 0.25 < 0.11 ? 1 : 0.3;
+    }
     case 'tv':
       // Television glow: brightness jumps with the picture.
       return 0.75 + noise1(t * 4 + seed) * 0.15 + (hash(Math.floor(t * 12) + seed) > 0.85 ? 0.1 : 0);

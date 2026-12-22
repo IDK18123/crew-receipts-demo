@@ -16,11 +16,13 @@ export type Easing = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'hesitant';
 // ---------------------------------------------------------------- lights
 
 /** Named flicker patterns, all deterministic per frame. */
-export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse' | 'fluorescent' | 'alarm' | 'hazard' | 'candle' | 'tv';
+export type FlickerPattern = 'steady' | 'flicker' | 'dying' | 'strobe' | 'pulse' | 'fluorescent' | 'alarm' | 'hazard' | 'candle' | 'tv' | 'police';
 
 export interface LightSpec {
   id: string;
   position: Vec3;
+  /** Moving light: [frame, x, y, z] keys (overrides position while set). */
+  path?: [number, number, number, number][];
   color: string;
   intensity: number;
   /** Distance at which the light fades to zero. */
@@ -81,7 +83,7 @@ export type CharacterAction =
   | {type: 'turn'; start: number; end: number; heading: number; ease?: Easing}
   | {type: 'sit'; start: number; end: number; transition?: number; seatHeight?: number}
   /** Turn the head (and slightly the torso) towards a world point. */
-  | {type: 'lookAt'; start: number; end: number; target: Vec3; blend?: number}
+  | {type: 'lookAt'; start: number; end: number; target: Vec3; blend?: number; maxYaw?: number}
   /** Nervous scanning of the surroundings. */
   | {type: 'lookAround'; start: number; end: number; amplitude?: number; speed?: number}
   /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
@@ -93,7 +95,15 @@ export type CharacterAction =
   /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
   | {type: 'expression'; start: number; end: number; fear?: number; blend?: number}
   /** Laughter: shoulders and chest bounce, head tips back, mouth open. Builds over `build` frames. */
-  | {type: 'laugh'; start: number; end: number; intensity?: number; build?: number};
+  | {type: 'laugh'; start: number; end: number; intensity?: number; build?: number}
+  /** Eyelids: closed 0..1 (1 = shut) for the whole window, e.g. sleepers. */
+  | {type: 'eyes'; start: number; end: number; closed?: number; blend?: number}
+  /** Mouth driven by an audio loudness envelope (one value per frame from `start`). */
+  | {type: 'speak'; start: number; end: number; envelope: number[]; gain?: number}
+  /** Lie on the back: `at` = where the feet rest (y = mattress + ~0.11), head toward `heading` (deg, head direction). */
+  | {type: 'lie'; start: number; end: number; at: Vec3; heading: number; transition?: number; still?: boolean}
+  /** A wide, closed-lip grin (0..1). */
+  | {type: 'smile'; start: number; end: number; amount?: number; blend?: number};
 
 export interface CharacterInstance {
   id: string;
@@ -124,6 +134,8 @@ export interface CharacterProp {
   tilt?: Vec3;
   /** Phone: position in the hand's frame (default slightly past the palm). */
   offset?: Vec3;
+  /** Phone: lock-screen notification states while active ({at, lines}; lines null = time only). */
+  notify?: {at: number; lines: string[] | null}[];
 }
 
 // ---------------------------------------------------------------- dialogue
@@ -138,6 +150,8 @@ export interface DialogueLine {
   audio?: string;
   /** Show as subtitle (default true). */
   subtitle?: boolean;
+  /** Cinematic captions: how the line is styled (narration, emergency alert, disturbing). */
+  tone?: 'narration' | 'alert' | 'disturbing';
   /** Caption vertical position as % of frame height (default 66). Keep <= 80 for Reels UI. */
   y?: number;
 }
@@ -203,6 +217,8 @@ export interface LookSpec {
   fadeOut?: number;
   /** Hard cut to black from this frame to the end. */
   cutToBlack?: number;
+  /** Caption style: 'retro' (default, typewriter) or 'cinematic' (LostPolygon standard). */
+  captions?: 'retro' | 'cinematic';
   /** Frame ranges where the whole frame is filled with TV static. */
   staticBurst?: [number, number][];
 }

@@ -118,4 +118,42 @@ export const characters: Record<string, CharacterDef> = {
     eyes: '#000000',
     slouch: 0.6,
   },
+  /** Stay Asleep: the girlfriend (pajamas, long dark hair, barefoot). */
+  girlfriend: {
+    name: 'Girlfriend',
+    height: 1.66,
+    build: 0.86,
+    skin: '#c8a48a',
+    hair: '#1e140e',
+    hairStyle: 'long',
+    shirt: '#9aa4b4',
+    pants: '#7a8494',
+    shoes: '#b8967c',
+    slouch: 0.05,
+  },
+  /** Stay Asleep: the boyfriend (t-shirt, sweatpants, barefoot). */
+  boyfriend: {
+    name: 'Boyfriend',
+    height: 1.78,
+    build: 1,
+    skin: '#b08a70',
+    hair: '#241a12',
+    hairStyle: 'short',
+    shirt: '#5a5e66',
+    pants: '#2e3036',
+    shoes: '#a07e66',
+    slouch: 0.2,
+  },
+  /** Stay Asleep: sleepwalking neighbour in pajamas. */
+  sleeperA: {name: 'Sleeper', height: 1.8, build: 1.05, skin: '#a89080', hair: '#2a2018', hairStyle: 'short', shirt: '#5a6a8a', pants: '#3a4a6a', shoes: '#a89080', slouch: 0.1},
+  /** Stay Asleep: sleepwalking neighbour in pajamas. */
+  sleeperB: {name: 'Sleeper', height: 1.65, build: 0.9, skin: '#c8a890', hair: '#6a4a2a', hairStyle: 'long', shirt: '#c8b0b8', pants: '#a890a0', shoes: '#c8a890', slouch: 0.1},
+  /** Stay Asleep: sleepwalking neighbour in pajamas. */
+  sleeperC: {name: 'Sleeper', height: 1.74, build: 1.1, skin: '#8a6a54', hair: '#141010', hairStyle: 'short', shirt: '#7a7a6a', pants: '#4a4a3e', shoes: '#8a6a54', slouch: 0.1},
+  /** Stay Asleep: sleepwalking neighbour in pajamas. */
+  sleeperD: {name: 'Sleeper', height: 1.7, build: 1.0, skin: '#d0b098', hair: '#b8b0a0', hairStyle: 'short', shirt: '#8a5a5a', pants: '#5a3a3a', shoes: '#d0b098', slouch: 0.1},
+  /** Stay Asleep: sleepwalking neighbour in pajamas. */
+  sleeperE: {name: 'Sleeper', height: 1.62, build: 0.88, skin: '#b89478', hair: '#1a120c', hairStyle: 'long', shirt: '#6a8a7a', pants: '#4a6a5a', shoes: '#b89478', slouch: 0.1},
+  /** Stay Asleep: sleepwalking neighbour in pajamas. */
+  sleeperF: {name: 'Sleeper', height: 1.4, build: 0.85, skin: '#c0a088', hair: '#5a3a22', hairStyle: 'short', shirt: '#b8b4a0', pants: '#8a8678', shoes: '#c0a088', slouch: 0.1},
 };

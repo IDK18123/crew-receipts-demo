@@ -1,0 +1,20 @@
+{
+  "fps": 30,
+  "ts_out": "../../../src/scenes/stay-asleep-timing.ts",
+  "clips": [
+    {"id": "v01", "src": "s01-narr.mp3", "gain_to": -19, "phrases": ["At midnight, everyone received the same warning.", "Do not wake the sleeping."]},
+    {"id": "v02", "src": "s02-narr.mp3", "gain_to": -19, "phrases": ["Police were everywhere.", "But their sirens were silent."]},
+    {"id": "v03", "src": "s03-alert.mp3", "gain_to": -20, "fx": "highpass=f=320,lowpass=f=3600,acompressor=threshold=0.1:ratio=4:attack=5:release=80,aecho=0.6:0.35:22:0.18", "phrases": ["If a sleeping person begins speaking,", "do not respond."]},
+    {"id": "v04", "src": "s04-gf.mp3", "gain_to": -21, "fx": "aecho=0.7:0.5:35|61:0.18|0.1", "phrases": ["He knows you're awake."]},
+    {"id": "v05", "src": "s05-narr.mp3", "gain_to": -19, "phrases": ["That wasn't her voice."]},
+    {"id": "v06", "src": "s06-narr.mp3", "gain_to": -19, "phrases": ["The entire neighborhood was standing outside.", "Not a single person had their eyes open."]},
+    {"id": "v07", "src": "s07-alert.mp3", "gain_to": -20, "fx": "highpass=f=320,lowpass=f=3600,acompressor=threshold=0.1:ratio=4:attack=5:release=80,aecho=0.6:0.35:22:0.18", "phrases": ["If they identify you as awake,", "it is already too late."]},
+    {"id": "v08", "src": "s08-narr.mp3", "gain_to": -19, "phrases": ["I closed my eyes and pretended to be one of them."]},
+    {"id": "v09", "src": "s09-gf.mp3", "gain_to": -21, "phrases": ["You're not breathing like the others."]},
+    {"id": "v10", "src": "s10-gf.mp3", "gain_to": -20, "fx": "asplit=2[a][b];[b]asetrate=44100*0.82,aresample=44100,volume=0.8[low];[a][low]amix=inputs=2:normalize=0,acrusher=bits=10:mix=0.3,aecho=0.8:0.6:60|110:0.3|0.2", "phrases": ["Except you."]},
+    {"id": "x-buzz", "src": "fx-phone-buzz.mp3", "gain_to": -18},
+    {"id": "x-impact", "src": "fx-impact.mp3", "gain_to": -16},
+    {"id": "x-mattress", "src": "fx-mattress.mp3", "gain_to": -24},
+    {"id": "x-breath", "src": "fx-breath.mp3", "gain_to": -27}
+  ]
+}

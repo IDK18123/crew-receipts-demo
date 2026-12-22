@@ -1,4 +1,5 @@
 import {useFrame} from '@react-three/fiber';
+import {phoneNotifyTexture} from '../ps1/phoneTextures';
 import React, {useMemo, useRef} from 'react';
 import * as THREE from 'three';
 import {useScene} from '../context';
@@ -94,9 +95,10 @@ const HandPhone: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
   );
   const g = useMemo(() => ({body: new THREE.BoxGeometry(0.072, 0.15, 0.009), screen: new THREE.PlaneGeometry(0.064, 0.136)}), []);
   const live = on && prop.frontCamera;
-  m.screen.uniforms.map.value = live ? rt.texture : m.screen.uniforms.map.value;
+  const note = prop.notify ? [...prop.notify].reverse().find((n) => frame >= n.at) : undefined;
+  m.screen.uniforms.map.value = live ? rt.texture : note ? phoneNotifyTexture(note.lines) : m.screen.uniforms.map.value;
   // Screen kept well below full white so it never blows out the frame.
-  m.screen.uniforms.uColor.value.set(live ? '#c8ccd0' : '#2a3038');
+  m.screen.uniforms.uColor.value.set(live ? '#c8ccd0' : note ? '#b4b8bc' : '#2a3038');
   useFrame(({gl, scene}) => {
     const cam = camRef.current;
     if (!live || !cam || !screenRef.current) return;
@@ -228,7 +230,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
   const mouthFront = -P.head * 0.36 - 0.008;
 
   return (
-    <group position={pose.position} rotation={[0, pose.heading, 0]} scale={stretch ? [1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)] : undefined}>
+    <group position={pose.position} rotation={pose.lie ? [pose.lie * (Math.PI / 2), pose.heading, 0, 'YXZ'] : [0, pose.heading, 0]} scale={stretch ? [1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)] : undefined}>
       <mesh geometry={geo.shadow} material={parts.shadow} position={[0, 0.01, 0]} renderOrder={1} />
       <group position={[0, hipsY, 0]} rotation={rot(pose.hips)}>
         <mesh geometry={geo.pelvis} material={parts.pants} position={[0, 0.05 * H, 0]} />
@@ -249,8 +251,19 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                   geometry={geo.mouth}
                   material={parts.dark}
                   position={[0, mouthY, mouthFront]}
-                  scale={[1, 0.25 + pose.mouth * 1.1, 1]}
+                  scale={[1 + 0.6 * (pose.smile ?? 0), 0.25 + pose.mouth * 1.1 - 0.06 * (pose.smile ?? 0), 1]}
                 />
+                {(pose.smile ?? 0) > 0.05 &&
+                  [-1, 1].map((s) => (
+                    <mesh
+                      key={`sm${s}`}
+                      geometry={geo.mouth}
+                      material={parts.dark}
+                      position={[s * P.head * 0.11 * (1 + 0.62 * (pose.smile ?? 0)), mouthY + P.head * 0.03 * (pose.smile ?? 0), mouthFront + 0.004]}
+                      rotation={[0, 0, s * 0.6 * (pose.smile ?? 0)]}
+                      scale={[0.42, 0.34, 1]}
+                    />
+                  ))}
                 {pose.blink > 0.05 &&
                   [-1, 1].map((s) => (
                     <mesh
@@ -259,6 +272,16 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                       material={parts.skin}
                       position={[s * P.head * 0.19, eyeY + P.head * 0.03 * (1 - pose.blink), eyeFront]}
                       scale={[1, pose.blink, 1]}
+                    />
+                  ))}
+                {pose.blink > 0.92 &&
+                  [-1, 1].map((s) => (
+                    <mesh
+                      key={`lash${s}`}
+                      geometry={geo.lid}
+                      material={parts.dark}
+                      position={[s * P.head * 0.19, eyeY - P.head * 0.035, eyeFront - 0.002]}
+                      scale={[0.9, 0.16, 1]}
                     />
                   ))}
               </group>

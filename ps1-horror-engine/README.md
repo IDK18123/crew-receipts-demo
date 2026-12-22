@@ -39,6 +39,11 @@ Units: **frames** (30 fps) and **metres**. Heading `0` = facing −Z.
 - `sit` (`seatHeight`, `transition`)
 - `lookAt` (`target` world point: head, neck and chest share the twist)
 - `lookAround` (nervous darting glances)
+- `eyes` (`closed` 0..1: sleepers, sleepwalkers)
+- `speak` (`envelope`: per-frame loudness from the real voice clip, so the mouth follows the audio)
+- `lie` (`at` = feet on the mattress, `heading` = head direction, `still` = no breathing or head motion)
+- `smile` (a wide, closed-lip grin)
+- `lookAt` also takes `maxYaw` (degrees) to limit how far the head turns
 
 These layer together. Idle breathing, weight shift, blinking and slouch are always on.
 
@@ -48,6 +53,17 @@ These layer together. Idle breathing, weight shift, blinking and slouch are alwa
 - `audio: 'audio/line.wav'` plays a voice clip. Put the file in `public/`.
 
 Subtitles type on and sit at 66% height, clear of the Reels UI.
+
+#### LostPolygon standard captions (`look.captions: 'cinematic'`)
+This is the house style for LostPolygon productions from Stay Asleep onwards (`src/engine/captions/CinematicCaptions.tsx`):
+- **Font:** IBM Plex Sans SemiBold, 56 px (alerts 50 px), warm off-white `#f3e9d6`, 7 px dark outline plus a soft shadow. The font is bundled in `public/fonts`.
+- **Layout:** at most two lines (write phrases of about 55 characters or fewer). The top of the block sits at 64% of the height (lower middle, above the Instagram UI). The position is the same in every shot.
+- **Motion:** a 4-frame fade in and out. No typing, bouncing, flicker or blur.
+- **Tone (`DialogueLine.tone`):**
+  - `narration`: off-white.
+  - `disturbing`: muted red `#ec5a4c`, for the most unsettling lines only.
+  - `alert`: an uppercase line with a red "EMERGENCY ALERT" label, visually distinct from story captions.
+- **Timing:** from the voice clip's alignment. Each phrase shows from its first spoken letter to the next phrase, for at least 1.1 s (see `src/scenes/stay-asleep.ts` and `scripts/prep-voice.py`).
 
 ### Camera
 - `fixed`: classic survival-horror angle.
@@ -63,6 +79,18 @@ Shots hard-cut. `handheld` adds subtle drift.
 - `audio.sfx`: one-shots at given frames.
 
 The starter library is in `public/audio/`, synthesised by `scripts/gen-audio.sh`: drone, light buzz, footstep, low sting, door creak and whine. Drop real WAV or MP3 files in the same folder.
+
+### ElevenLabs voices and sound effects
+1. List the lines and sound effects in a `lines.json`, for example `public/audio/stay-asleep/lines.json`.
+2. Run `python3 scripts/eleven.py <lines.json>`.
+   - It generates through the account key the environment's network proxy injects; the key never appears in code.
+   - Results are cached by content hash, so re-running costs nothing. It prints credits before and after.
+3. Run `python3 scripts/prep-voice.py <prep.json>` to:
+   - level every clip into a WAV, adding any effect chain (radio EQ, distortion);
+   - write `timing.json`, with each clip's duration, phrase timings from the character alignment, and a per-frame mouth envelope.
+4. Build the film from those measurements. Don't guess the timing.
+
+Speaker names, labels and directions stay in metadata; only the spoken words go to the voice.
 
 ### Look (`look`)
 - `pixelation`: 4 → the 3D renders at 270x480.

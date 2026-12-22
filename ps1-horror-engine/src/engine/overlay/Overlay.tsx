@@ -28,7 +28,7 @@ const FullStatic: React.FC<{frame: number}> = ({frame}) => {
 
 /** Full-resolution 2D finishing layer: vignette, faint scanlines, fades. All CSS, ~free to render. */
 export const Overlay: React.FC<{
-  look: Required<Omit<LookSpec, 'cutToBlack' | 'staticBurst'>>;
+  look: Required<Omit<LookSpec, 'cutToBlack' | 'staticBurst' | 'captions'>>;
   cutToBlack?: number;
   staticBurst?: [number, number][];
   frame: number;

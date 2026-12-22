@@ -1,0 +1,132 @@
+{
+ "lines": [
+  {
+   "id": "s01-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "use_speaker_boost": true
+   },
+   "text": "At midnight, everyone received the same warning. Do not wake the sleeping."
+  },
+  {
+   "id": "s02-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "use_speaker_boost": true
+   },
+   "text": "Police were everywhere. But their sirens were silent."
+  },
+  {
+   "id": "s03-alert",
+   "voice": "onwK4e9ZLuTAKqWW03F9",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.95,
+    "similarity_boost": 0.75,
+    "style": 0.0,
+    "use_speaker_boost": false
+   },
+   "text": "If a sleeping person begins speaking, do not respond."
+  },
+  {
+   "id": "s04-gf",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[softly] He knows you're awake."
+  },
+  {
+   "id": "s05-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "use_speaker_boost": true
+   },
+   "text": "That wasn't her voice."
+  },
+  {
+   "id": "s06-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "use_speaker_boost": true
+   },
+   "text": "The entire neighborhood was standing outside. Not a single person had their eyes open."
+  },
+  {
+   "id": "s07-alert",
+   "voice": "onwK4e9ZLuTAKqWW03F9",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.95,
+    "similarity_boost": 0.75,
+    "style": 0.0,
+    "use_speaker_boost": false
+   },
+   "text": "If they identify you as awake, it is already too late."
+  },
+  {
+   "id": "s08-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "use_speaker_boost": true
+   },
+   "text": "I closed my eyes and pretended to be one of them."
+  },
+  {
+   "id": "s09-gf",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[whispers] You're not breathing like the others."
+  },
+  {
+   "id": "s10-gf",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[whispers] Except you."
+  }
+ ],
+ "sfx": [
+  {
+   "id": "fx-phone-buzz",
+   "prompt": "smartphone violently vibrating on a wooden bedside table, harsh rattling buzz pulses, close up, dry room",
+   "seconds": 2.5,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-impact",
+   "prompt": "sudden deep cinematic horror impact, low sub boom with dark reverberating tail, unsettling",
+   "seconds": 3.0,
+   "influence": 0.5
+  },
+  {
+   "id": "fx-mattress",
+   "prompt": "old bed mattress springs creaking slowly as someone sits up, quiet bedroom at night",
+   "seconds": 2.0,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-breath",
+   "prompt": "a man breathing nervously and quietly through his nose, trying to stay silent, close mic, no voice",
+   "seconds": 6.0,
+   "influence": 0.5
+  }
+ ]
+}

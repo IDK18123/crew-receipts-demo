@@ -44,7 +44,7 @@ export interface LivingRoomParams {
   clock?: string;
 }
 
-const pleated = (w: number, h: number, folds: number, depth: number) => {
+export const pleated = (w: number, h: number, folds: number, depth: number) => {
   const g = new THREE.PlaneGeometry(w, h, folds * 2, 6);
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -56,7 +56,7 @@ const pleated = (w: number, h: number, folds: number, depth: number) => {
 };
 
 /** Contact shadow under furniture: a soft dark blob on the floor. */
-const Shadow: React.FC<{position: Vec3; size: [number, number]; opacity?: number}> = ({position, size, opacity = 0.55}) => {
+export const Shadow: React.FC<{position: Vec3; size: [number, number]; opacity?: number}> = ({position, size, opacity = 0.55}) => {
   const mat = usePS1Material({map: textures.glow(), color: '#000000', transparent: true, opacity}, [opacity]);
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(size[0], size[1]);
@@ -66,7 +66,7 @@ const Shadow: React.FC<{position: Vec3; size: [number, number]; opacity?: number
   return <mesh geometry={geo} material={mat} position={[position[0], 0.006, position[2]]} renderOrder={1} />;
 };
 
-const Curtains: React.FC<{gap: number; glow: number; glowColor: string}> = ({gap, glow, glowColor}) => {
+export const Curtains: React.FC<{gap: number; glow: number; glowColor: string}> = ({gap, glow, glowColor}) => {
   const W = ROOM.win;
   const rail0 = W.x0 - 0.25, rail1 = W.x1 + 0.25;
   const cx = (W.x0 + W.x1) / 2;

@@ -33,6 +33,10 @@ export interface Pose {
   ankleR: number;
   mouth: number;
   blink: number;
+  /** 0 standing .. 1 lying on the back (root pitched back 90°). */
+  lie?: number;
+  /** Wide closed-lip grin 0..1. */
+  smile?: number;
 }
 
 export interface Proportions {
@@ -269,7 +273,8 @@ export function evaluatePose(
     const dz = a.target[2] - pose.position[2];
     const dy = a.target[1] - headY;
     const rel = lerpAngle(0, headingOf(dx, dz) - root.heading, 1);
-    yaw += clamp(rel, -85 * DEG, 85 * DEG) * bw;
+    const maxYaw = (a.maxYaw ?? 85) * DEG;
+    yaw += clamp(rel, -maxYaw, maxYaw) * bw;
     pitch += clamp(Math.atan2(dy, Math.hypot(dx, dz)), -40 * DEG, 40 * DEG) * bw;
   }
   for (const a of active(inst, 'lookAround', frame)) {
@@ -365,14 +370,55 @@ export function evaluatePose(
     laughMouth = Math.max(laughMouth, (0.35 + 0.6 * ha) * k);
   }
 
+  // ---- lying down (bed): pitch the whole body back about the feet
+  for (const a of active(inst, 'lie', frame)) {
+    const lw = windowBlend(frame, a.start, a.end, a.transition ?? 12);
+    if (lw <= 0) continue;
+    pose.lie = Math.max(pose.lie ?? 0, lw);
+    pose.position = [lerp(pose.position[0], a.at[0], lw), lerp(pose.position[1], a.at[1], lw), lerp(pose.position[2], a.at[2], lw)];
+    pose.heading = lerpAngle(pose.heading, a.heading * DEG, lw);
+    pose.hipsDrop = lerp(pose.hipsDrop, 0, lw);
+    pose.hipL = pose.hipL.map((x) => x * (1 - lw)) as Vec3;
+    pose.hipR = pose.hipR.map((x) => x * (1 - lw)) as Vec3;
+    pose.kneeL *= 1 - lw;
+    pose.kneeR *= 1 - lw;
+    pose.ankleL = lerp(pose.ankleL, -0.5, lw);
+    pose.ankleR = lerp(pose.ankleR, -0.5, lw);
+    pose.spine = pose.spine.map((x) => x * (1 - lw)) as Vec3;
+    pose.chest = pose.chest.map((x, i) => (i === 0 ? x * (1 - lw) : x)) as Vec3;
+    if (a.still) {
+      // Unnaturally still: no breathing, no micro head motion.
+      pose.chest = v();
+      pose.head = v();
+      pose.neck = v();
+      pose.hips = v();
+      pose.shoulderL = v(0, 0, -0.06);
+      pose.shoulderR = v(0, 0, 0.06);
+    }
+  }
+
   // ---- face
-  pose.mouth = Math.max(mouthFromDialogue(dialogue, inst.id, frame), 0.32 * fear, laughMouth);
+  let speakMouth = 0;
+  for (const a of active(inst, 'speak', frame)) {
+    const i = frame - a.start;
+    if (i < 0 || i >= a.envelope.length || frame > a.end) continue;
+    // Peak-hold over 2 frames so syllables read at 30 fps.
+    const e = Math.max(a.envelope[i] ?? 0, (a.envelope[i - 1] ?? 0) * 0.7);
+    speakMouth = Math.max(speakMouth, Math.min(1, e * (a.gain ?? 1.15)));
+  }
+  pose.mouth = Math.max(mouthFromDialogue(dialogue, inst.id, frame), 0.32 * fear, laughMouth, speakMouth);
   if (pose.mouth > 0) pose.head = add(pose.head, v(pose.mouth * 0.03));
   // Blink every ~3-5 s for ~4 frames.
   const bt = t + seed * 4;
   const period = 3.5 + seed * 1.5;
   const into = bt % period;
   pose.blink = (into < 0.13 ? Math.sin((into / 0.13) * Math.PI) : 0) * (1 - fear);
+  for (const a of active(inst, 'eyes', frame)) {
+    pose.blink = Math.max(pose.blink, (a.closed ?? 1) * windowBlend(frame, a.start, a.end, a.blend ?? 4));
+  }
+  for (const a of active(inst, 'smile', frame)) {
+    pose.smile = Math.max(pose.smile ?? 0, (a.amount ?? 1) * windowBlend(frame, a.start, a.end, a.blend ?? 10));
+  }
 
   return pose;
 }
