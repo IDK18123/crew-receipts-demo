@@ -1,21 +1,32 @@
-# The Emergency Broadcast: voice timing sheet
+# The Emergency Broadcast: narration sync
 
-60.000 s · 1080x1920 · 30 fps. No voices are baked in: each line below is a caption
-window in the video. Drop the ElevenLabs reads in at the start times (in/out = caption on/off).
+`EmergencyBroadcast-narrated-1080x1920.mp4`: 60.000 s, 1080x1920, 30 fps, −14.9 LUFS.
+Source: `public/audio/narration/source-narration.mp3` (your ElevenLabs file), cut at its
+pauses into 22 phrases (`n01`–`n22.wav`, unstretched, +6 dB) and placed on the beats.
+The scenes were re-timed so each action happens on its line (still exactly 60 s).
+Checked by transcribing the final video's audio: every line is present, in order, within ~0.2 s.
 
-| # | In (s) | Out (s) | Frames | Speaker | Line | Delivery |
-|---|-------:|--------:|-------:|---------|------|----------|
-| 1 | 5.20 | 7.33 | 156–220 | TV broadcast | Close all curtains. Remain indoors. | Flat, automated authority voice; slight speaker EQ |
-| 2 | 7.53 | 9.93 | 226–298 | TV broadcast | Under no circumstances should you look at the sky. | Same voice, steady |
-| 3 | 28.27 | 30.00 | 848–900 | Neighbour (on screen, far) | *(laughing)* | Slow, quiet chuckle building to a hollow laugh; distant/outdoor |
-| 4 | 32.33 | 34.20 | 970–1026 | Mother (off screen, outside) | Come outside, sweetheart. | Warm, soft, muffled through glass |
-| 5 | 34.40 | 36.00 | 1032–1080 | Mother (off screen) | It's beautiful. | Same, a touch too calm |
-| 6 | 46.20 | 47.20 | 1386–1416 | TV broadcast | Correction. | Abrupt, after the TV snaps on (46.0 s) |
-| 7 | 47.33 | 49.27 | 1420–1478 | TV broadcast | The object in the sky is not the sun. | Measured |
-| 8 | 49.40 | 51.20 | 1482–1536 | TV broadcast | Do not acknowledge its presence. | Measured, final |
-| 9 | 58.27 | 59.80 | 1748–1794 | ??? (over black) | I can see you too. | Close-mic whisper; the mix is near-silent here |
-
-Notes
-- 0.00–5.00: the broadcast card reads "EMERGENCY BROADCAST / DO NOT LOOK AT THE SUNRISE." on screen only; a read of it would fit 0.3–3.5 s if wanted.
-- The cut to black is at 58.07 s (frame 1742). Line 9 sits on black.
-- Car alarms run from ~17.7 s to the cut; the TV alert tone is ducked under lines 1–2 and 6–8.
+| In (s) | Who | Line |
+|------:|-----|------|
+| 0.30 | Narrator | The government told us not to look at the sunrise. |
+| 2.95 | Narrator | Nobody told us why. |
+| 4.35 | Narrator | At midnight, every television began broadcasting the same warning. |
+| 8.35 | TV | Close all curtains. |
+| 10.00 | TV | Remain indoors. |
+| 11.35 | TV | Under no circumstances should you look at the sky. (he gets up) |
+| 18.00 | Narrator | When morning came, the entire neighborhood turned red. (dawn) |
+| 28.00 | Narrator | My neighbor stood outside, staring upward. (view through the gap) |
+| 30.60 | Narrator | Then he started laughing. (close on the neighbour) |
+| 32.60 | Narrator | Suddenly, I heard my mother's voice. |
+| 34.85 | Mother | Come outside, sweetheart. |
+| 36.40 | Mother | It's beautiful. |
+| 38.60 | Narrator | I almost opened the curtain, (he approaches, freezes 41.5) |
+| 41.75 | Narrator | but my mother had been dead for six years. (photo + candle) |
+| 44.25 | Narrator | Then the television turned itself back on. (TV snaps on 46.7) |
+| 47.00 | TV | Correction. |
+| 47.85 | TV | The object in the sky is not the sun. |
+| 50.25 | TV | Do not acknowledge its presence. |
+| 52.10 | Narrator | My phone's camera activated by itself. (phone wakes 51.9) |
+| 54.50 | Narrator | That's when I realized I wasn't hiding from it. (the screen: the eye) |
+| 57.45 | Narrator | It was watching me. (push in) |
+| 58.75 | — | I can see you too. (on black, cut at 58.53) |

@@ -649,20 +649,138 @@ const eb5: SceneSpec = {
   look: {fadeIn: 0, fadeOut: 0, cutToBlack: 392},
 };
 
-// ---------------------------------------------------------------- the episode
+// ---------------------------------------------------------------- retiming to the narration
 
-/** Score / beds that run across cuts: car alarms from the dawn until the end, and a slow dread drone. */
-const bed: AudioSpec = {
-  sfx: [
-    sfx('ambience-drone', 0, 0.22, 450),
-    sfx('ambience-drone', 450, 0.3, 900),
-    sfx('ambience-drone', 1350, 0.38, 392),
-    sfx('car-alarm-a', 530, 0.22, 1350 + 392 - 530),
-    sfx('car-alarm-b', 545, 0.16, 1350 + 392 - 545),
-  ],
+/** Piecewise-linear frame map (slope 1 outside the given points). */
+type FrameMap = [number, number][];
+const mapper = (m: FrameMap) => (f: number) => {
+  if (f <= m[0][0]) return f - m[0][0] + m[0][1];
+  for (let i = 1; i < m.length; i++) {
+    const [a0, b0] = m[i - 1];
+    const [a1, b1] = m[i];
+    if (f <= a1) return Math.round(b0 + ((f - a0) / (a1 - a0)) * (b1 - b0));
+  }
+  const [a, b] = m[m.length - 1];
+  return f - a + b;
+};
+const mapKeys = (k: [number, number][] | undefined, f: (n: number) => number) => k?.map(([a, v]) => [f(a), v] as [number, number]);
+
+/** Re-times every keyed thing in a scene (actions, camera, lights, room, sky, eye, sfx, cut). */
+const retime = (sc: SceneSpec, m: FrameMap): SceneSpec => {
+  const f = mapper(m);
+  const e = sc.environment;
+  const room = e.params as unknown as LivingRoomParams;
+  const newRoom: LivingRoomParams = {
+    ...room,
+    curtains: mapKeys(room.curtains, f),
+    curtainGlow: mapKeys(room.curtainGlow, f),
+    tv: room.tv && {...room.tv, states: room.tv.states.map((t) => ({...t, at: f(t.at)}))},
+  };
+  return {
+    ...sc,
+    durationInFrames: f(sc.durationInFrames),
+    environment: {
+      ...e,
+      params: newRoom as unknown as Record<string, unknown>,
+      lights: e.lights.map((l) => ({...l, keys: mapKeys(l.keys, f)})),
+      keys: e.keys?.map((k) => ({...k, at: f(k.at)})),
+      extras: e.extras?.map((x) => {
+        if (x.type === 'sky') {
+          const sp = x.params as unknown as SkyParams;
+          return {...x, params: {...sp, keys: sp.keys.map((k) => ({...k, at: f(k.at)}))}};
+        }
+        if (x.type === 'skyEye') {
+          const ep = x.params as {open?: [number, number][]};
+          return {...x, params: {...ep, open: mapKeys(ep.open, f)}};
+        }
+        return x;
+      }),
+    },
+    characters: sc.characters.map((c) => ({
+      ...c,
+      actions: c.actions.map((a) => ({...a, start: f(a.start), end: f(a.end)})) as CharacterAction[],
+      props: c.props?.map((p) => ({...p, active: p.active?.map(([a, b]) => [f(a), f(b)] as [number, number])})),
+    })),
+    camera: {...sc.camera, shots: sc.camera.shots.map((sh) => ({...sh, start: f(sh.start), end: f(sh.end)})) as CameraShot[]},
+    audio: sc.audio && {
+      ...sc.audio,
+      sfx: sc.audio.sfx?.map((c) => ({...c, start: f(c.start), duration: c.duration === undefined ? undefined : f(c.start + c.duration) - f(c.start)})),
+    },
+    look: sc.look && {...sc.look, cutToBlack: sc.look.cutToBlack === undefined ? undefined : f(sc.look.cutToBlack)},
+  };
 };
 
-export const emergencyBroadcastScenes: SceneSpec[] = [eb1, eb2a, eb2b, eb3a, eb3b, eb3c, eb4, eb5];
+/**
+ * The narration (ElevenLabs, public/audio/narration/source-narration.mp3), cut at its
+ * pauses into phrases. `on`/`off` = where the speech starts/ends inside the source;
+ * `at` = where the speech starts in the film (seconds).
+ */
+const NARRATION: {id: string; cut: number; on: number; off: number; at: number; who: 'n' | 'tv' | 'mother'; text: string}[] = [
+  {id: 'n01', cut: 0.0, on: 0.0, off: 2.36, at: 0.3, who: 'n', text: 'The government told us not to look at the sunrise.'},
+  {id: 'n02', cut: 2.55, on: 2.745, off: 3.858, at: 2.95, who: 'n', text: 'Nobody told us why.'},
+  {id: 'n03', cut: 4.15, on: 4.435, off: 8.165, at: 4.35, who: 'n', text: 'At midnight, every television began broadcasting the same warning.'},
+  {id: 'n04', cut: 8.33, on: 8.506, off: 9.874, at: 8.35, who: 'tv', text: 'Close all curtains.'},
+  {id: 'n05', cut: 9.99, on: 10.11, off: 11.175, at: 10.0, who: 'tv', text: 'Remain indoors.'},
+  {id: 'n06', cut: 11.36, on: 11.542, off: 14.054, at: 11.35, who: 'tv', text: 'Under no circumstances should you look at the sky.'},
+  {id: 'n07', cut: 14.5, on: 14.955, off: 17.797, at: 18.0, who: 'n', text: 'When morning came, the entire neighborhood turned red.'},
+  {id: 'n08', cut: 18.09, on: 18.387, off: 20.646, at: 28.0, who: 'n', text: 'My neighbor stood outside, staring upward.'},
+  {id: 'n09', cut: 20.93, on: 21.208, off: 22.601, at: 30.6, who: 'n', text: 'Then he started laughing.'},
+  {id: 'n10', cut: 22.89, on: 23.18, off: 25.079, at: 32.6, who: 'n', text: "Suddenly, I heard my mother's voice."},
+  {id: 'n11', cut: 25.27, on: 25.464, off: 26.672, at: 34.85, who: 'mother', text: 'Come outside, sweetheart.'},
+  {id: 'n12', cut: 26.76, on: 26.846, off: 27.814, at: 36.4, who: 'mother', text: "It's beautiful."},
+  {id: 'n13', cut: 28.09, on: 28.372, off: 29.755, at: 38.6, who: 'n', text: 'I almost opened the curtain,'},
+  {id: 'n14', cut: 30.04, on: 30.32, off: 32.525, at: 41.75, who: 'n', text: 'but my mother had been dead for six years.'},
+  {id: 'n15', cut: 32.8, on: 33.067, off: 35.17, at: 44.25, who: 'n', text: 'Then the television turned itself back on.'},
+  {id: 'n16', cut: 35.36, on: 35.541, off: 36.119, at: 47.0, who: 'tv', text: 'Correction.'},
+  {id: 'n17', cut: 36.31, on: 36.51, off: 38.601, at: 47.85, who: 'tv', text: 'The object in the sky is not the sun.'},
+  {id: 'n18', cut: 38.78, on: 38.966, off: 40.606, at: 50.25, who: 'tv', text: 'Do not acknowledge its presence.'},
+  {id: 'n19', cut: 40.94, on: 41.283, off: 43.438, at: 52.1, who: 'n', text: "My phone's camera activated by itself."},
+  {id: 'n20', cut: 43.72, on: 44.011, off: 46.825, at: 54.5, who: 'n', text: "That's when I realized I wasn't hiding from it."},
+  {id: 'n21', cut: 47.12, on: 47.41, off: 48.421, at: 57.45, who: 'n', text: 'It was watching me.'},
+  {id: 'n22', cut: 48.68, on: 48.946, off: 50.131, at: 58.75, who: 'n', text: 'I can see you too.'},
+];
+
+// Segment re-timings (old frame -> new frame): walks and gestures keep their speed,
+// holds stretch or compress so each beat lands on its line.
+const timed: SceneSpec[] = [
+  eb1,
+  retime(eb2a, [[0, 0], [148, 228], [250, 330]]),
+  eb2b,
+  eb3a,
+  retime(eb3b, [[0, 0], [100, 40], [250, 190]]),
+  retime(eb3c, [[0, 0], [44, 88], [90, 140]]),
+  retime(eb4, [[0, 0], [362, 362], [450, 420]]),
+  retime(eb5, [[0, 0], [18, 10], [36, 20], [70, 46], [186, 167], [190, 168], [214, 182], [256, 225], [322, 292], [392, 366], [450, 410]]),
+];
+const offsets = timed.reduce<number[]>((o, sc, i) => [...o, (o[i] ?? 0) + sc.durationInFrames], [0]);
+const off = (id: string) => offsets[timed.findIndex((s) => s.id === id)];
+
+/** Captions follow the narration exactly; a line crossing a cut carries on (no re-typing). */
+export const emergencyBroadcastScenes: SceneSpec[] = timed.map((sc, i) => {
+  const o = offsets[i];
+  const dialogue: DialogueLine[] = NARRATION.map((n) => ({
+    speaker: n.who === 'tv' ? 'tv' : null,
+    text: n.text,
+    start: Math.round(n.at * 30) - o,
+    end: Math.round((n.at + (n.off - n.on) + 0.3) * 30) - o,
+    ...(n.who === 'mother' ? {y: 70} : {}),
+  })).filter((d) => d.end > 0 && d.start < sc.durationInFrames);
+  return {...sc, dialogue};
+});
+
+const CUT = off('EB5') + 366;
+
+/** Narration, then the beds that run across cuts: drone, and car alarms from the dawn to the cut. */
+const bed: AudioSpec = {
+  sfx: [
+    ...NARRATION.map((n) => ({src: `audio/narration/${n.id}.wav`, start: Math.round((n.at - (n.on - n.cut)) * 30), volume: 1})),
+    sfx('ambience-drone', 0, 0.2, off('EB3a')),
+    sfx('ambience-drone', off('EB3a'), 0.26, off('EB5') - off('EB3a')),
+    sfx('ambience-drone', off('EB5'), 0.32, CUT - off('EB5')),
+    sfx('car-alarm-a', off('EB3a') + 80, 0.18, CUT - off('EB3a') - 80),
+    sfx('car-alarm-b', off('EB3a') + 95, 0.13, CUT - off('EB3a') - 95),
+  ],
+};
 
 export const emergencyBroadcast: EpisodeSpec = {
   id: 'EmergencyBroadcast',
@@ -672,14 +790,5 @@ export const emergencyBroadcast: EpisodeSpec = {
   audio: bed,
 };
 
-/** Dialogue lines in episode time (for caption / voice-over timing sheets). */
-export const episodeDialogue = (): (DialogueLine & {scene: string})[] => {
-  let off = 0;
-  const out: (DialogueLine & {scene: string})[] = [];
-  for (const s of emergencyBroadcastScenes) {
-    for (const d of s.dialogue ?? []) out.push({...d, start: d.start + off, end: d.end + off, scene: s.id});
-    off += s.durationInFrames;
-  }
-  return out;
-};
-
+/** Caption / voice timing in episode seconds (for checking). */
+export const narrationSheet = () => NARRATION.map((n) => ({id: n.id, who: n.who, text: n.text, in: n.at, out: +(n.at + n.off - n.on).toFixed(2)}));
