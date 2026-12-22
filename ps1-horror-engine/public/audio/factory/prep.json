@@ -1,0 +1,139 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/factory-timing.ts",
+ "clips": [
+  {
+   "id": "v01",
+   "src": "f01-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "We shipped sealed containers every night.",
+    "Last night, one begged me for help."
+   ]
+  },
+  {
+   "id": "v02",
+   "src": "f02-sup.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Never open the containers.",
+    "Never enter the manufacturing room."
+   ],
+   "fx": "highpass=f=90,aecho=0.8:0.4:40|70:0.12|0.08"
+  },
+  {
+   "id": "v03",
+   "src": "f03-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "The pay was incredible.",
+    "So I never asked questions."
+   ]
+  },
+  {
+   "id": "v04",
+   "src": "f04-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Then one fell.",
+    "Whatever was inside started knocking."
+   ]
+  },
+  {
+   "id": "v05",
+   "src": "f05-box.mp3",
+   "gain_to": -21,
+   "phrases": [
+    "Please. Don't let them finish."
+   ],
+   "fx": "lowpass=f=1800,highpass=f=180,aecho=0.8:0.7:12|23:0.35|0.25"
+  },
+  {
+   "id": "v06",
+   "src": "f06-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "It sounded human."
+   ]
+  },
+  {
+   "id": "v07",
+   "src": "f07-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "They weren't manufacturing products.",
+    "They were manufacturing people."
+   ]
+  },
+  {
+   "id": "v08",
+   "src": "f08-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "They had records of my entire life.",
+    "But according to the computer,",
+    "I was manufactured six months ago."
+   ]
+  },
+  {
+   "id": "v09",
+   "src": "f09-sup.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Your curiosity is a manufacturing defect.",
+    "Please remain calm."
+   ],
+   "fx": "highpass=f=90,aecho=0.8:0.4:40|70:0.12|0.08"
+  },
+  {
+   "id": "v10",
+   "src": "f10-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "My childhood. My parents.",
+    "Every memory I had.",
+    "None of it was real."
+   ]
+  },
+  {
+   "id": "v11",
+   "src": "f11-sup.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Welcome aboard.",
+    "The pay is incredible."
+   ],
+   "fx": "highpass=f=90,aecho=0.8:0.4:40|70:0.1|0.06"
+  },
+  {
+   "id": "x-conveyor",
+   "src": "fx-conveyor.mp3",
+   "gain_to": -24
+  },
+  {
+   "id": "x-shake",
+   "src": "fx-shake.mp3",
+   "gain_to": -19
+  },
+  {
+   "id": "x-knock",
+   "src": "fx-knock.mp3",
+   "gain_to": -21
+  },
+  {
+   "id": "x-drop",
+   "src": "fx-drop.mp3",
+   "gain_to": -17
+  },
+  {
+   "id": "x-machines",
+   "src": "fx-machines.mp3",
+   "gain_to": -25
+  },
+  {
+   "id": "x-door",
+   "src": "fx-door.mp3",
+   "gain_to": -24
+  }
+ ]
+}

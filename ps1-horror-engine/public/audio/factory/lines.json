@@ -1,0 +1,174 @@
+{
+ "lines": [
+  {
+   "id": "f01-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[urgent] We shipped sealed containers every night. [breathes] Last night, one begged me for help."
+  },
+  {
+   "id": "f02-sup",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.92,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": false
+   },
+   "text": "Never open the containers. Never enter the manufacturing room."
+  },
+  {
+   "id": "f03-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[uneasy] The pay was incredible. [quietly] So I never asked questions."
+  },
+  {
+   "id": "f04-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[frightened] Then one fell. Whatever was inside started knocking."
+  },
+  {
+   "id": "f05-box",
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[terrified] [desperate] Please. Don't let them finish."
+  },
+  {
+   "id": "f06-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[in disbelief] It sounded human."
+  },
+  {
+   "id": "f07-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[horrified] They weren't manufacturing products. [shaky breath] They were manufacturing people."
+  },
+  {
+   "id": "f08-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[trembling] They had records of my entire life. [breathes] But according to the computer, I was manufactured six months ago."
+  },
+  {
+   "id": "f09-sup",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.92,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": false
+   },
+   "text": "Your curiosity is a manufacturing defect. Please remain calm."
+  },
+  {
+   "id": "f10-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[devastated] [voice breaking] My childhood. My parents. Every memory I had. [sad] None of it was real."
+  },
+  {
+   "id": "f11-sup",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.25,
+    "use_speaker_boost": true
+   },
+   "text": "Welcome aboard. The pay is incredible."
+  }
+ ],
+ "sfx": [
+  {
+   "id": "fx-conveyor",
+   "prompt": "large industrial conveyor belt running steadily, electric motor hum, rollers clattering, inside a big factory hall",
+   "seconds": 6,
+   "influence": 0.5
+  },
+  {
+   "id": "fx-shake",
+   "prompt": "heavy black metal container violently shaking and rattling on a moving conveyor belt, something thrashing inside",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-knock",
+   "prompt": "desperate fists pounding and knocking from inside a sealed metal crate, muffled, frantic",
+   "seconds": 4,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-drop",
+   "prompt": "heavy metal crate falls off a conveyor and crashes onto a concrete factory floor, loud metallic impact",
+   "seconds": 2,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-machines",
+   "prompt": "enormous dark factory ambience, distant hydraulic presses, robotic arms whirring, deep electrical hum, cavernous",
+   "seconds": 8,
+   "influence": 0.45
+  },
+  {
+   "id": "fx-door",
+   "prompt": "heavy steel security door unlocking, electronic beep then pneumatic hiss and slide",
+   "seconds": 2.5,
+   "influence": 0.6
+  }
+ ]
+}

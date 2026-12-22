@@ -35,6 +35,23 @@ const prism = (wTop: number, wBottom: number, h: number, depth: number) => {
 const rot = (r: Vec3): [number, number, number, THREE.EulerOrder] => [r[0], r[1], r[2], 'YXZ'];
 
 /** Hand-held walkie-talkie. Pivot = palm. */
+/** A folded uniform held flat, palm up (the hand's -y points along the fingers). */
+const HandBundle: React.FC<{prop: CharacterProp}> = ({prop}) => {
+  const {shared, frame} = useScene();
+  const m = useMemo(() => ({cloth: createPS1Material(shared, {map: textures.cloth(prop.color ?? '#4e5a50')}), hat: createPS1Material(shared, {map: textures.plastic('#b89a3a')})}), [shared, prop.color]);
+  if (prop.active && !prop.active.some(([a, b]) => frame >= a && frame <= b)) return null;
+  return (
+    <group position={[0, -0.06, -0.08]}>
+      <mesh material={m.cloth}>
+        <boxGeometry args={[0.3, 0.07, 0.24]} />
+      </mesh>
+      <mesh material={m.cloth} position={[0, 0.06, 0]}>
+        <boxGeometry args={[0.28, 0.05, 0.22]} />
+      </mesh>
+    </group>
+  );
+};
+
 const HandRadio: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
   const {shared, frame} = useScene();
   const m = useMemo(
@@ -141,6 +158,9 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
     const headMat = mat(textures.head(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long'));
     const dark = createPS1Material(shared, {color: '#140806'});
     const shadow = createPS1Material(shared, {map: textures.glow(), color: '#000000', transparent: true, opacity: 0.75});
+    const metal = mat(textures.metal('#8a8c88'));
+    const hat = mat(textures.plastic(def.hat ?? '#c8a020'));
+    const stripe = createPS1Material(shared, {color: def.stripes ?? '#c8c8b0'});
 
     const bw = def.build;
     const geo = {
@@ -179,7 +199,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
         return g;
       })(),
     };
-    return {skin, shirt, jacket, pants, shoes, hair, headMat, dark, shadow, geo};
+    return {skin, shirt, jacket, pants, shoes, hair, headMat, dark, shadow, metal, hat, stripe, geo};
   }, [def, shared, P, H]);
 
   const {geo} = parts;
@@ -188,6 +208,14 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
   const arm = (side: -1 | 1) => {
     const sh = side < 0 ? pose.shoulderL : pose.shoulderR;
     const el = side < 0 ? pose.elbowL : pose.elbowR;
+    if (def.missing?.includes(side < 0 ? 'armL' : 'armR'))
+      return (
+        <group position={[side * P.shoulderW, P.torso * 0.5, 0]} rotation={rot(sh)}>
+          <mesh material={parts.metal} position={[0, -P.upperArm * 0.5, 0]}>
+            <boxGeometry args={[0.018, P.upperArm, 0.018]} />
+          </mesh>
+        </group>
+      );
     return (
       <group position={[side * P.shoulderW, P.torso * 0.5, 0]} rotation={rot(sh)}>
         <mesh geometry={geo.upperArm} material={parts.jacket} />
@@ -198,7 +226,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
             ?.filter((p) => (p.hand === 'left') === side < 0)
             .map((p, i) => (
               <group key={i} position={[0, -P.forearm, 0]}>
-                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : <HandRadio prop={p} H={H} />}
+                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : <HandRadio prop={p} H={H} />}
               </group>
             ))}
         </group>
@@ -210,6 +238,14 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
     const hip = side < 0 ? pose.hipL : pose.hipR;
     const knee = side < 0 ? pose.kneeL : pose.kneeR;
     const ankle = side < 0 ? pose.ankleL : pose.ankleR;
+    if (def.missing?.includes(side < 0 ? 'legL' : 'legR'))
+      return (
+        <group position={[side * P.hipW, 0, 0]} rotation={rot(hip)}>
+          <mesh material={parts.metal} position={[0, -(P.thigh + P.shin) * 0.5, 0]}>
+            <boxGeometry args={[0.022, P.thigh + P.shin, 0.022]} />
+          </mesh>
+        </group>
+      );
     return (
       <group position={[side * P.hipW, 0, 0]} rotation={rot(hip)}>
         <mesh geometry={geo.thigh} material={parts.pants} />
@@ -240,12 +276,46 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
           <mesh geometry={geo.waist} material={parts.shirt} />
           <group position={[0, P.torso * 0.45, 0]} rotation={rot(pose.chest)}>
             <mesh geometry={geo.chest} material={parts.jacket} />
+            {def.stripes && (
+              <mesh material={parts.stripe} position={[0, P.torso * 0.22, 0]}>
+                <boxGeometry args={[0.235 * H * def.build, 0.022, 0.125 * H * def.build]} />
+              </mesh>
+            )}
             {arm(-1)}
             {arm(1)}
             <group position={[0, P.torso * 0.55, 0]} rotation={rot(pose.neck)}>
               <mesh geometry={geo.neck} material={parts.skin} />
+              {def.missing?.includes('head') ? (
+                <mesh material={parts.metal} position={[0, P.neck + P.head * 0.3, 0]}>
+                  <boxGeometry args={[0.02, P.head * 0.6, 0.02]} />
+                </mesh>
+              ) : (
               <group position={[0, P.neck * 0.6, 0]} rotation={rot(pose.head)}>
                 <mesh geometry={geo.head} material={parts.headMat} />
+                {def.hat && (
+                  <group position={[0, P.head * 0.7, 0]}>
+                    <mesh material={parts.hat} scale={[0.86, 0.62, 0.96]}>
+                      <sphereGeometry args={[P.head * 0.55, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                    </mesh>
+                    <mesh material={parts.hat} position={[0, 0.004, -P.head * 0.08]}>
+                      <cylinderGeometry args={[P.head * 0.56, P.head * 0.56, 0.012, 8]} />
+                    </mesh>
+                  </group>
+                )}
+                {def.glasses &&
+                  [-1, 1].map((s) => (
+                    <group key={`gl${s}`}>
+                      <mesh material={parts.dark} position={[s * P.head * 0.19, eyeY + P.head * 0.07, eyeFront - 0.004]}>
+                        <boxGeometry args={[P.head * 0.26, P.head * 0.035, 0.006]} />
+                      </mesh>
+                      <mesh material={parts.dark} position={[s * P.head * 0.19, eyeY - P.head * 0.065, eyeFront - 0.004]}>
+                        <boxGeometry args={[P.head * 0.26, P.head * 0.025, 0.006]} />
+                      </mesh>
+                      <mesh material={parts.dark} position={[s * P.head * 0.32, eyeY, eyeFront - 0.002]}>
+                        <boxGeometry args={[P.head * 0.025, P.head * 0.15, 0.006]} />
+                      </mesh>
+                    </group>
+                  ))}
                 {def.hairStyle === 'long' && <mesh geometry={geo.hairBack} material={parts.hair} />}
                 <mesh
                   geometry={geo.mouth}
@@ -285,6 +355,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                     />
                   ))}
               </group>
+              )}
             </group>
           </group>
         </group>

@@ -122,7 +122,10 @@ export interface CharacterInstance {
 }
 
 export interface CharacterProp {
-  item: 'radio' | 'phone';
+  /** bundle = a folded uniform carried flat in the hand (shown only while `active`, if given). */
+  item: 'radio' | 'phone' | 'bundle';
+  /** Bundle: cloth colour. */
+  color?: string;
   hand: 'left' | 'right';
   /** Frame ranges where the prop's LED is lit (radio) or its screen is on (phone). */
   active?: [number, number][];
@@ -217,8 +220,8 @@ export interface LookSpec {
   fadeOut?: number;
   /** Hard cut to black from this frame to the end. */
   cutToBlack?: number;
-  /** Caption style: 'retro' (default, typewriter) or 'cinematic' (LostPolygon standard). */
-  captions?: 'retro' | 'cinematic';
+  /** Caption style: 'retro' (engine default, typewriter), 'cinematic' (Stay Asleep) or 'pixel' (LostPolygon default from 003 on). */
+  captions?: 'retro' | 'cinematic' | 'pixel';
   /** Frame ranges where the whole frame is filled with TV static. */
   staticBurst?: [number, number][];
 }

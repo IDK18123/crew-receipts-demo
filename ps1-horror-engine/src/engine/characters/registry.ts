@@ -19,6 +19,14 @@ export interface CharacterDef {
   eyes?: string;
   /** Posture: 0 upright, 1 very hunched. */
   slouch?: number;
+  /** Hard hat colour (industrial workers). */
+  hat?: string;
+  /** Thin dark-framed glasses. */
+  glasses?: boolean;
+  /** Unfinished body: these parts are replaced by a bare metal armature rod. */
+  missing?: ('armL' | 'armR' | 'legL' | 'legR' | 'head')[];
+  /** Reflective safety stripes on the jacket/shirt, colour. */
+  stripes?: string;
 }
 
 export const characters: Record<string, CharacterDef> = {
@@ -156,4 +164,26 @@ export const characters: Record<string, CharacterDef> = {
   sleeperE: {name: 'Sleeper', height: 1.62, build: 0.88, skin: '#b89478', hair: '#1a120c', hairStyle: 'long', shirt: '#6a8a7a', pants: '#4a6a5a', shoes: '#b89478', slouch: 0.1},
   /** Stay Asleep: sleepwalking neighbour in pajamas. */
   sleeperF: {name: 'Sleeper', height: 1.4, build: 0.85, skin: '#c0a088', hair: '#5a3a22', hairStyle: 'short', shirt: '#b8b4a0', pants: '#8a8678', shoes: '#c0a088', slouch: 0.1},
+  /** 003 The Factory: Evan, the worker (green-grey coverall, no hat). His double uses the same def. */
+  evan: {name: 'Evan', height: 1.78, build: 1, skin: '#b08a70', hair: '#241a12', hairStyle: 'short', shirt: '#4e5a50', jacket: '#4e5a50', pants: '#46524a', shoes: '#1a1a18', slouch: 0.15, stripes: '#b8b8a0'},
+  /** Evan's double arriving for his first shift (street clothes). Same face. */
+  evanStreet: {name: 'Evan', height: 1.78, build: 1, skin: '#b08a70', hair: '#241a12', hairStyle: 'short', shirt: '#6a6a60', jacket: '#4a3a2c', pants: '#2c3440', shoes: '#1a1612', slouch: 0.1},
+  /** The supervisor: pale shirt, dark grey suit, glasses, grey hair. */
+  supervisor: {name: 'Supervisor', height: 1.84, build: 1.02, skin: '#c0a490', hair: '#8a8a84', hairStyle: 'short', shirt: '#d0d4cc', jacket: '#2e3232', pants: '#2a2e2e', shoes: '#0e0e0e', glasses: true, slouch: 0},
+  workerA: {name: 'Worker', height: 1.8, build: 1.05, skin: '#a8846a', hair: '#1a1410', hairStyle: 'short', shirt: '#4e5a50', jacket: '#4e5a50', pants: '#46524a', shoes: '#1a1a18', hat: '#b89a3a', stripes: '#b8b8a0', slouch: 0.1},
+  workerB: {name: 'Worker', height: 1.74, build: 1.0, skin: '#8a6a54', hair: '#141010', hairStyle: 'short', shirt: '#4e5a50', jacket: '#4e5a50', pants: '#46524a', shoes: '#1a1a18', hat: '#b89a3a', stripes: '#b8b8a0', slouch: 0.1},
+  workerC: {name: 'Worker', height: 1.77, build: 0.96, skin: '#c8a890', hair: '#6a4a2a', hairStyle: 'short', shirt: '#4e5a50', jacket: '#4e5a50', pants: '#46524a', shoes: '#1a1a18', hat: '#b89a3a', stripes: '#b8b8a0', slouch: 0.1},
+  workerD: {name: 'Worker', height: 1.82, build: 1.08, skin: '#9a7258', hair: '#2a1a10', hairStyle: 'short', shirt: '#4e5a50', jacket: '#4e5a50', pants: '#46524a', shoes: '#1a1a18', hat: '#b89a3a', stripes: '#b8b8a0', slouch: 0.1},
+  /** Unfinished body in a chamber. */
+  blankA: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: []},
+  /** Unfinished body in a chamber. */
+  blankB: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['armL', 'armR']},
+  /** Unfinished body in a chamber. */
+  blankC: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['legL', 'legR']},
+  /** Unfinished body in a chamber. */
+  blankD: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['head', 'armR']},
+  /** Unfinished body in a chamber. */
+  blankE: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['armR', 'legL']},
+  /** Unfinished body in a chamber. */
+  blankF: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['head']},
 };

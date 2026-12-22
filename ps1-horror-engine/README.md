@@ -43,6 +43,8 @@ Units: **frames** (30 fps) and **metres**. Heading `0` = facing −Z.
 - `speak` (`envelope`: per-frame loudness from the real voice clip, so the mouth follows the audio)
 - `lie` (`at` = feet on the mattress, `heading` = head direction, `still` = no breathing or head motion)
 - `smile` (a wide, closed-lip grin)
+
+Character defs can also set `hat` (hard hat), `glasses`, `stripes` (reflective band) and `missing` (unfinished bodies: limbs or head replaced by a metal armature). Props include `bundle`, a folded uniform carried flat.
 - `lookAt` also takes `maxYaw` (degrees) to limit how far the head turns
 
 These layer together. Idle breathing, weight shift, blinking and slouch are always on.
@@ -54,8 +56,18 @@ These layer together. Idle breathing, weight shift, blinking and slouch are alwa
 
 Subtitles type on and sit at 66% height, clear of the Reels UI.
 
-#### LostPolygon standard captions (`look.captions: 'cinematic'`)
-This is the house style for LostPolygon productions from Stay Asleep onwards (`src/engine/captions/CinematicCaptions.tsx`):
+#### LostPolygon default captions (`look.captions: 'pixel'`)
+This is the default for every LostPolygon production from 003: The Factory onwards (`src/engine/captions/PixelCaptions.tsx`).
+- **Font:** VT323, a pixel monospace font under the OFL licence, bundled in `public/fonts`. It stands in for Pixel Operator, which wasn't available to download.
+- **Rendering:** the text is drawn at half resolution with hard alpha, then upscaled 2x nearest-neighbour. Every glyph pixel is a crisp 2x2 block, with no anti-aliasing or blur.
+- **Size and colour:** 66 px, because VT323 draws small within its em box; that matches a ~60 px caption. Warm ivory `#F2E6CF`, with a subtle black drop shadow (4 px) and no outline.
+- **Layout:** at most two centred lines. The top of the block sits at 68% of the height, below faces and above the Reels UI.
+- **Motion:** lines cut in and out. No fades, typing or bouncing.
+- **Tone:** `tone: 'disturbing'` gives a faint warm red, for voices that shouldn't exist.
+- **Timing:** phrases are timed from the voice clips' alignment, as for Stay Asleep.
+
+#### Stay Asleep captions (`look.captions: 'cinematic'`)
+This was the house style for Stay Asleep (`src/engine/captions/CinematicCaptions.tsx`):
 - **Font:** IBM Plex Sans SemiBold, 56 px (alerts 50 px), warm off-white `#f3e9d6`, 7 px dark outline plus a soft shadow. The font is bundled in `public/fonts`.
 - **Layout:** at most two lines (write phrases of about 55 characters or fewer). The top of the block sits at 64% of the height (lower middle, above the Instagram UI). The position is the same in every shot.
 - **Motion:** a 4-frame fade in and out. No typing, bouncing, flicker or blur.

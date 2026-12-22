@@ -7,6 +7,7 @@ import {evaluateCamera} from './camera/evaluate';
 import {CameraRig} from './camera/CameraRig';
 import {Subtitles} from './captions/Subtitles';
 import {CinematicCaptions} from './captions/CinematicCaptions';
+import {PixelCaptions} from './captions/PixelCaptions';
 import {Character} from './characters/Character';
 import {distortPose, evaluatePose, headPosition} from './characters/pose';
 import {characters} from './characters/registry';
@@ -168,7 +169,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
         </ThreeCanvas>
       </div>
       <Overlay look={look} cutToBlack={spec.look?.cutToBlack} staticBurst={spec.look?.staticBurst} frame={frame} durationInFrames={spec.durationInFrames} />
-      {spec.look?.captions === 'cinematic' ? <CinematicCaptions lines={spec.dialogue ?? []} frame={frame} fps={fps} /> : <Subtitles lines={spec.dialogue ?? []} frame={frame} />}
+      {spec.look?.captions === 'pixel' ? <PixelCaptions lines={spec.dialogue ?? []} frame={frame} /> : spec.look?.captions === 'cinematic' ? <CinematicCaptions lines={spec.dialogue ?? []} frame={frame} fps={fps} /> : <Subtitles lines={spec.dialogue ?? []} frame={frame} />}
       <SceneAudio audio={spec.audio} dialogue={spec.dialogue ?? []} durationInFrames={spec.durationInFrames} />
     </AbsoluteFill>
   );
