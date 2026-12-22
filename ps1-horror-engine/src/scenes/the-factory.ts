@@ -1,25 +1,26 @@
 import {FACTORY, type FactoryParams} from '../engine/environments/Factory';
 import type {CameraShot, CharacterAction, CharacterInstance, DialogueLine, EpisodeSpec, LightSpec, SceneSpec, SoundCue, Vec2, Vec3} from '../engine/types';
-import {TIMING} from './factory-timing';
+import {TIMING} from './factory-r2-timing';
 
 /**
- * LOSTPOLYGON 003: THE FACTORY (60 s)
+ * LOSTPOLYGON 003: THE FACTORY (60 s), final cinematic revision.
  *
- * Halcyon Works, a night-shift plant (environment 'factory'). Everything is
- * written in EPISODE frames (30 fps) and sliced into shots, each its own
- * SceneSpec with up to six lights; the episode plays them back to back.
+ * Halcyon Works, environment 'factory' in its feed layout: line A runs out of a
+ * hatch from the manufacturing room. Everything is written in EPISODE frames
+ * (30 fps) and sliced into shots, each its own SceneSpec with up to six lights.
  *
- * The voices are ElevenLabs clips from the user's account (public/audio/factory),
- * placed from their measured timings (factory-timing.ts). Captions use the
- * LostPolygon pixel style.
+ * Voices are ElevenLabs clips from the user's account (public/audio/factory,
+ * lines-r2.json), placed from their measured timings (factory-r2-timing.ts).
+ * Captions use the LostPolygon pixel style.
  *
- *   S1    0–180   A sealed crate thrashes on the belt. Evan stares.
- *   S2  180–465   The supervisor's rules. Identical workers.
- *   S3  465–720   A crate falls. Knocking. A voice inside.
- *   S4  720–990   The manufacturing room.
- *   S5  990–1320  The terminal: MANUFACTURED: SIX MONTHS AGO.
- *   S6 1320–1674  The supervisor behind him. Memories that aren't real.
- *   S7 1674–1800  His double's first shift, then back into the opening shot (loop).
+ *   00.0–04.0  Hook. Evan, motionless; slow push into his face.
+ *   04.0–16.0  The job: forty dollars an hour, one rule.
+ *   16.0–23.3  Crying inside a container. The line stops. "Please… don't let them finish."
+ *   23.3–32.0  He follows the line into the restricted room. They are building people.
+ *   32.0–44.6  His file: name, face, no birthday. MANUFACTURED: SIX MONTHS AGO.
+ *   44.6–51.0  "What about my family?" / "Those memories were installed." UNIT DEFECTIVE.
+ *   51.0–59.4  Next morning: his replacement. "Welcome aboard." A crate starts shaking.
+ *   59.4–60.0  Black.
  */
 
 const FPS = 30;
@@ -29,114 +30,142 @@ const B = F.belt;
 
 // ---------------------------------------------------------------- voices (episode seconds: where each clip file starts)
 
-type Who = 'narr' | 'sup' | 'box';
+type Who = 'narr' | 'evan' | 'sup' | 'box';
 const VOICE: {id: string; at: number; who: Who}[] = [
-  {id: 'v01', at: 0.07, who: 'narr'},
-  {id: 'v02', at: 6.24, who: 'sup'},
-  {id: 'v03', at: 10.25, who: 'narr'},
-  {id: 'v04', at: 15.8, who: 'narr'},
-  {id: 'v05', at: 20.0, who: 'box'},
-  {id: 'v06', at: 22.41, who: 'narr'},
-  {id: 'v07', at: 24.39, who: 'narr'},
-  {id: 'v08', at: 33.47, who: 'narr'},
-  {id: 'v09', at: 44.4, who: 'sup'},
-  {id: 'v10', at: 48.6, who: 'narr'},
-  {id: 'v11', at: 55.94, who: 'sup'},
+  {id: 'r01', at: 0.05, who: 'narr'},
+  {id: 'r02', at: 4.0, who: 'narr'},
+  {id: 'r03', at: 16.1, who: 'narr'},
+  {id: 'rbox', at: 18.85, who: 'box'},
+  {id: 'r04', at: 23.25, who: 'narr'},
+  {id: 'r05', at: 32.0, who: 'narr'},
+  {id: 'r06', at: 44.6, who: 'evan'},
+  {id: 'r07', at: 47.0, who: 'sup'},
+  {id: 'r08', at: 51.0, who: 'narr'},
+  {id: 'rwel', at: 57.1, who: 'sup'},
 ];
 const at = (id: string) => VOICE.find((v) => v.id === id)!.at;
-const heard = (id: string, i = 0) => f(at(id) + TIMING[id].phrases![i].start);
+/** Episode frame where phrase i of a clip starts / ends. */
+const ph0 = (id: string, i = 0) => f(at(id) + TIMING[id].phrases![i].start);
+const ph1 = (id: string, i = 0) => f(at(id) + TIMING[id].phrases![i].end);
 
 const CAPTIONS: DialogueLine[] = VOICE.flatMap((v) => {
   const ph = TIMING[v.id].phrases!;
   return ph.map((p, i) => {
     const start = f(v.at + p.start) - 1;
-    const next = i + 1 < ph.length ? f(v.at + ph[i + 1].start) - 2 : f(v.at + p.end + 0.4);
+    const next = i + 1 < ph.length ? f(v.at + ph[i + 1].start) - 2 : f(v.at + p.end + 0.35);
     return {
-      speaker: v.who === 'sup' ? 'supervisor' : v.who === 'box' ? 'crate' : null,
+      speaker: null,
       text: p.text,
       start,
-      end: Math.max(next, start + f(1.0)),
+      end: Math.max(Math.min(next, f(v.at + p.end + 0.9)), start + f(0.9)),
       ...(v.who === 'box' ? {tone: 'disturbing' as const} : {}),
     };
   });
 });
 
-// ---------------------------------------------------------------- world marks
+// ---------------------------------------------------------------- the line
 
-const HERO: Vec2 = [1.35, 2.4];
-/** Crate j's position along belt A at conveyor clock c (frames). */
-const crateZ = (j: number, c: number) => B.z0 + ((((j * B.spacing + (c / 30) * B.speed) % (B.z1 - B.z0)) + (B.z1 - B.z0)) % (B.z1 - B.z0));
-const SHAKER = 13; // the crate thrashing in the opening (and the loop)
-const FALLER = 10; // the crate that falls at FALL
-const FALL = 472;
-const LAND: Vec3 = [0.95, F.crate[1] / 2, crateZ(FALLER, FALL) + 0.45];
-const CRATE_SPOT: Vec2 = [1.55, LAND[2] - 0.95];
-const SUP_STOP: Vec2 = [1.55, 1.05];
-const DOOR_IN: Vec2 = [0, -32.2];
+const BX = -2.4; // line A (feed layout)
+const Z0 = -30.3;
+const LEN = B.z1 - Z0;
+const crateZ = (j: number, c: number) => Z0 + ((((j * B.spacing + (c / 30) * B.speed) % LEN) + LEN) % LEN);
+/** Conveyor clock at which crate j sits at z. */
+const clockAt = (j: number, z: number) => ((((z - Z0 - j * B.spacing) % LEN) + LEN) % LEN) / B.speed * 30;
+
+const STATION: Vec2 = [BX + 0.85, 2.0];
+const S_Z = 2.0;
+const CRY = 10; // the crate that cries: it stops right at Evan's station
+const STOP_A = 512; // line starts slowing (episode frame)
+const STOP_D = 24; // frames to a standstill
+const OFF = clockAt(CRY, STATION[1]) - (STOP_A + STOP_D / 2);
+/** Line A clock during the night shift: running, then slowing to a stop with the crying crate at Evan. */
+const NIGHT_KEYS: [number, number][] = (() => {
+  const k: [number, number][] = [[-100, -100 + OFF], [STOP_A, STOP_A + OFF]];
+  for (let i = 3; i <= STOP_D; i += 3) k.push([STOP_A + i, STOP_A + OFF + i - (i * i) / (2 * STOP_D)]);
+  k.push([5000, STOP_A + OFF + STOP_D / 2]);
+  return k;
+})();
+const nightClock = (fr: number) => {
+  if (fr <= STOP_A) return fr + OFF;
+  const i = Math.min(fr - STOP_A, STOP_D);
+  return STOP_A + OFF + i - (i * i) / (2 * STOP_D);
+};
+/** Crates passing Evan's station (episode frames) while the line runs. */
+const passes = (a: number, b: number) => {
+  const out: {j: number; fr: number}[] = [];
+  for (let j = 0; j < Math.ceil(LEN / B.spacing); j++) {
+    for (let k = -1; k < 3; k++) {
+      const fr = clockAt(j, STATION[1]) + k * (LEN / B.speed) * 30 - OFF;
+      if (fr >= a && fr <= b && fr <= STOP_A) out.push({j, fr: Math.round(fr)});
+    }
+  }
+  return out.sort((p, q) => p.fr - q.fr);
+};
+// Next morning: the line runs again; crate SHK reaches the replacement as it starts shaking.
+const SHK = CRY;
+const MORNING_OFF = clockAt(SHK, 1.15) - 1768;
+const SHAKE_7 = [1756, 1782] as [number, number];
+
+// ---------------------------------------------------------------- marks
+
 const AT_TERM: Vec2 = [F.terminal[0], F.terminal[2] - 0.72];
-const SUP_ROOM: Vec2 = [2.85, -32.75];
-const BACKED: Vec2 = [6.9, -31.3];
-const CLONE_IN: Vec2 = [8, 11.5];
-const CLONE_STOP: Vec2 = [8, 10.55];
-const SUP_ENTR: Vec2 = [7.85, 9.75];
+const KEYS_L: Vec3 = [F.terminal[0] - 0.16, 0.84, F.terminal[2] - 0.3];
+const KEYS_R: Vec3 = [F.terminal[0] + 0.16, 0.84, F.terminal[2] - 0.3];
+const SCREEN: Vec3 = [F.terminal[0], F.terminal[1], F.terminal[2]];
+const SUP_ROOM: Vec2 = [2.7, -32.55];
+const STEP_BACK: Vec2 = [4.15, -31.8];
+const CLONE_IN: Vec2 = [8, 11.45];
+const CLONE_STOP: Vec2 = [8, 9.95];
+const SUP_ENTR: Vec2 = [8.85, 9.3];
+const LINE_IN: Vec2 = [STATION[0] + 0.15, 3.3];
 
 const headingTo = (from: Vec2, to: Vec2) => (Math.atan2(-(to[0] - from[0]), -(to[1] - from[1])) * 180) / Math.PI;
 
 // ---------------------------------------------------------------- lights
 
 const L = {
-  hallKey: (): LightSpec => ({id: 'hallKey', position: [1.6, 5.8, 2.4], color: '#d8e8dc', intensity: 1.7, range: 9}),
-  hallMid: (): LightSpec => ({id: 'hallMid', position: [0, 5.8, -9], color: '#c8dccc', intensity: 1.7, range: 15}),
-  hallFar: (): LightSpec => ({id: 'hallFar', position: [-5, 5.8, -21], color: '#c8dccc', intensity: 1.6, range: 15}),
-  hallRight: (): LightSpec => ({id: 'hallRight', position: [6.5, 5.6, -10], color: '#c8dccc', intensity: 1.6, range: 12}),
-  beacon: (): LightSpec => ({id: 'beacon', position: [0.9, 3.4, -7.5], color: '#ffa030', intensity: 1.5, range: 8, flicker: 'alarm'}),
-  green: (): LightSpec => ({id: 'green', position: [0, 4.0, -28.8], color: '#4aff8a', intensity: 1.2, range: 10}),
-  entrance: (): LightSpec => ({id: 'entrance', position: [8.2, 3.2, 9.2], color: '#d8e4dc', intensity: 1.6, range: 7}),
-  amberEntr: (): LightSpec => ({id: 'amberEntr', position: [9.5, 2.6, 11.2], color: '#ffb050', intensity: 0.9, range: 5}),
+  key: (i = 1.6): LightSpec => ({id: 'key', position: [BX + 2.2, 5.6, 3.2], color: '#d8e8dc', intensity: i, range: 9}),
+  mid: (i = 1.6): LightSpec => ({id: 'mid', position: [BX + 1, 5.8, -9], color: '#c8dccc', intensity: i, range: 15}),
+  far: (i = 1.5): LightSpec => ({id: 'far', position: [-1, 5.8, -23], color: '#c8dccc', intensity: i, range: 14}),
+  right: (i = 1.6): LightSpec => ({id: 'right', position: [6.5, 5.6, -10], color: '#c8dccc', intensity: i, range: 12}),
+  beacon: (): LightSpec => ({id: 'beacon', position: [BX + 1.2, 3.4, -7.5], color: '#ffa030', intensity: 1.4, range: 8, flicker: 'alarm'}),
+  doorBeacon: (): LightSpec => ({id: 'beacon', position: [-1.5, 3.0, -28.8], color: '#ffa030', intensity: 1.6, range: 7, flicker: 'alarm'}),
+  green: (): LightSpec => ({id: 'green', position: [0, 3.6, -28.6], color: '#4aff8a', intensity: 1.1, range: 9}),
+  crate: (): LightSpec => ({id: 'crate', position: [BX + 0.9, 2.0, S_Z + 0.9], color: '#b8d0c0', intensity: 1.1, range: 2.6}),
+  rim: (): LightSpec => ({id: 'rim', position: [BX + 0.6, 2.6, -1.2], color: '#a8c8b4', intensity: 1.1, range: 5}),
+  entrance: (i = 1.7): LightSpec => ({id: 'entrance', position: [7.9, 3.2, 8.6], color: '#e0e8de', intensity: i, range: 7}),
+  amberEntr: (): LightSpec => ({id: 'amberEntr', position: [9.4, 2.6, 11.2], color: '#ffb050', intensity: 0.9, range: 5}),
   chL: (z = -36): LightSpec => ({id: 'chL', position: [-1.9, 1.6, z], color: '#4aff8a', intensity: 1.5, range: 5}),
   chR: (z = -36): LightSpec => ({id: 'chR', position: [1.9, 1.6, z], color: '#4aff8a', intensity: 1.5, range: 5}),
   roomMid: (): LightSpec => ({id: 'roomMid', position: [0, 4.6, -42], color: '#9adcb0', intensity: 1.4, range: 14}),
-  roomNear: (): LightSpec => ({id: 'roomNear', position: [1.5, 4.4, -32.5], color: '#a8dcbc', intensity: 1.2, range: 7}),
+  roomNear: (i = 1.2): LightSpec => ({id: 'roomNear', position: [1.5, 4.4, -32.5], color: '#a8dcbc', intensity: i, range: 7}),
+  doorGreen: (): LightSpec => ({id: 'doorGreen', position: [0.2, 2.2, -31.2], color: '#5aff9a', intensity: 1.3, range: 5}),
   spark: (): LightSpec => ({id: 'spark', position: [-1.6, 1.4, -34.3], color: '#fff0c8', intensity: 1.6, range: 3, flicker: 'strobe', seed: 0.3}),
-  screen: (o: number, keys: [number, number][]): LightSpec => ({id: 'screen', position: [F.terminal[0], 1.2, F.terminal[2] - 0.45], color: '#9ae0b4', intensity: 1.2, range: 2.6, keys: keys.map(([a, b]) => [a - o, b])}),
-  screenRed: (o: number, keys: [number, number][]): LightSpec => ({id: 'screenRed', position: [F.terminal[0], 1.2, F.terminal[2] - 0.4], color: '#ff4a3a', intensity: 1.3, range: 2.4, keys: keys.map(([a, b]) => [a - o, b])}),
+  screen: (o: number): LightSpec => ({id: 'screen', position: [F.terminal[0], 1.2, F.terminal[2] - 0.45], color: '#9ae0b4', intensity: 1.2, range: 2.6, keys: SCREEN_ON.map(([a, b]) => [a - o, b])}),
+  screenRed: (o: number): LightSpec => ({id: 'screenRed', position: [F.terminal[0], 1.2, F.terminal[2] - 0.4], color: '#ff4a3a', intensity: 1.4, range: 2.6, keys: RED_ON.map(([a, b]) => [a - o, b])}),
 };
-const SCREEN_ON: [number, number][] = [[0, 0.6], [1000, 0.6], [1060, 1]];
-const RED_ON: [number, number][] = [[0, 0], [1162, 0], [1166, 1]];
+const MANUF = ph0('r05', 3) + 18; // "...a MANUFACTURING date": the red box appears
+const DEFECT = ph1('r07') + 10; // after "...installed."
+const SCREEN_ON: [number, number][] = [[0, 0.7], [5000, 0.7]];
+const RED_ON: [number, number][] = [[0, 0], [MANUF - 1, 0], [MANUF + 2, 1], [DEFECT - 4, 0.6], [DEFECT, 1.15]];
 
 // ---------------------------------------------------------------- environment per segment
 
 const TERMINAL: FactoryParams['terminal'] = [
-  {at: -1000, mode: 'login'},
-  {at: 1050, mode: 'list'},
-  {at: 1110, mode: 'file', stage: 0},
-  {at: 1124, mode: 'file', stage: 1},
-  {at: 1136, mode: 'file', stage: 2},
-  {at: 1148, mode: 'file', stage: 2},
-  {at: 1162, mode: 'file', stage: 3},
+  {at: -5000, mode: 'list'},
+  {at: ph0('r05', 0) + 34, mode: 'file2', stage: 0}, // "...my own personnel FILE"
+  {at: ph0('r05', 2) + 8, mode: 'file2', stage: 1}, // "But instead of a birthday"
+  {at: MANUF, mode: 'file2', stage: 2},
+  {at: DEFECT, mode: 'defect'},
 ];
 
-const fallKeys = (o: number): NonNullable<FactoryParams['loose']>['keys'] => {
-  const z0 = crateZ(FALLER, FALL);
-  const top = B.top + F.crate[1] / 2;
-  return [
-    [FALL - 8 - o, 0, top, crateZ(FALLER, FALL - 8), 0, 0, 0],
-    [FALL - o, 0.05, top, z0, 0, 0, -0.1],
-    [FALL + 4 - o, 0.42, top - 0.05, z0 + 0.15, 0.1, 0.2, -0.75],
-    [FALL + 9 - o, LAND[0] - 0.05, LAND[1] + 0.06, LAND[2] - 0.05, 0.05, 0.4, -1.45],
-    [FALL + 10 - o, LAND[0], LAND[1], LAND[2], 0, 0.45, -Math.PI / 2],
-    [FALL + 13 - o, LAND[0], LAND[1] + 0.05, LAND[2], 0, 0.45, -Math.PI / 2 + 0.06],
-    [FALL + 16 - o, LAND[0], LAND[1], LAND[2], 0, 0.45, -Math.PI / 2],
-  ];
-};
-
-const envParams = (o: number, s: {clock0?: number; door?: [number, number][]} = {}): FactoryParams => ({
-  clock0: s.clock0 ?? o,
-  shake: {index: SHAKER, windows: [[-200, 182], [1748, 2000]], strength: 1},
-  hide: o >= FALL - 10 && o < 1674 ? [FALLER] : [],
-  loose: o >= FALL - 10 && o < 1674 ? {keys: fallKeys(o), knock: [[545 - o, 640 - o]], shake: [[492 - o, 520 - o]]} : undefined,
-  door: s.door ?? (o >= 720 ? [[722 - o, 0], [752 - o, 1]] : [[0, 0]]),
+const envParams = (o: number, s: {morning?: boolean; shake?: [number, number]; strength?: number; haze?: number}): FactoryParams => ({
+  clockKeys: s.morning ? [[-100, -100 + MORNING_OFF + o], [3000, 3000 + MORNING_OFF + o]] : NIGHT_KEYS.map(([a, b]) => [a - o, b]),
+  shake: s.shake ? {index: s.morning ? SHK : CRY, windows: [], frames: [[s.shake[0] - o, s.shake[1] - o]], strength: s.strength ?? 1} : undefined,
+  door: [[DOOR_OPEN - o, 0], [DOOR_OPEN + 28 - o, 1]],
   terminal: TERMINAL.map((t) => ({...t, at: t.at - o})),
+  feed: {x: BX},
+  haze: s.haze ?? 0.05,
   beacon: 'beacon',
   spark: 'spark',
 });
@@ -148,92 +177,107 @@ const loopReach = (start: number, end: number, period: number, side: 'left' | 'r
   for (let s = start + phase; s < end; s += period) out.push({type: 'reach', start: s, end: s + period * 0.55, side, target, elbow: 0.5, blend: 7});
   return out;
 };
+const speak = (id: string, gain = 0.55): CharacterAction => ({type: 'speak', start: f(at(id)), end: f(at(id) + TIMING[id].duration), envelope: TIMING[id].envelope!, gain});
+/** Both hands on a crate as it passes the station. */
+const guide = (fr: number, hold = 30): CharacterAction[] => [
+  {type: 'reach', start: fr - 16, end: fr + hold, side: 'right', target: [BX + 0.33, 1.24, STATION[1] - 0.2], elbow: 0.45, blend: 9},
+  {type: 'reach', start: fr - 14, end: fr + hold, side: 'left', target: [BX + 0.33, 1.24, STATION[1] + 0.24], elbow: 0.45, blend: 9},
+  {type: 'lookAt', start: fr - 40, end: fr + hold, target: [BX, 1.2, STATION[1] - 0.3], blend: 10},
+];
 
-const sharedSpeak = (id: string): CharacterAction => ({type: 'speak', start: f(at(id)), end: f(at(id) + TIMING[id].duration), envelope: TIMING[id].envelope!, gain: 0.55});
+const DOOR_OPEN = 752;
 
-/** Evan in the hall (S1–S3). */
-const evanHall: CharacterInstance = {
+/** Evan on the line: the hook, his shift, the crying crate. */
+const evanLine: CharacterInstance = {
   id: 'evan',
   character: 'evan',
-  position: HERO,
-  heading: 90,
+  position: STATION,
+  heading: 168,
   actions: [
-    {type: 'expression', start: -30, end: 180, fear: 0.9, blend: 1},
-    {type: 'lookAt', start: -30, end: 176, target: [0, 1.2, crateZ(SHAKER, 140)], blend: 1},
-    {type: 'flinch', start: 92, end: 140, strength: 0.6},
-    // S2: turns to the supervisor, then back to the console.
-    {type: 'expression', start: 180, end: 465, fear: 0.2, blend: 20},
-    {type: 'turn', start: 176, end: 190, heading: headingTo(HERO, SUP_STOP)},
-    {type: 'lookAt', start: 180, end: 312, target: [SUP_STOP[0], 1.72, SUP_STOP[1]], blend: 10},
-    {type: 'turn', start: 312, end: 326, heading: 90},
-    ...loopReach(330, 460, 44, 'right', [0.86, 1.0, 2.3]),
-    {type: 'lookAt', start: 326, end: 470, target: [0.8, 1.0, 2.4], blend: 10},
-    // A glance at the restricted door.
-    {type: 'lookAt', start: 360, end: 392, target: [0, 1.6, -30], blend: 8},
-    // S3: the crate falls.
-    {type: 'flinch', start: FALL + 10, end: FALL + 60, strength: 1},
-    {type: 'expression', start: FALL + 8, end: 720, fear: 0.85, blend: 6},
-    {type: 'lookAt', start: FALL - 6, end: 690, target: [LAND[0], LAND[1], LAND[2]], blend: 6},
-    {type: 'walk', start: 520, end: 575, to: CRATE_SPOT, stride: 0.42, ease: 'easeInOut'},
-    {type: 'turn', start: 570, end: 584, heading: headingTo(CRATE_SPOT, [LAND[0], LAND[2]])},
-    {type: 'lean', start: 588, end: 690, amount: 1.3, blend: 18},
-    {type: 'flinch', start: heard('v05') + 2, end: heard('v05') + 36, strength: 0.6},
-    {type: 'expression', start: heard('v05'), end: 720, fear: 1, blend: 4},
-    // "It sounded human." He straightens and looks to the restricted door.
-    {type: 'turn', start: 690, end: 706, heading: 0},
-    {type: 'lookAt', start: 690, end: 760, target: [0, 1.5, -30], blend: 10},
+    // Hook: motionless, staring past the lens. Blank, then a flicker of dread.
+    {type: 'expression', start: -30, end: 125, fear: 0.18, blend: 1},
+    {type: 'expression', start: 60, end: 125, fear: 0.45, blend: 50},
+    {type: 'lookAt', start: -30, end: 122, target: [STATION[0] + 0.5, 1.62, 9], blend: 1},
+    {type: 'turn', start: 120, end: 121, heading: 90},
+    // His shift: watching the line, guiding crates as they pass.
+    {type: 'expression', start: 120, end: 520, fear: 0, blend: 1},
+    {type: 'lookAt', start: 121, end: 520, target: [BX, 1.15, -1.5], blend: 12},
+    ...passes(121, STOP_A + 20).flatMap((p) => guide(p.fr)),
+    // The crying crate: he steadies it as the line stops, then freezes.
+    ...guide(STOP_A + STOP_D, 26),
+    {type: 'expression', start: ph0('r03') + 30, end: 720, fear: 0.65, blend: 14},
+    {type: 'lookAt', start: STOP_A + 50, end: 640, target: [BX, 1.25, STATION[1]], blend: 14},
+    {type: 'lean', start: 560, end: 640, amount: 0.55, blend: 24},
+    {type: 'flinch', start: ph0('rbox') + 1, end: ph0('rbox') + 40, strength: 0.8},
+    {type: 'expression', start: ph0('rbox'), end: 720, fear: 0.95, blend: 8},
+    // Silence: he looks around. Nobody else noticed.
+    {type: 'lookAround', start: 642, end: 700, amplitude: 0.9, speed: 1.1},
+    {type: 'lookAt', start: 680, end: 720, target: [BX + 1, 1.4, -28], blend: 10},
   ],
 };
 
-/** Evan in the manufacturing room (S4–S6). */
-const evanRoom: CharacterInstance = {
+/** Evan follows the line to the restricted room. */
+const evanFollow: CharacterInstance = {
   id: 'evan',
   character: 'evan',
-  position: [0.1, -28.6],
-  heading: 0,
+  position: [BX + 1.25, -23.6],
+  heading: 170,
   actions: [
-    {type: 'expression', start: 600, end: 1000, fear: 0.7, blend: 1},
-    {type: 'walk', start: 752, end: 812, to: DOOR_IN, stride: 0.45, ease: 'easeOut'},
-    {type: 'lookAt', start: 800, end: 900, target: [0, 2.0, -50], blend: 12},
-    {type: 'lookAt', start: 900, end: 995, target: [-2.4, 1.5, -35], blend: 12},
-    {type: 'walk', start: 995, end: 1055, to: AT_TERM, stride: 0.45, ease: 'easeInOut'},
-    {type: 'turn', start: 1050, end: 1064, heading: 180},
-    {type: 'lookAt', start: 1055, end: 1400, target: [F.terminal[0], F.terminal[1], F.terminal[2]], blend: 10},
-    {type: 'expression', start: 1000, end: 1700, fear: 0.6, blend: 30},
-    {type: 'expression', start: 1162, end: 1700, fear: 1, blend: 30},
-    // S6: he turns and backs away from the supervisor.
-    {type: 'turn', start: 1396, end: 1410, heading: headingTo(AT_TERM, SUP_ROOM)},
-    {type: 'flinch', start: 1398, end: 1440, strength: 0.9},
-    {type: 'lookAt', start: 1400, end: 1700, target: [SUP_ROOM[0], 1.72, SUP_ROOM[1]], blend: 8},
-    {type: 'walk', start: 1500, end: 1640, to: BACKED, stride: 0.34, backward: true, ease: 'easeInOut'},
+    {type: 'expression', start: 600, end: 960, fear: 0.6, blend: 1},
+    {type: 'walk', start: 700, end: 748, to: [0.75, -29.0], stride: 0.42, ease: 'easeOut'},
+    {type: 'lookAt', start: 700, end: 744, target: [BX, 1.4, -30], blend: 10},
+    {type: 'turn', start: 744, end: 752, heading: -20},
+    {type: 'reach', start: 748, end: 770, side: 'right', target: [F.door.x + F.door.w / 2 + 0.45, 1.3, F.back + 0.1], elbow: 0.5, blend: 6},
+    {type: 'lookAt', start: 746, end: 772, target: [F.door.x + F.door.w / 2 + 0.45, 1.3, F.back], blend: 6},
+    {type: 'walk', start: 778, end: 846, to: [0.25, -32.7], stride: 0.38, ease: 'easeInOut'},
+    {type: 'lookAt', start: 778, end: 846, target: [-0.5, 2.0, -40], blend: 12},
+    {type: 'expression', start: 800, end: 960, fear: 0.9, blend: 30},
+    {type: 'lookAt', start: 846, end: 960, target: [-2.4, 1.45, -35.2], blend: 16},
   ],
 };
 
-const supervisorHall: CharacterInstance = {
-  id: 'supervisor',
-  character: 'supervisor',
-  position: [2.4, -6],
+/** Evan at the terminal through the confrontation. */
+const evanTerm: CharacterInstance = {
+  id: 'evan',
+  character: 'evan',
+  position: AT_TERM,
   heading: 180,
   actions: [
-    {type: 'walk', start: 60, end: 182, to: SUP_STOP, stride: 0.7, ease: 'easeOut'},
-    {type: 'turn', start: 178, end: 190, heading: headingTo(SUP_STOP, HERO)},
-    {type: 'lookAt', start: 185, end: 320, target: [HERO[0], 1.65, HERO[1]], blend: 10},
-    sharedSpeak('v02'),
-    // Walks back toward the restricted door while Evan works.
-    {type: 'walk', start: 330, end: 470, to: [1.9, -8], stride: 0.7, ease: 'easeIn'},
+    {type: 'expression', start: 900, end: 1240, fear: 0.45, blend: 1},
+    {type: 'lookAt', start: 900, end: 1325, target: SCREEN, blend: 8},
+    // Typing.
+    ...[960, 990, 1012, 1040].flatMap((s, i) => [
+      {type: 'reach', start: s, end: s + 16, side: 'left', target: KEYS_L, elbow: 0.6, blend: 5} as CharacterAction,
+      {type: 'reach', start: s + 6 + (i % 2) * 4, end: s + 22, side: 'right', target: KEYS_R, elbow: 0.6, blend: 5} as CharacterAction,
+    ]),
+    {type: 'expression', start: ph0('r05', 1), end: 1240, fear: 0.7, blend: 30},
+    {type: 'flinch', start: MANUF + 2, end: MANUF + 40, strength: 0.5},
+    {type: 'expression', start: MANUF, end: 1530, fear: 1, blend: 16},
+    // The supervisor behind him. He turns.
+    {type: 'turn', start: 1328, end: 1346, heading: headingTo(AT_TERM, SUP_ROOM)},
+    {type: 'turn', start: DEFECT - 8, end: DEFECT + 8, heading: 180},
+    {type: 'flinch', start: 1318, end: 1350, strength: 0.7},
+    {type: 'lookAt', start: 1322, end: DEFECT - 6, target: [SUP_ROOM[0], 1.72, SUP_ROOM[1]], blend: 8},
+    speak('r06', 0.5),
+    // The screen changes. He looks back at it, and steps away.
+    {type: 'lookAt', start: DEFECT - 6, end: 1530, target: SCREEN, blend: 8},
+    {type: 'flinch', start: DEFECT + 2, end: DEFECT + 36, strength: 0.6},
+    {type: 'walk', start: DEFECT + 20, end: DEFECT + 62, to: STEP_BACK, stride: 0.26, backward: true, ease: 'easeInOut'},
   ],
 };
 
 const supervisorRoom: CharacterInstance = {
   id: 'supervisor',
   character: 'supervisor',
-  position: [1.6, -37.5],
+  position: [0.55, -38.6],
   heading: 180,
   actions: [
-    {type: 'walk', start: 1318, end: 1380, to: SUP_ROOM, stride: 0.6, ease: 'easeOut'},
-    {type: 'turn', start: 1376, end: 1388, heading: headingTo(SUP_ROOM, AT_TERM)},
-    {type: 'lookAt', start: 1380, end: 1700, target: [AT_TERM[0], 1.65, AT_TERM[1]], blend: 10},
-    sharedSpeak('v09'),
+    {type: 'walk', start: 1236, end: 1296, to: [0.6, -33.5], stride: 0.6, ease: 'easeIn'},
+    {type: 'walk', start: 1296, end: 1322, to: SUP_ROOM, stride: 0.55, ease: 'easeOut'},
+    {type: 'turn', start: 1318, end: 1330, heading: headingTo(SUP_ROOM, AT_TERM)},
+    {type: 'lookAt', start: 1300, end: 1530, target: [AT_TERM[0], 1.65, AT_TERM[1]], blend: 10},
+    {type: 'expression', start: 1200, end: 1530, fear: 0, blend: 1},
+    speak('r07'),
   ],
 };
 
@@ -241,42 +285,55 @@ const supervisorEntr: CharacterInstance = {
   id: 'supervisor',
   character: 'supervisor',
   position: SUP_ENTR,
-  heading: 180,
-  props: [{item: 'bundle', hand: 'right', active: [[1640, 1728]], color: '#4e5a50'}],
+  heading: headingTo(SUP_ENTR, CLONE_STOP),
+  props: [{item: 'bundle', hand: 'right', active: [[1500, f(at('rwel')) + 22]], color: '#4e5a50'}],
   actions: [
-    sharedSpeak('v11'),
-    {type: 'lookAt', start: 1640, end: 1800, target: [CLONE_STOP[0], 1.65, CLONE_STOP[1]], blend: 6},
-    {type: 'reach', start: 1686, end: 1736, side: 'right', target: [8.0, 1.1, 10.2], elbow: 0.6, blend: 10},
-    {type: 'expression', start: 1640, end: 1800, fear: 0, blend: 1},
-    {type: 'smile', start: 1670, end: 1800, amount: 0.35, blend: 10},
+    speak('rwel'),
+    {type: 'lookAt', start: 1500, end: 1800, target: [CLONE_STOP[0], 1.65, CLONE_STOP[1]], blend: 6},
+    {type: 'reach', start: f(at('rwel')) - 14, end: f(at('rwel')) + 30, side: 'right', target: [8.42, 1.12, 9.62], elbow: 0.6, blend: 9},
+    {type: 'smile', start: f(at('rwel')), end: 1800, amount: 0.3, blend: 10},
   ],
 };
 
+/** The replacement. */
 const clone: CharacterInstance = {
   id: 'clone',
   character: 'evanStreet',
   position: CLONE_IN,
   heading: 0,
-  props: [{item: 'bundle', hand: 'left', active: [[1729, 1800]], color: '#4e5a50'}],
+  props: [{item: 'bundle', hand: 'left', active: [[f(at('rwel')) + 23, 1748]], color: '#4e5a50'}],
   actions: [
-    {type: 'walk', start: 1672, end: 1700, to: CLONE_STOP, stride: 0.5, ease: 'easeOut'},
-    {type: 'lookAt', start: 1660, end: 1748, target: [SUP_ENTR[0], 1.75, SUP_ENTR[1]], blend: 6},
-    {type: 'reach', start: 1712, end: 1800, side: 'left', target: [8.05, 1.08, 10.1], elbow: 0.7, blend: 10},
-    {type: 'smile', start: 1700, end: 1748, amount: 0.25, blend: 10},
-    // He looks toward the line, where a crate starts to shake.
-    {type: 'lookAt', start: 1746, end: 1800, target: [0, 1.2, 4], blend: 8, maxYaw: 80},
-    {type: 'expression', start: 1752, end: 1800, fear: 0.35, blend: 10},
+    {type: 'walk', start: 1540, end: 1600, to: CLONE_STOP, stride: 0.5, ease: 'easeOut'},
+    {type: 'lookAt', start: 1540, end: 1600, target: [6, 2.2, 0], blend: 10, maxYaw: 60},
+    {type: 'lookAt', start: 1600, end: 1748, target: [SUP_ENTR[0], 1.75, SUP_ENTR[1]], blend: 10},
+    {type: 'expression', start: 1500, end: 1800, fear: 0, blend: 1},
+    {type: 'smile', start: 1640, end: 1748, amount: 0.22, blend: 14},
+    {type: 'reach', start: f(at('rwel')) + 8, end: 1748, side: 'left', target: [8.36, 1.08, 9.62], elbow: 0.7, blend: 10},
+  ],
+};
+/** The replacement at the line, in uniform. */
+const cloneLine: CharacterInstance = {
+  id: 'cloneLine',
+  character: 'evan',
+  position: LINE_IN,
+  heading: 175,
+  actions: [
+    {type: 'walk', start: 1748, end: 1766, to: STATION, stride: 0.4, ease: 'easeOut'},
+    {type: 'turn', start: 1764, end: 1776, heading: 100},
+    {type: 'lookAt', start: 1748, end: 1800, target: [BX, 1.2, 0.8], blend: 8},
+    {type: 'expression', start: 1748, end: 1800, fear: 0, blend: 1},
+    {type: 'expression', start: SHAKE_7[0] + 8, end: 1800, fear: 0.35, blend: 10},
   ],
 };
 
-const WORKERS: {def: string; pos: Vec2; h: number; target: Vec3; phase: number}[] = [
-  {def: 'workerA', pos: [5.35, -4], h: 90, target: [4.9, 1.0, -4], phase: 0},
-  {def: 'workerB', pos: [5.35, -11], h: 90, target: [4.9, 1.0, -11], phase: 0},
-  {def: 'workerC', pos: [5.35, -18], h: 90, target: [4.9, 1.0, -18], phase: 0},
-  {def: 'workerD', pos: [-3.85, -2], h: 90, target: [-4.3, 1.0, -2], phase: 0},
-  {def: 'workerA', pos: [0.95, -14], h: 90, target: [0.35, 1.05, -14], phase: 0},
-  {def: 'workerC', pos: [-6.95, -9.5], h: -90, target: [-6.3, 1.05, -9.5], phase: 0},
-  {def: 'workerB', pos: [-0.95, -19], h: -90, target: [-0.35, 1.05, -19], phase: 0},
+const WORKERS: {def: string; pos: Vec2; h: number; target: Vec3}[] = [
+  {def: 'workerA', pos: [5.35, -4], h: 90, target: [4.9, 1.0, -4]},
+  {def: 'workerB', pos: [5.35, -11], h: 90, target: [4.9, 1.0, -11]},
+  {def: 'workerC', pos: [5.35, -18], h: 90, target: [4.9, 1.0, -18]},
+  {def: 'workerD', pos: [-3.85, -2], h: 90, target: [-4.3, 1.0, -2]},
+  {def: 'workerA', pos: [BX - 0.85, -12], h: -90, target: [BX - 0.3, 1.05, -12]},
+  {def: 'workerC', pos: [-6.95, -9.5], h: -90, target: [-6.3, 1.05, -9.5]},
+  {def: 'workerB', pos: [BX + 0.85, -17], h: 90, target: [BX + 0.3, 1.05, -17]},
 ];
 /** All of them move in perfect sync: the same reach, every 1.5 s. */
 const workers = (): CharacterInstance[] =>
@@ -285,7 +342,7 @@ const workers = (): CharacterInstance[] =>
     character: w.def,
     position: w.pos,
     heading: w.h,
-    actions: [...loopReach(-60, 1800, 45, 'right', w.target, w.phase), {type: 'lookAt', start: -60, end: 1800, target: w.target, blend: 1}],
+    actions: [...loopReach(-60, 1800, 45, 'right', w.target), {type: 'lookAt', start: -60, end: 1800, target: w.target, blend: 1}],
   }));
 
 /** Unfinished bodies in the inner chambers (outer rows use proxies). */
@@ -323,8 +380,12 @@ interface Seg {
   shots: CameraShot[];
   cast: CharacterInstance[];
   room?: boolean;
-  clock0?: number;
+  morning?: boolean;
+  shake?: [number, number];
+  strength?: number;
   handheld?: number;
+  black?: boolean;
+  ambient?: string;
 }
 
 const seg = (s: Seg): SceneSpec => ({
@@ -334,76 +395,99 @@ const seg = (s: Seg): SceneSpec => ({
   durationInFrames: s.end - s.start,
   environment: {
     type: 'factory',
-    params: envParams(s.start, {clock0: s.clock0}) as unknown as Record<string, unknown>,
-    ambient: s.room ? '#16221c' : '#1e2622',
+    params: envParams(s.start, {morning: s.morning, shake: s.shake, strength: s.strength, haze: s.room ? 0 : undefined}) as unknown as Record<string, unknown>,
+    ambient: s.black ? '#000000' : (s.ambient ?? (s.room ? '#16221c' : '#1e2622')),
     lights: s.lights,
-    fog: {color: s.room ? '#08120c' : '#121814', near: s.room ? 7 : 10, far: s.room ? 34 : 62, sheets: 0},
+    fog: s.black ? {color: '#000000', near: 0.01, far: 0.02, sheets: 0} : {color: s.room ? '#08120c' : '#121814', near: s.room ? 7 : 10, far: s.room ? 34 : 62, sheets: 0},
   },
   characters: s.cast.map((c) => shiftInst(c, s.start)),
-  camera: {handheld: s.handheld ?? 0.005, shots: s.shots},
-  dialogue: CAPTIONS.map((c) => ({...c, start: c.start - s.start, end: c.end - s.start})).filter((c) => c.end > 0 && c.start < s.end - s.start),
+  camera: {handheld: s.handheld ?? 0.004, shots: s.shots},
+  dialogue: s.black ? [] : CAPTIONS.map((c) => ({...c, start: c.start - s.start, end: c.end - s.start})).filter((c) => c.end > 0 && c.start < s.end - s.start),
   look: {fadeIn: 0, fadeOut: 0, captions: 'pixel'},
 });
 
 const cam = (position: Vec3, lookAt: Vec3, fov: number) => ({position, lookAt, fov});
 type Cam = ReturnType<typeof cam>;
 const move = (start: number, end: number, from: Cam, to: Cam, ease: 'linear' | 'easeOut' | 'easeInOut' = 'linear'): CameraShot => ({type: 'move', start, end, from, to, ease});
-const lerp3 = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const T = F.terminal;
+const screenInsert = (n: number, push = 0.1) => move(0, n, cam([T[0] + 0.03, T[1] - 0.04, T[2] - 1.25], [T[0], T[1] - 0.12, T[2]], 40), cam([T[0] + 0.01, T[1] - 0.04, T[2] - 1.25 + push], [T[0], T[1] - 0.12, T[2]], 40));
 
-// The opening composition (and the loop back into it).
-const OPEN_A = cam([1.0, 1.02, 6.4], [0.0, 1.12, 2.6], 46);
-const OPEN_B = cam([0.9, 1.06, 5.9], [0.0, 1.14, 3.0], 42);
-const OPEN_PRE = cam(lerp3(OPEN_A.position, OPEN_B.position, -21 / 90), lerp3(OPEN_A.lookAt, OPEN_B.lookAt, -21 / 90), 46 + (46 - 42) * (21 / 90));
-
-const hall = [L.hallKey(), L.hallMid(), L.beacon(), L.green(), L.hallFar(), L.hallRight()];
-const H = (n: number) => hall.slice(0, n);
 const W = workers();
-const EH = evanHall;
+const hall = (k = 1.6) => [L.key(k), L.mid(), L.beacon(), L.far(), L.right(), L.rim()];
+const room = (o: number) => [L.screen(o), L.screenRed(o), L.roomMid(), L.roomNear(), L.chR(-35), L.chL(-35)];
+const S = STATION;
 
 const SEGS: Seg[] = [
-  // S1 — the hook.
-  {id: '1a', start: 0, end: 90, lights: H(6), shots: [move(0, 90, OPEN_A, OPEN_B)], cast: [EH, ...W]},
-  {id: '1b', start: 90, end: 180, lights: H(6), shots: [move(0, 90, cam([0.75, 1.62, 3.75], [1.35, 1.6, 2.35], 40), cam([0.82, 1.62, 3.6], [1.35, 1.62, 2.38], 34), 'easeOut')], cast: [EH, supervisorHall, ...W]},
-  // S2 — the rules.
-  {id: '2a', start: 180, end: 228, lights: H(6), shots: [move(0, 48, cam([10.5, 6.8, 9.5], [-1.5, 0.8, -12], 62), cam([10.2, 6.6, 9.0], [-1.5, 0.8, -12], 60))], cast: [EH, supervisorHall, ...W], handheld: 0.003},
-  {id: '2b', start: 228, end: 312, lights: H(6), shots: [move(0, 84, cam([1.85, 1.78, 3.35], [1.5, 1.62, 0.6], 40), cam([1.82, 1.76, 3.2], [1.5, 1.62, 0.6], 36))], cast: [EH, supervisorHall, ...W]},
-  {id: '2c', start: 312, end: 392, lights: H(6), shots: [move(0, 80, cam([0.58, 1.42, 0.95], [1.25, 1.4, 2.4], 48), cam([0.6, 1.42, 1.1], [1.25, 1.42, 2.4], 44))], cast: [EH, supervisorHall, ...W]},
-  {id: '2d', start: 392, end: 465, lights: [L.hallRight(), L.hallMid(), L.beacon(), L.green(), L.hallFar(), L.hallKey()], shots: [move(0, 73, cam([4.7, 1.7, 0.5], [5.35, 1.3, -9], 32), cam([4.72, 1.72, -0.2], [5.35, 1.3, -9.5], 30))], cast: [supervisorHall, ...W]},
-  // S3 — it falls; something knocks; a voice.
-  {id: '3a', start: 465, end: 540, lights: H(6), shots: [move(0, 75, cam([2.7, 1.9, 0.9], [0.5, 0.8, 4.6], 56), cam([2.65, 1.85, 1.1], [0.6, 0.7, 4.7], 54))], cast: [EH, ...W]},
-  {id: '3b', start: 540, end: 615, lights: H(6), shots: [move(0, 75, cam([2.2, 0.75, 6.7], [0.95, 0.4, 4.85], 50), cam([2.1, 0.72, 6.5], [0.95, 0.4, 4.85], 46))], cast: [EH, ...W], handheld: 0.004},
-  {id: '3c', start: 615, end: 690, lights: H(6), shots: [move(0, 75, cam([0.55, 0.62, 5.7], [1.5, 1.35, CRATE_SPOT[1]], 52), cam([0.6, 0.64, 5.6], [1.5, 1.42, CRATE_SPOT[1]], 46))], cast: [EH, ...W], handheld: 0.004},
-  {id: '3d', start: 690, end: 720, lights: H(6), shots: [move(0, 30, cam([1.78, 1.72, 5.25], [0.0, 1.4, -29], 44), cam([1.76, 1.72, 5.15], [0.0, 1.4, -29], 42))], cast: [EH, ...W]},
-  // S4 — the manufacturing room.
-  {id: '4a', start: 720, end: 800, room: true, lights: [L.chL(-35), L.chR(-35), L.roomMid(), L.roomNear(), L.hallFar(), L.green()], shots: [move(0, 80, cam([0.7, 1.45, -34.2], [0, 1.45, -29], 54), cam([0.6, 1.5, -34.0], [0, 1.5, -29], 50))], cast: [evanRoom, ...bodies()]},
-  {id: '4b', start: 800, end: 900, room: true, lights: [L.chL(-38), L.chR(-38), L.roomMid(), L.roomNear(), L.spark(), L.green()], shots: [move(0, 100, cam([0.25, 1.7, -30.9], [0, 1.4, -50], 58), cam([0.2, 4.4, -30.6], [0, 0.8, -52], 62), 'easeInOut')], cast: [evanRoom, ...bodies()], handheld: 0.003},
-  {id: '4c', start: 900, end: 990, room: true, lights: [L.chL(-35), L.chR(-35), L.roomMid(), L.roomNear(), L.spark(), L.green()], shots: [move(0, 90, cam([-0.4, 1.75, -33.6], [-2.4, 1.45, -35], 50), cam([-0.7, 1.7, -34.0], [-2.4, 1.5, -35], 42))], cast: [evanRoom, ...bodies()], handheld: 0.003},
-  // S5 — the terminal.
-  {id: '5a', start: 990, end: 1060, room: true, lights: [L.screen(990, SCREEN_ON), L.chR(-35), L.roomMid(), L.roomNear(), L.spark(), L.chL(-35)], shots: [move(0, 70, cam([4.95, 1.65, -30.85], [1.5, 1.25, -32.4], 54), cam([4.95, 1.65, -30.85], [2.6, 1.3, -31.9], 50))], cast: [evanRoom, ...bodies()]},
-  {id: '5b', start: 1060, end: 1230, room: true, lights: [L.screen(1060, SCREEN_ON), L.screenRed(1060, RED_ON), L.roomMid(), L.roomNear(), L.chR(-35), L.chL(-35)], shots: [move(0, 170, cam([F.terminal[0] + 0.03, F.terminal[1] - 0.04, F.terminal[2] - 1.25], [F.terminal[0], F.terminal[1] - 0.12, F.terminal[2]], 40), cam([F.terminal[0] + 0.01, F.terminal[1] - 0.04, F.terminal[2] - 1.12], [F.terminal[0], F.terminal[1] - 0.12, F.terminal[2]], 40))], cast: [], handheld: 0.002},
-  {id: '5c', start: 1230, end: 1320, room: true, lights: [L.screen(1230, SCREEN_ON), L.screenRed(1230, RED_ON), L.roomMid(), L.roomNear(), L.chR(-35), L.chL(-35)], shots: [move(0, 90, cam([3.45, 1.55, -30.95], [3.5, 1.58, -31.6], 52), cam([3.47, 1.6, -31.05], [3.5, 1.6, -31.6], 40), 'easeInOut')], cast: [evanRoom, ...bodies()], handheld: 0.002},
-  // S6 — the supervisor; it was never real.
-  {id: '6a', start: 1320, end: 1410, room: true, lights: [L.screen(1320, SCREEN_ON), L.screenRed(1320, RED_ON), L.roomMid(), L.roomNear(), L.chR(-35), L.chL(-35)], shots: [move(0, 90, cam([3.9, 1.55, -30.98], [3.15, 1.6, -32.6], 56), cam([3.9, 1.56, -30.98], [3.1, 1.62, -32.7], 52))], cast: [evanRoom, supervisorRoom, ...bodies()], handheld: 0.002},
-  {id: '6b', start: 1410, end: 1500, room: true, lights: [L.screen(1410, SCREEN_ON), L.screenRed(1410, RED_ON), L.roomMid(), L.roomNear(), L.chR(-35), L.chL(-35)], shots: [move(0, 90, cam([3.95, 1.82, -31.2], [SUP_ROOM[0], 1.7, SUP_ROOM[1]], 38), cam([3.9, 1.8, -31.3], [SUP_ROOM[0], 1.72, SUP_ROOM[1]], 32))], cast: [evanRoom, supervisorRoom, ...bodies()]},
-  {id: '6c', start: 1500, end: 1590, room: true, lights: [L.screenRed(1500, RED_ON), L.roomNear(), L.roomMid(), L.chR(-35), L.spark(), L.chL(-35)], shots: [{type: 'track', start: 0, end: 90, position: [6.0, 1.6, -33.9], target: 'evan', fov: 44, offset: [0, -0.15, 0]}], cast: [evanRoom, supervisorRoom, ...bodies()]},
-  {id: '6d', start: 1590, end: 1674, room: true, lights: [L.chL(-40), L.chR(-40), L.roomMid(), L.roomNear(), L.spark(), L.screenRed(1590, RED_ON)], shots: [move(0, 84, cam([-1.0, 3.4, -44], [4.0, 1.0, -32.0], 56), cam([-0.8, 3.2, -42.5], [4.2, 1.0, -32.0], 54))], cast: [evanRoom, supervisorRoom, ...bodies()], handheld: 0.003},
-  // S7 — his first shift. Then the loop.
-  {id: '7a', start: 1674, end: 1746, lights: [L.entrance(), L.amberEntr(), L.hallKey(), L.hallMid(), L.beacon(), L.green()], shots: [move(0, 72, cam([10.3, 1.72, 9.6], [7.9, 1.5, 10.15], 46), cam([10.1, 1.72, 9.75], [7.9, 1.5, 10.15], 42))], cast: [clone, supervisorEntr, ...W]},
-  {id: '7b', start: 1746, end: 1779, lights: [L.entrance(), L.amberEntr(), L.hallKey(), L.hallMid(), L.beacon(), L.green()], shots: [move(0, 33, cam([7.0, 1.72, 9.4], [8.0, 1.66, 10.55], 38), cam([7.05, 1.72, 9.5], [8.0, 1.66, 10.55], 34))], cast: [clone, supervisorEntr, ...W]},
-  {id: '7c', start: 1779, end: 1800, lights: H(6), shots: [move(0, 21, OPEN_PRE, OPEN_A)], cast: [EH, ...W], clock0: -21},
+  // ---- 00–04 The hook: one unbroken push into his face.
+  {id: '01', start: 0, end: 120, lights: [L.key(1.3), L.mid(1.3), L.beacon(), L.far(1.3), L.rim(), L.green()], handheld: 0.003,
+    shots: [move(0, 120, cam([S[0] + 0.25, 1.52, 6.9], [S[0], 1.46, S[1]], 42), cam([S[0] + 0.12, 1.63, S[1] + 1.05], [S[0], 1.62, S[1]], 34), 'easeOut')], cast: [evanLine, ...W]},
+  // ---- 04–16 The job.
+  {id: '02', start: 120, end: 210, lights: hall(), handheld: 0.002,
+    shots: [move(0, 90, cam([9.5, 6.6, 9.2], [-2.5, 0.6, -10], 60), cam([9.1, 6.4, 8.6], [-2.6, 0.6, -10.5], 58))], cast: [evanLine, ...W]},
+  {id: '03', start: 210, end: 318, lights: hall(),
+    shots: [move(0, 108, cam([BX - 0.95, 1.86, S[1] - 2.7], [S[0] - 0.2, 1.36, S[1] + 0.1], 46), cam([BX - 0.88, 1.86, S[1] - 2.45], [S[0] - 0.2, 1.38, S[1] + 0.1], 42))], cast: [evanLine, ...W]},
+  {id: '04', start: 318, end: 372, lights: hall(),
+    shots: [move(0, 54, cam([BX - 0.7, 1.25, 1.7], [BX, 2.75, -2.6], 48), cam([BX - 0.68, 1.25, 1.45], [BX, 2.8, -2.6], 46))], cast: [evanLine, ...W]},
+  {id: '05', start: 372, end: 480, lights: [L.right(), L.mid(), L.beacon(), L.far(), L.key(), L.rim()], handheld: 0.003,
+    shots: [move(0, 108, cam([4.7, 1.7, 0.6], [5.35, 1.3, -9], 32), cam([4.72, 1.72, -0.3], [5.35, 1.3, -9.6], 30))], cast: [evanLine, ...W]},
+  // ---- 16–23 The incident.
+  {id: '06', start: 480, end: 570, lights: hall(),
+    shots: [move(0, 90, cam([BX - 1.3, 1.82, S[1] + 1.15], [S[0], 1.42, S[1] - 0.1], 46), cam([BX - 1.15, 1.8, S[1] + 0.95], [S[0], 1.48, S[1] - 0.05], 40))], cast: [evanLine, ...W]},
+  {id: '07', start: 570, end: 642, lights: [L.key(1.6), L.mid(), L.beacon(), L.crate(), L.right(), L.rim()], shake: [ph0('rbox') - 4, ph1('rbox') + 6], strength: 0.42, handheld: 0.003,
+    shots: [move(0, 72, cam([BX + 0.85, 1.62, S[1] + 1.1], [BX, 1.2, S[1]], 46), cam([BX + 0.72, 1.58, S[1] + 0.92], [BX, 1.2, S[1]], 42))], cast: [evanLine, ...W]},
+  {id: '08', start: 642, end: 700, lights: [L.key(1.4), L.mid(), L.doorBeacon(), L.far(), L.green(), L.rim()],
+    shots: [move(0, 58, cam([S[0] + 0.3, 1.78, S[1] + 1.75], [BX + 1.05, 1.5, -28], 42), cam([S[0] + 0.28, 1.78, S[1] + 1.6], [BX + 1.05, 1.5, -28], 40))], cast: [evanLine, ...W]},
+  // ---- 23–32 The discovery.
+  {id: '09', start: 700, end: 780, lights: [L.far(1.7), L.mid(1.3), L.doorBeacon(), L.green(), L.right(1.2), L.key(1.2)],
+    shots: [move(0, 80, cam([BX + 0.4, 1.55, -18.4], [0.2, 1.45, -30], 42), cam([BX + 0.75, 1.55, -20.6], [0.35, 1.45, -30], 40))], cast: [evanFollow, ...W]},
+  {id: '10', start: 780, end: 840, room: true, lights: [L.doorGreen(), L.chL(-35), L.chR(-35), L.roomNear(), L.roomMid(), L.doorBeacon()],
+    shots: [move(0, 60, cam([-1.35, 1.0, -33.6], [0.45, 1.7, -30.2], 52), cam([-1.3, 1.0, -33.5], [0.35, 1.68, -31.0], 50))], cast: [evanFollow, ...bodies()]},
+  {id: '11', start: 840, end: 960, room: true, lights: [L.chL(-37), L.chR(-37), L.roomMid(), L.roomNear(), L.spark(), L.chL(-40)], handheld: 0.002,
+    shots: [move(0, 120, cam([-0.55, 1.45, -33.9], [-2.4, 1.32, -35.0], 48), cam([-0.8, 1.62, -39.2], [-2.4, 1.42, -40.4], 46), 'easeInOut')], cast: [evanFollow, ...bodies()]},
+  // ---- 32–44 The revelation.
+  {id: '12', start: 960, end: 1052, room: true, lights: room(960),
+    shots: [move(0, 92, cam([5.25, 1.85, -33.3], [3.25, 1.2, -31.0], 52), cam([5.0, 1.8, -33.0], [3.3, 1.2, -31.0], 48))], cast: [evanTerm, ...bodies()]},
+  {id: '13', start: 1052, end: 1142, room: true, lights: room(1052), handheld: 0.002, shots: [screenInsert(90)], cast: []},
+  {id: '14', start: 1142, end: 1214, room: true, lights: room(1142),
+    shots: [move(0, 72, cam([3.02, 1.26, -31.02], [3.5, 1.56, -31.5], 48), cam([3.06, 1.27, -31.02], [3.5, 1.58, -31.5], 44))], cast: [evanTerm, ...bodies()]},
+  {id: '15', start: 1214, end: 1300, room: true, lights: room(1214), handheld: 0.002, shots: [screenInsert(86, 0.14)], cast: []},
+  // ---- 44–51 The confrontation.
+  {id: '16', start: 1300, end: 1336, room: true, lights: room(1300),
+    shots: [move(0, 36, cam([3.68, 1.54, -30.97], [3.2, 1.62, -32.5], 50), cam([3.68, 1.55, -30.97], [3.17, 1.62, -32.55], 48))], cast: [evanTerm, supervisorRoom, ...bodies()]},
+  {id: '16b', start: 1336, end: 1404, room: true, lights: room(1336),
+    shots: [move(0, 68, cam([2.57, 1.78, -33.14], [3.5, 1.6, -31.5], 38), cam([2.6, 1.78, -33.08], [3.5, 1.61, -31.5], 34))], cast: [evanTerm, supervisorRoom, ...bodies()]},
+  {id: '17', start: 1404, end: 1462, room: true, lights: room(1404),
+    shots: [move(0, 58, cam([4.1, 1.78, -31.15], [SUP_ROOM[0], 1.7, SUP_ROOM[1]], 36), cam([4.06, 1.78, -31.2], [SUP_ROOM[0], 1.72, SUP_ROOM[1]], 32))], cast: [evanTerm, supervisorRoom, ...bodies()]},
+  {id: '18', start: 1462, end: 1500, room: true, lights: room(1462),
+    shots: [move(0, 38, cam([2.3, 1.6, -31.85], [T[0] + 0.12, T[1] - 0.04, T[2]], 40), cam([2.36, 1.6, -31.75], [T[0] + 0.12, T[1] - 0.04, T[2]], 38))], cast: [evanTerm, supervisorRoom, ...bodies()]},
+  {id: '18b', start: 1500, end: 1530, room: true, lights: room(1500),
+    shots: [move(0, 30, cam([3.78, 1.55, -30.96], [3.95, 1.58, -31.8], 48), cam([3.8, 1.56, -30.96], [4.08, 1.58, -31.8], 46))], cast: [evanTerm, supervisorRoom, ...bodies()]},
+  // ---- 51–60 The ending.
+  {id: '19', start: 1530, end: 1626, morning: true, lights: [L.entrance(), L.amberEntr(), L.key(1.7), L.mid(1.7), L.right(1.7), L.far(1.6)], ambient: '#222a26',
+    shots: [move(0, 96, cam([6.2, 1.62, 5.6], [8.0, 1.45, 11.0], 46), cam([6.35, 1.62, 6.1], [8.0, 1.45, 11.0], 44))], cast: [clone, supervisorEntr, ...W]},
+  {id: '20', start: 1626, end: 1704, morning: true, lights: [L.entrance(), L.amberEntr(), L.key(1.7), L.mid(1.7), L.right(1.7), L.far(1.6)], ambient: '#222a26',
+    shots: [move(0, 78, cam([7.95, 1.67, 8.75], [8.0, 1.66, CLONE_STOP[1]], 38), cam([7.97, 1.67, 8.95], [8.0, 1.66, CLONE_STOP[1]], 34), 'easeOut')], cast: [clone, supervisorEntr, ...W]},
+  {id: '21', start: 1704, end: 1748, morning: true, lights: [L.entrance(), L.amberEntr(), L.key(1.7), L.mid(1.7), L.right(1.7), L.far(1.6)], ambient: '#222a26',
+    shots: [move(0, 44, cam([6.0, 1.52, 9.05], [8.45, 1.42, 9.65], 46), cam([6.1, 1.52, 9.1], [8.45, 1.42, 9.65], 44))], cast: [clone, supervisorEntr, ...W]},
+  {id: '22', start: 1748, end: 1782, morning: true, shake: SHAKE_7, strength: 1, lights: [L.key(1.7), L.mid(1.7), L.beacon(), L.far(1.6), L.right(1.6), L.rim()], ambient: '#222a26',
+    shots: [move(0, 34, cam([S[0] + 1.0, 1.72, S[1] + 3.3], [BX, 1.15, S[1] - 0.6], 44), cam([S[0] + 0.95, 1.7, S[1] + 3.0], [BX, 1.15, S[1] - 0.6], 42))], cast: [cloneLine, ...W]},
+  // ---- Cut to black.
+  {id: '23', start: 1782, end: 1800, black: true, lights: [], shots: [{type: 'fixed', start: 0, end: 18, position: [0, 1.6, 0], lookAt: [0, 1.6, -1], fov: 40}], cast: []},
 ];
 
 export const theFactoryScenes: SceneSpec[] = SEGS.map(seg);
 
 // ---------------------------------------------------------------- sound (episode frames)
 
-const LOOPED = new Set(['vent-hum', 'fluorescent-buzz', 'ambience-drone', 'heartbeat', 'light-buzz']);
+const LOOPED = new Set(['vent-hum', 'fluorescent-buzz', 'ambience-drone', 'heartbeat', 'light-buzz', 'room-tone']);
 const sfx = (src: string, start: number, volume = 1, duration?: number): SoundCue => ({src: `audio/${src}.wav`, start, volume, duration, ...(LOOPED.has(src) && duration ? {loop: true} : {})});
 const fx = (id: string, start: number, volume = 1, duration?: number, loop = false): SoundCue => ({src: `audio/factory/${id}.wav`, start, volume, duration, ...(loop ? {loop: true} : {})});
 const steps = (a: number, b: number, n: number, vol: number) => Array.from({length: n}, (_, i) => sfx('footstep-echo', Math.round(a + ((i + 0.5) / n) * (b - a)), vol));
 
-const ROOM_IN = 720;
-const ENTR = 1674;
+const ROOM_IN = 780;
+const MORNING = 1530;
+const END = 1782;
+const LINE_STOP = STOP_A + STOP_D;
 
 export const theFactory: EpisodeSpec = {
   id: 'TheFactory',
@@ -413,54 +497,50 @@ export const theFactory: EpisodeSpec = {
   audio: {
     sfx: [
       ...VOICE.map((v) => fx(v.id, f(v.at), 1)),
-      // Hall beds: conveyor motors, distant machinery, electrical hum.
-      fx('x-conveyor', 0, 0.5, ROOM_IN, true),
-      fx('x-machines', 0, 0.45, ROOM_IN, true),
-      sfx('vent-hum', 0, 0.25, ROOM_IN),
+      // Night shift, hall: the line, distant machinery, hum.
+      fx('x-conveyor', 0, 0.42, LINE_STOP, true),
+      fx('x-machines', 0, 0.4, ROOM_IN, true),
+      sfx('vent-hum', 0, 0.22, ROOM_IN),
       sfx('fluorescent-buzz', 0, 0.12, ROOM_IN),
-      // Room beds: muffled machinery, hum, drone.
-      fx('x-machines', ROOM_IN, 0.28, ENTR - ROOM_IN, true),
-      sfx('light-buzz', ROOM_IN, 0.18, ENTR - ROOM_IN),
-      sfx('ambience-drone', ROOM_IN, 0.3, ENTR - ROOM_IN),
-      // Back in the hall.
-      fx('x-conveyor', ENTR, 0.5, 1800 - ENTR, true),
-      fx('x-machines', ENTR, 0.45, 1800 - ENTR, true),
-      sfx('vent-hum', ENTR, 0.25, 1800 - ENTR),
-      // S1: the thrashing crate.
-      fx('x-shake', 0, 0.75),
-      fx('x-shake', 88, 0.6),
-      sfx('bang-muffled', 6, 0.35),
-      sfx('sting-low', 92, 0.3),
-      // S2: footsteps of the supervisor.
-      ...steps(60, 182, 8, 0.18),
-      ...steps(330, 470, 8, 0.12),
-      // S3: fall, knocking.
-      fx('x-drop', FALL + 8, 0.9),
-      fx('x-shake', 492, 0.45),
-      fx('x-knock', 545, 0.8),
-      fx('x-knock', 600, 0.7),
-      ...steps(520, 575, 4, 0.22),
-      sfx('sting-low', heard('v05') - 4, 0.25),
-      // S4: the door; footsteps; the reveal.
-      fx('x-door', 720, 0.9),
-      ...steps(752, 812, 5, 0.25),
-      sfx('riser', 800, 0.16, 190),
-      // S5: terminal clicks.
-      ...[1050, 1110, 1124, 1136].map((s) => sfx('light-click', s, 0.35)),
-      sfx('static-hit', 1162, 0.25),
-      ...steps(995, 1055, 5, 0.22),
-      // S6.
-      sfx('sting-low', 1330, 0.32),
-      ...steps(1318, 1380, 4, 0.18),
-      sfx('heartbeat', 1440, 0.3, ENTR - 1440),
-      ...steps(1500, 1640, 7, 0.22),
-      // S7: the door; the crate starts again (and keeps going into frame 0).
-      sfx('door-creak', 1668, 0.3),
-      ...steps(1672, 1700, 3, 0.2),
-      fx('x-shake', 1752, 0.6),
+      // The line stops: a hollow quiet under the crying.
+      sfx('whine', LINE_STOP - 20, 0.08),
+      sfx('ambience-drone', LINE_STOP, 0.22, ROOM_IN - LINE_STOP),
+      // Manufacturing room: machinery, drone. Cut to almost nothing for the revelation.
+      fx('x-machines', ROOM_IN, 0.26, MANUF - ROOM_IN, true),
+      sfx('light-buzz', ROOM_IN, 0.14, MORNING - ROOM_IN),
+      sfx('ambience-drone', ROOM_IN, 0.3, MANUF - ROOM_IN),
+      sfx('riser', 836, 0.14, 124),
+      fx('x-machines', MANUF + 66, 0.2, MORNING - MANUF - 66, true),
+      sfx('ambience-drone', MANUF + 40, 0.26, MORNING - MANUF - 40),
+      sfx('heartbeat', 1336, 0.26, MORNING - 1336),
+      // Next morning.
+      fx('x-conveyor', MORNING, 0.42, END - MORNING, true),
+      fx('x-machines', MORNING, 0.4, END - MORNING, true),
+      sfx('vent-hum', MORNING, 0.22, END - MORNING),
+      sfx('fluorescent-buzz', MORNING, 0.1, END - MORNING),
+      // Foley.
+      fx('x-shake', ph0('rbox') - 4, 0.32, 64),
+      ...steps(700, 748, 5, 0.22),
+      sfx('light-click', 752, 0.35),
+      sfx('light-click', 760, 0.3),
+      fx('x-door', DOOR_OPEN, 0.85),
+      ...steps(778, 846, 5, 0.22),
+      ...[960, 990, 1012, 1040, TERMINAL[1].at, TERMINAL[2].at].map((s) => sfx('light-click', s, 0.3)),
+      sfx('sting-low', MANUF, 0.3),
+      ...steps(1236, 1322, 6, 0.16),
+      sfx('static-hit', DEFECT, 0.2),
+      sfx('sting-low', DEFECT + 2, 0.24),
+      ...steps(DEFECT + 20, DEFECT + 62, 2, 0.16),
+      sfx('door-creak', 1530, 0.28),
+      ...steps(1540, 1600, 4, 0.2),
+      ...steps(1748, 1766, 2, 0.18),
+      fx('x-shake', SHAKE_7[0], 0.62, END - SHAKE_7[0]),
+      // Black: one knock from inside.
+      sfx('bang-muffled', 1789, 0.5),
     ],
   },
 };
 
 /** Caption sheet (episode seconds) for checking. */
 export const factorySheet = () => CAPTIONS.map((c) => ({text: c.text, in: +(c.start / FPS).toFixed(2), out: +(c.end / FPS).toFixed(2)}));
+void nightClock;

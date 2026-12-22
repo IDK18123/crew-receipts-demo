@@ -46,7 +46,7 @@ const FACES: [string, string][] = [
  *  'list'   grid of employee photos with IDs
  *  'file'   the hero's file; `stage` 0..3 reveals lines (3 = MANUFACTURED shown)
  */
-export function terminalTexture(mode: 'login' | 'list' | 'file', stage = 3, blink = false) {
+export function terminalTexture(mode: 'login' | 'list' | 'file' | 'file2' | 'defect', stage = 3, blink = false) {
   const key = `${mode}${stage}${blink}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -78,6 +78,54 @@ export function terminalTexture(mode: 'login' | 'list' | 'file', stage = 3, blin
       g.fillStyle = green;
       g.fillText(i === 0 ? 'MEM:A12' : `MEM:B${10 + i}`, cx, cy + 55);
     }
+  } else if (mode === 'file2') {
+    // The hero's file, revision 2: name + face, then the birth date that isn't there,
+    // then the manufacturing date. stage 0 name/face, 1 + date of birth, 2 + MANUFACTURED.
+    photo(g, 6, 20, 52, 60, FACES[0][0], FACES[0][1], '#5a6a62');
+    g.fillStyle = green;
+    g.font = 'bold 12px monospace';
+    g.fillText('EVAN MERCER', 64, 21);
+    g.font = 'bold 9px monospace';
+    g.fillStyle = dim;
+    g.fillText('ID #4471', 64, 37);
+    g.fillText('LINE 3 / NIGHT', 64, 48);
+    if (stage >= 1) {
+      g.fillStyle = dim;
+      g.fillText('DATE OF BIRTH', 64, 63);
+      g.fillStyle = green;
+      g.fillText('-- NONE --', 64, 73);
+    }
+    if (stage >= 2) {
+      g.fillStyle = blink ? '#ff5a4a' : '#d23a2c';
+      g.fillRect(4, 90, W - 8, 46);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 15px monospace';
+      g.textAlign = 'center';
+      g.fillText('MANUFACTURED:', W / 2, 95);
+      g.fillText('SIX MONTHS AGO', W / 2, 116);
+      g.textAlign = 'left';
+    }
+  } else if (mode === 'defect') {
+    photo(g, 70, 18, 52, 58, FACES[0][0], FACES[0][1], '#5a6a62');
+    // Red X over the photo.
+    g.strokeStyle = '#ff4a3a';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(72, 20);
+    g.lineTo(120, 74);
+    g.moveTo(120, 20);
+    g.lineTo(72, 74);
+    g.stroke();
+    g.fillStyle = blink ? '#ff5a4a' : '#c42c20';
+    g.fillRect(4, 82, W - 8, 56);
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.font = 'bold 17px monospace';
+    g.fillText('UNIT DEFECTIVE', W / 2, 88);
+    g.font = 'bold 12px monospace';
+    g.fillText('REPLACEMENT', W / 2, 110);
+    g.fillText('AUTHORIZED', W / 2, 123);
+    g.textAlign = 'left';
   } else {
     photo(g, 6, 20, 52, 60, FACES[0][0], FACES[0][1], '#5a6a62');
     g.fillStyle = green;
@@ -146,6 +194,16 @@ export function signTexture(lines: string[], bg = '#c8a020', fg = '#141210', w =
 }
 
 export const factoryTextures = {
+  /** Light shaft: bright at the top (v = 1), fading to nothing at the floor. Used additively. */
+  beam: () =>
+    make('beam', 8, 64, (g) => {
+      for (let y = 0; y < 64; y++) {
+        const k = Math.pow(1 - y / 63, 1.6);
+        const v = Math.round(255 * k);
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        g.fillRect(0, y, 8, 1);
+      }
+    }),
   /** Diagonal yellow/black hazard stripes. */
   hazard: () =>
     make('hazard', 32, 32, (g) => {

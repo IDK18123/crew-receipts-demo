@@ -1,0 +1,100 @@
+{
+ "lines": [
+  {
+   "id": "r01-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly] I found out I wasn't human three hours before my shift ended."
+  },
+  {
+   "id": "r02-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[calm] I worked at a factory that paid me forty dollars an hour, just to move boxes. There was only one rule. Never open them. [sighs] For six months, I didn't question it."
+  },
+  {
+   "id": "r03-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[nervous] Until I heard someone crying inside one."
+  },
+  {
+   "id": "r04-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[uneasy] I followed the conveyor into a restricted room. [shaky breath] Inside, they were building people."
+  },
+  {
+   "id": "r05-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[nervous] Then I found my own personnel file. My name. My face. [trembling] But instead of a birthday, there was a manufacturing date."
+  },
+  {
+   "id": "r06-evan",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[frightened] What about my family?"
+  },
+  {
+   "id": "r07-sup",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.92,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": false
+   },
+   "text": "Those memories were installed."
+  },
+  {
+   "id": "r08-narr",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[sad] By the next morning, someone else was working my shift. [exhales] He had my face."
+  }
+ ]
+}

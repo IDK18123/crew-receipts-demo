@@ -1,0 +1,101 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/factory-r2-timing.ts",
+ "clips": [
+  {
+   "id": "r01",
+   "src": "r01-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I found out I wasn't human",
+    "three hours before my shift ended."
+   ]
+  },
+  {
+   "id": "r02",
+   "src": "r02-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I worked at a factory that paid me",
+    "forty dollars an hour, just to move boxes.",
+    "There was only one rule.",
+    "Never open them.",
+    "For six months, I didn't question it."
+   ]
+  },
+  {
+   "id": "r03",
+   "src": "r03-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Until I heard someone crying inside one."
+   ]
+  },
+  {
+   "id": "rbox",
+   "src": "f05-box.mp3",
+   "gain_to": -21,
+   "phrases": [
+    "Please. Don't let them finish."
+   ],
+   "fx": "lowpass=f=1800,highpass=f=180,aecho=0.8:0.7:12|23:0.35|0.25"
+  },
+  {
+   "id": "r04",
+   "src": "r04-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I followed the conveyor into a restricted room.",
+    "Inside, they were building people."
+   ]
+  },
+  {
+   "id": "r05",
+   "src": "r05-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Then I found my own personnel file.",
+    "My name. My face.",
+    "But instead of a birthday,",
+    "there was a manufacturing date."
+   ]
+  },
+  {
+   "id": "r06",
+   "src": "r06-evan.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "What about my family?"
+   ],
+   "fx": "highpass=f=80,aecho=0.8:0.3:30|55:0.08|0.05"
+  },
+  {
+   "id": "r07",
+   "src": "r07-sup.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Those memories were installed."
+   ],
+   "fx": "highpass=f=90,aecho=0.8:0.4:40|70:0.12|0.08"
+  },
+  {
+   "id": "r08",
+   "src": "r08-narr.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "By the next morning,",
+    "someone else was working my shift.",
+    "He had my face."
+   ]
+  },
+  {
+   "id": "rwel",
+   "src": "f11-sup.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Welcome aboard."
+   ],
+   "fx": "atrim=end=1.12,afade=t=out:st=0.98:d=0.14,highpass=f=90,aecho=0.8:0.4:40|70:0.12|0.08"
+  }
+ ]
+}

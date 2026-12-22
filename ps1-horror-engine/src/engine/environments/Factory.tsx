@@ -40,7 +40,9 @@ export interface FactoryParams {
   /** Conveyor clock at scene frame 0 (in frames). Default 0. */
   clock0?: number;
   /** Belt crate index that shakes, and the clock windows in which it does. */
-  shake?: {index: number; windows: [number, number][]; strength?: number};
+  shake?: {index: number; windows: [number, number][]; strength?: number; frames?: [number, number][]};
+  /** Conveyor clock keys [frame, clock] (overrides clock0): lets the line stop and restart. */
+  clockKeys?: [number, number][];
   /** Belt crate indices not drawn (e.g. the one that fell). */
   hide?: number[];
   /** A loose crate: transform keys [frame, x, y, z, rotX, rotY, rotZ]; lid knocks in `knock` windows. */
@@ -48,7 +50,15 @@ export interface FactoryParams {
   /** Security door opening 0..1 keys. */
   door?: [number, number][];
   /** Terminal screen states. */
-  terminal?: {at: number; mode: 'off' | 'login' | 'list' | 'file'; stage?: number}[];
+  terminal?: {at: number; mode: 'off' | 'login' | 'list' | 'file' | 'file2' | 'defect'; stage?: number}[];
+  /**
+   * Feed layout (opt-in): belt A runs at `x` all the way to the back wall, out of a
+   * hatch from the manufacturing room, with a short feed belt inside the room and a
+   * "keep sealed" sign over the line.
+   */
+  feed?: {x: number};
+  /** Faint light shafts under the hall fixtures (0 = none). */
+  haze?: number;
   /** Light ids that drive fixture brightness. */
   hallLight?: string;
   roomLight?: string;
@@ -56,12 +66,14 @@ export interface FactoryParams {
   spark?: string;
 }
 
+/** Belt A start when it runs into the back wall (feed layout). */
+const FEED_Z0 = -30.3;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 // ---------------------------------------------------------------- pieces
 
 /** Long industrial fluorescent fixture hanging on two rods. */
-const Fixture: React.FC<{position: Vec3; light?: string; drop?: number}> = ({position, light, drop = 1.6}) => {
+const Fixture: React.FC<{position: Vec3; light?: string; drop?: number; haze?: number}> = ({position, light, drop = 1.6, haze = 0}) => {
   const {lightLevel} = useScene();
   const tube = usePS1Material({emissive: 1, fog: 0.35});
   const halo = usePS1Material({map: textures.glow(), transparent: true, additive: true, emissive: 1, flat: true, fog: 0.5});
@@ -71,13 +83,21 @@ const Fixture: React.FC<{position: Vec3; light?: string; drop?: number}> = ({pos
   const g = useMemo(() => {
     const h = new THREE.PlaneGeometry(3.4, 1.4);
     h.rotateX(Math.PI / 2);
-    return {tube: new THREE.BoxGeometry(2.3, 0.03, 0.16), halo: h};
-  }, []);
+    const beam = new THREE.CylinderGeometry(0.9, 2.4, position[1] - 0.05, 10, 1, true);
+    beam.scale(1, 1, 0.55);
+    beam.translate(0, -(position[1] - 0.05) / 2, 0);
+    return {tube: new THREE.BoxGeometry(2.3, 0.03, 0.16), halo: h, beam};
+  }, [position[1]]);
+  const beamMat = usePS1Material({map: FT.beam(), transparent: true, additive: true, emissive: 1, flat: true, fog: 0.6});
+  beamMat.uniforms.uColor.value.set('#b8ccbc').multiplyScalar(lv * haze);
+  beamMat.side = THREE.DoubleSide;
+  beamMat.depthWrite = false;
   return (
     <group position={position}>
       <Block size={[2.4, 0.08, 0.3]} position={[0, 0.03, 0]} material={{map: textures.metal('#5a605a')}} />
       <mesh geometry={g.tube} material={tube} position={[0, -0.02, 0]} />
       <mesh geometry={g.halo} material={halo} position={[0, -0.05, 0]} renderOrder={3} />
+      {haze > 0 && <mesh geometry={g.beam} material={beamMat} position={[0, -0.04, 0]} renderOrder={4} />}
       {[-0.9, 0.9].map((x) => (
         <Block key={x} size={[0.015, drop, 0.015]} position={[x, drop / 2, 0]} material={{color: '#2a2c2a'}} />
       ))}
@@ -123,8 +143,8 @@ export const Crate: React.FC<{position: Vec3; rotation?: Vec3; lid?: number}> = 
   );
 };
 
-const Conveyor: React.FC<{x: number; clock: number; crates?: boolean; shake?: FactoryParams['shake']; hide?: number[]; frame: number}> = ({x, clock, crates = true, shake, hide, frame}) => {
-  const B = FACTORY.belt;
+const Conveyor: React.FC<{x: number; clock: number; crates?: boolean; shake?: FactoryParams['shake']; hide?: number[]; frame: number; z0?: number; z1?: number; motor?: boolean}> = ({x, clock, crates = true, shake, hide, frame, z0, z1, motor = true}) => {
+  const B = {...FACTORY.belt, z0: z0 ?? FACTORY.belt.z0, z1: z1 ?? FACTORY.belt.z1};
   const len = B.z1 - B.z0;
   const t = clock / 30;
   const slats = Math.round(len / 0.5);
@@ -146,7 +166,7 @@ const Conveyor: React.FC<{x: number; clock: number; crates?: boolean; shake?: Fa
         <mesh key={i} geometry={slatGeo} material={slatMat} position={[x, B.top + 0.001, B.z0 + mod(i * 0.5 + t * B.speed, len)]} />
       ))}
       {/* Motor housing at the end */}
-      <Block size={[1.1, 0.7, 0.6]} position={[x + 0.2, 0.75, B.z1 + 0.35]} material={{map: FT.steel('#3a4a40')}} />
+      {motor && <Block size={[1.1, 0.7, 0.6]} position={[x + 0.2, 0.75, B.z1 + 0.35]} material={{map: FT.steel('#3a4a40')}} />}
       {crates &&
         Array.from({length: n}, (_, i) => {
           if (hide?.includes(i)) return null;
@@ -155,7 +175,7 @@ const Conveyor: React.FC<{x: number; clock: number; crates?: boolean; shake?: Fa
           let pos: Vec3 = [x, B.top + h / 2, z];
           let rot: Vec3 = [0, 0, 0];
           let lid = 0;
-          if (shake && shake.index === i && shake.windows.some(([a, b]) => clock >= a && clock <= b)) {
+          if (shake && shake.index === i && (shake.windows.some(([a, b]) => clock >= a && clock <= b) || shake.frames?.some(([a, b]) => frame >= a && frame <= b))) {
             const k = shake.strength ?? 1;
             const j = (q: number) => (hash(frame * q + i) - 0.5) * 2;
             pos = [x + j(3.1) * 0.025 * k, B.top + h / 2 + Math.abs(j(5.3)) * 0.03 * k, z + j(7.7) * 0.02 * k];
@@ -354,7 +374,7 @@ const Terminal: React.FC<{states?: FactoryParams['terminal']; frame: number}> = 
   const scr = usePS1Material({emissive: 1, fog: 0.1});
   const st = states ? [...states].reverse().find((s) => frame >= s.at) : undefined;
   const on = st && st.mode !== 'off';
-  scr.uniforms.map.value = on ? terminalTexture(st!.mode as 'login' | 'list' | 'file', st!.stage ?? 3, Math.floor(frame / 12) % 2 === 0) : textures.plastic('#030504');
+  scr.uniforms.map.value = on ? terminalTexture(st!.mode as 'login' | 'list' | 'file' | 'file2' | 'defect', st!.stage ?? 3, Math.floor(frame / 12) % 2 === 0) : textures.plastic('#030504');
   scr.uniforms.uColor.value.set(on ? '#c8e8d0' : '#101210');
   return (
     <group>
@@ -378,6 +398,10 @@ export const Factory: React.FC<{params?: FactoryParams}> = ({params = {}}) => {
   const {frame} = useScene();
   const F = FACTORY;
   const clock = frame + (params.clock0 ?? 0);
+  /** Line A's own clock (it can stop while the rest of the plant keeps running). */
+  const lineClock = params.clockKeys ? keyed(params.clockKeys, frame) : clock;
+  const feed = params.feed;
+  const beltX = feed ? feed.x : F.belt.x;
   const t = clock / 30;
   const R = F.room;
   const W = F.x1 - F.x0;
@@ -457,7 +481,7 @@ export const Factory: React.FC<{params?: FactoryParams}> = ({params = {}}) => {
       ))}
       {/* Light rows */}
       {[-3, 3, -9, 9].map((x) =>
-        Array.from({length: 7}, (_, i) => F.back + 4 + i * 6).map((z) => <Fixture key={`f${x}${z}`} position={[x, 6.2, z]} light={params.hallLight} drop={F.H - 6.2 - 0.4} />),
+        Array.from({length: 7}, (_, i) => F.back + 4 + i * 6).map((z) => <Fixture key={`f${x}${z}`} position={[x, 6.2, z]} light={params.hallLight} drop={F.H - 6.2 - 0.4} haze={params.haze ?? 0} />),
       )}
       <CableTray x={2.4} y={5.2} z0={F.back + 1} z1={F.front - 1} />
       <CableTray x={-8.6} y={5.0} z0={F.back + 1} z1={F.front - 1} />
@@ -470,9 +494,29 @@ export const Factory: React.FC<{params?: FactoryParams}> = ({params = {}}) => {
       ))}
 
       {/* ---------------- production lines */}
-      <Conveyor x={F.belt.x} clock={clock} shake={params.shake} hide={params.hide} frame={frame} />
+      <Conveyor x={beltX} clock={lineClock} shake={params.shake} hide={params.hide} frame={frame} z0={feed ? FEED_Z0 : undefined} />
       <Conveyor x={F.beltB.x} clock={clock + 37} frame={frame} />
-      <Gantry x={F.belt.x} z={-8} t={t} beacon={params.beacon} />
+      <Gantry x={beltX} z={-8} t={t} beacon={params.beacon} />
+      {feed && (
+        <group>
+          {/* Hatch where the line comes out of the manufacturing room */}
+          <Block size={[1.3, 1.25, 0.04]} position={[beltX, F.belt.top + 0.55, F.back + 0.02]} material={{color: '#050806'}} />
+          {[-1, 1].map((s) => (
+            <Block key={`hp${s}`} size={[0.14, 1.45, 0.12]} position={[beltX + s * 0.72, F.belt.top + 0.5, F.back + 0.06]} material={{map: FT.hazard()}} />
+          ))}
+          <Block size={[1.58, 0.14, 0.12]} position={[beltX, F.belt.top + 1.24, F.back + 0.06]} material={{map: FT.hazard()}} />
+          {/* Strip curtain */}
+          {Array.from({length: 7}, (_, i) => (
+            <Block key={`st${i}`} size={[0.15, 0.5, 0.01]} position={[beltX - 0.48 + i * 0.16, F.belt.top + 0.92, F.back + 0.08]} material={{color: '#26362c'}} />
+          ))}
+          <Block size={[1.6, 0.42, 0.03]} position={[beltX, F.belt.top + 1.62, F.back + 0.05]} material={{map: signTexture(['LINE 3 FEED', 'FROM MANUFACTURING'], '#c8a020', '#141210', 128, 34)}} />
+          {/* Hanging rule sign over the line */}
+          <Block size={[2.0, 0.62, 0.04]} position={[beltX, 3.45, -2.6]} material={{map: signTexture(['CONTAINERS MUST', 'REMAIN SEALED'], '#e2dccb', '#9a1c14', 128, 40)}} />
+          {[-0.85, 0.85].map((dx) => (
+            <Block key={`sc${dx}`} size={[0.015, F.H - 3.76, 0.015]} position={[beltX + dx, (F.H + 3.76) / 2 - 0.3, -2.6]} material={{color: '#2a2c2a'}} />
+          ))}
+        </group>
+      )}
       <Gantry x={F.beltB.x} z={-14} t={t + 0.4} beacon={params.beacon} />
       <Press position={[8.4, 0, -4]} t={t} seed={0} />
       <Press position={[8.4, 0, -11]} t={t} seed={0.33} />
@@ -529,6 +573,8 @@ export const Factory: React.FC<{params?: FactoryParams}> = ({params = {}}) => {
         <Block key={x} size={[0.12, 0.12, R.z0 - R.z1]} position={[x, 5.6, (R.z0 + R.z1) / 2]} material={{map: textures.metal('#4a4e4a')}} />
       ))}
       {Array.from({length: 6}, (_, i) => R.z0 - 3 - i * 5).map((z) => <Fixture key={`rf${z}`} position={[0, 5.2, z]} light={params.roomLight} drop={R.H - 5.2 - 0.2} />)}
+      {feed && <Conveyor x={beltX} clock={lineClock + 11} frame={frame} z0={-33.4} z1={R.z0 - 0.05} motor={false} />}
+      {feed && <Block size={[1.4, 1.3, 0.8]} position={[beltX, 0.65, -33.85]} material={{map: FT.steel('#3a4a40')}} />}
       <Terminal states={params.terminal} frame={frame} />
       <Cabinets position={[R.x0 + 0.3, 0, -32]} n={3} rotY={Math.PI / 2} t={t} />
     </group>

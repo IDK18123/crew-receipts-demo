@@ -44,6 +44,13 @@ Units: **frames** (30 fps) and **metres**. Heading `0` = facing −Z.
 - `lie` (`at` = feet on the mattress, `heading` = head direction, `still` = no breathing or head motion)
 - `smile` (a wide, closed-lip grin)
 
+The `factory` environment has a few opt-in parameters, used by The Factory's final cut:
+- `feed: {x}`: line A runs out of a hatch from the manufacturing room, with a feed belt inside and a "containers must remain sealed" sign.
+- `clockKeys`: line A has its own clock, so it can stop while the plant keeps running.
+- `shake.frames`: a crate shakes on frame windows, so it can shake on a stopped belt.
+- `haze`: light shafts under the hall fixtures.
+- Terminal modes `file2`, which shows name, face, date of birth and MANUFACTURED, and `defect`, which shows UNIT DEFECTIVE / REPLACEMENT AUTHORIZED.
+
 Character defs can also set `hat` (hard hat), `glasses`, `stripes` (reflective band) and `missing` (unfinished bodies: limbs or head replaced by a metal armature). Props include `bundle`, a folded uniform carried flat.
 - `lookAt` also takes `maxYaw` (degrees) to limit how far the head turns
 
