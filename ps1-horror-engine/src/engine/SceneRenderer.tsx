@@ -70,7 +70,12 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
     .map((inst) => {
       const def = characters[inst.character];
       if (!def) throw new Error(`Unknown character "${inst.character}"`);
-      const pose = evaluatePose(inst, def, frame, fps, spec.dialogue);
+      // Elevated characters are posed in their own (un-elevated) space: world targets come down by the elevation.
+      const el = inst.elevation;
+      const posedInst = el
+        ? {...inst, actions: inst.actions.map((x) => ((x.type === 'lookAt' || (x.type === 'reach' && !x.local)) ? {...x, target: [x.target[0], x.target[1] - el, x.target[2]] as Vec3} : x))}
+        : inst;
+      const pose = evaluatePose(posedInst, def, frame, fps, spec.dialogue);
       if (inst.distort) distortPose(pose, inst.distort, frame);
       return {inst, def, pose};
     });

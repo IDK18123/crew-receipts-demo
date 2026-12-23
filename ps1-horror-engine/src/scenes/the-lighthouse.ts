@@ -113,10 +113,10 @@ const BACKED: Vec2 = [1.65, 1.05];
 /** Writing the log, south of the table, facing the window (north). */
 const AT_TABLE: Vec2 = [5.05, -1.12];
 const LOG: Vec3 = [5.2, 0.8, -1.9];
-const AT_PANEL: Vec2 = [-3.55, -1.5];
+const AT_PANEL: Vec2 = [-3.8, -1.5];
 const AGAINST_WALL: Vec2 = [-2.98, -1.82];
 const AT_PHONE: Vec2 = [4.45, 1.98];
-const WALL_HAND: Vec3 = [4.78, 1.42, 2.56];
+const WALL_HAND: Vec3 = [4.12, 1.42, 2.56];
 /** On the phone he turns from the wall towards the tower doorway. */
 const PHONE_H = headingTo(AT_PHONE, [3.4, 0.3]);
 
@@ -139,10 +139,11 @@ const hold = (start: number, end: number, who: 'parent' | 'child', h = 0.74): Ch
 
 // ---------------------------------------------------------------- cast: the flashback
 
-/** Lantern-room positions (elevation 19). The lens is at the centre, r 0.5. */
-const L_FATHER: Vec2 = [0.12, -1.0];
-const L_BOY: Vec2 = [-0.92, -0.62];
-const LENS_N: Vec3 = [0.12, EL + 1.45, -0.56];
+/** Lantern gallery, west side (elevation 19): the glazing is at r 1.85, the railing at r 2.9. */
+const L_FATHER: Vec2 = [-2.3, 0.35];
+const L_BOY: Vec2 = [-2.3, -0.72];
+/** Polishing the lantern glass from outside. */
+const GLASS: Vec3[] = [[-1.92, EL + 1.62, 0.5], [-1.9, EL + 1.32, 0.2], [-1.92, EL + 1.45, 0.55], [-1.9, EL + 1.7, 0.18]];
 const F_RULES = f(19.2);
 const COUGH: [number, number] = [f(31.25), f(32.45)];
 
@@ -150,34 +151,34 @@ const fatherLantern: CharacterInstance = {
   id: 'father',
   character: 'keeper',
   position: L_FATHER,
-  heading: 180,
+  heading: -90,
   elevation: EL,
   props: [{item: 'rag', hand: 'right', color: '#c8c0a8', active: [[0, F_RULES - 6]]}],
   actions: [
-    // Polishing the lens.
-    ...loopReach(300, F_RULES - 10, 26, 'right', [[0.26, EL + 1.55, -0.6], [-0.02, EL + 1.32, -0.6], [0.2, EL + 1.25, -0.62], [0.0, EL + 1.6, -0.58]], 0.6),
-    {type: 'lean', start: 300, end: F_RULES - 4, amount: 0.15, blend: 10},
-    {type: 'lookAt', start: 300, end: F_RULES - 12, target: [0.1, EL + 1.4, -0.4], blend: 10},
+    // Polishing the lantern glass from the gallery.
+    ...loopReach(300, F_RULES - 10, 26, 'right', GLASS, 0.6),
+    {type: 'lean', start: 300, end: F_RULES - 4, amount: 0.1, blend: 10},
+    {type: 'lookAt', start: 300, end: F_RULES - 12, target: [-1.85, EL + 1.45, 0.35], blend: 10},
     // He turns to the boy and comes down to his height for the rules.
     {type: 'turn', start: F_RULES - 14, end: F_RULES + 6, heading: headingTo(L_FATHER, L_BOY) - 8},
     {type: 'crouch', start: F_RULES - 4, end: COUGH[0] - 6, amount: 0.32, blend: 14},
     {type: 'lookAt', start: F_RULES - 6, end: ph0('f01', 1) - 4, target: [L_BOY[0], EL + 1.05, L_BOY[1]], blend: 10},
     // "Never answer voices coming from the ocean": he looks out to sea and points.
-    {type: 'lookAt', start: ph0('f01', 1) - 4, end: ph1('f01', 1) - 6, target: [-6, EL + 1.4, -6], blend: 12},
-    {type: 'reach', ik: true, start: ph0('f01', 1) + 6, end: ph1('f01', 1) - 8, side: 'left', target: [-1.3, EL + 1.45, -1.4], elbow: 0.25, blend: 10},
+    {type: 'lookAt', start: ph0('f01', 1) - 4, end: ph1('f01', 1) - 6, target: [-12, EL - 2, -2], blend: 12},
+    {type: 'reach', ik: true, start: ph0('f01', 1) + 6, end: ph1('f01', 1) - 8, side: 'right', target: [-3.0, EL + 1.4, 0.05], elbow: 0.25, blend: 10},
     // "...that door after midnight": back to the boy, a finger pointing down the stairs.
     {type: 'lookAt', start: ph1('f01', 1) - 6, end: COUGH[0], target: [L_BOY[0], EL + 1.05, L_BOY[1]], blend: 10},
-    {type: 'reach', ik: true, start: ph0('f01', 2) + 20, end: ph1('f01', 2) - 4, side: 'right', target: [-0.6, EL + 0.55, -0.2], elbow: 0.2, blend: 10},
+    {type: 'reach', ik: true, start: ph0('f01', 2) + 20, end: ph1('f01', 2) - 4, side: 'right', target: [-2.75, EL + 0.6, 0.1], elbow: 0.2, blend: 10},
     speak('f01', 0.62),
     // The cough: turns aside, hand to the mouth.
-    {type: 'lookAt', start: COUGH[0] - 4, end: COUGH[1] + 4, target: [1.5, EL + 1.2, -1.8], blend: 6},
-    {type: 'reach', ik: true, start: COUGH[0] - 2, end: COUGH[1] + 2, side: 'right', target: [0.02, 1.6, 0.16], local: true, elbow: 1.1, blend: 6},
+    {type: 'lookAt', start: COUGH[0] - 4, end: COUGH[1] + 4, target: [-2.0, EL + 1.2, 2.0], blend: 6},
+    {type: 'reach', ik: true, start: COUGH[0] - 2, end: COUGH[1] + 2, side: 'right', target: [0.04, 1.42, 0.2], local: true, elbow: 1.1, blend: 6},
     {type: 'lean', start: COUGH[0], end: COUGH[1], amount: 0.22, blend: 4},
     {type: 'flinch', start: COUGH[0] + 3, end: COUGH[0] + 14, strength: 0.4, decay: 8},
     {type: 'flinch', start: COUGH[0] + 16, end: COUGH[0] + 28, strength: 0.35, decay: 8},
     // Afterwards, a hand on the boy's shoulder.
     {type: 'lookAt', start: COUGH[1] + 4, end: 1240, target: [L_BOY[0], EL + 1.05, L_BOY[1]], blend: 12},
-    {type: 'reach', ik: true, start: COUGH[1] + 14, end: 1240, side: 'left', target: [L_BOY[0] + 0.12, EL + 0.98, L_BOY[1] + 0.02], elbow: 0.35, blend: 12},
+    {type: 'reach', ik: true, start: COUGH[1] + 14, end: 1240, side: 'left', target: [L_BOY[0] - 0.02, EL + 0.98, L_BOY[1] + 0.12], elbow: 0.35, blend: 12},
     {type: 'smile', start: COUGH[1] + 20, end: 1240, amount: 0.35, blend: 16},
   ],
 };
@@ -185,15 +186,15 @@ const boyLantern: CharacterInstance = {
   id: 'boy',
   character: 'keeperBoy',
   position: L_BOY,
-  heading: headingTo(L_BOY, [0.1, -0.3]),
+  heading: headingTo(L_BOY, [-1.9, 0.3]),
   elevation: EL,
   actions: [
-    {type: 'lookAt', start: 300, end: F_RULES - 10, target: [0.1, EL + 1.45, -0.5], blend: 12},
+    {type: 'lookAt', start: 300, end: F_RULES - 10, target: [-1.95, EL + 1.45, 0.35], blend: 12},
     {type: 'turn', start: F_RULES - 10, end: F_RULES + 6, heading: headingTo(L_BOY, L_FATHER)},
     {type: 'lookAt', start: F_RULES - 6, end: ph0('f01', 1) + 10, target: [L_FATHER[0], EL + 1.35, L_FATHER[1]], blend: 10},
-    {type: 'lookAt', start: ph0('f01', 1) + 10, end: ph1('f01', 1), target: [-6, EL + 1.2, -6], blend: 14},
+    {type: 'lookAt', start: ph0('f01', 1) + 10, end: ph1('f01', 1), target: [-12, EL - 2, -2], blend: 14},
     {type: 'lookAt', start: ph1('f01', 1), end: 1240, target: [L_FATHER[0], EL + 1.4, L_FATHER[1]], blend: 12},
-    {type: 'lookAt', start: ph0('f01', 2) + 26, end: ph1('f01', 2) + 4, target: [-0.6, EL + 0.4, -0.2], blend: 12},
+    {type: 'lookAt', start: ph0('f01', 2) + 26, end: ph1('f01', 2) + 4, target: [-2.75, EL + 0.3, 0.1], blend: 12},
     {type: 'smile', start: f(33.2), end: 1240, amount: 0.7, blend: 14},
   ],
 };
@@ -279,13 +280,13 @@ const lanternSon: CharacterInstance = {
   id: 'lSon',
   character: 'keeperSon',
   position: L_FATHER,
-  heading: 180,
+  heading: -90,
   elevation: EL,
   props: [{item: 'rag', hand: 'right', color: '#c8c0a8'}],
   actions: [
-    ...loopReach(1290, 1380, 24, 'right', [[0.26, EL + 1.55, -0.6], [-0.02, EL + 1.32, -0.6], [0.2, EL + 1.25, -0.62]], 0.6),
-    {type: 'lean', start: 1290, end: 1380, amount: 0.15, blend: 1},
-    {type: 'lookAt', start: 1290, end: 1380, target: [0.1, EL + 1.4, -0.4], blend: 1},
+    ...loopReach(1290, 1380, 24, 'right', GLASS, 0.6),
+    {type: 'lean', start: 1290, end: 1380, amount: 0.1, blend: 1},
+    {type: 'lookAt', start: 1290, end: 1380, target: [-1.85, EL + 1.45, 0.35], blend: 1},
   ],
 };
 
@@ -359,7 +360,7 @@ const hero: CharacterInstance = {
     {type: 'lookAt', start: RUN0, end: RUN1, target: [-4, 1.4, -2], blend: 10, maxYaw: 50},
     // The lever: three tries.
     {type: 'reach', ik: true, start: LEVER0, end: SLUMP, side: 'right', target: [COAST.lever[0], COAST.lever[1] + 0.02, COAST.lever[2] - 0.02], elbow: 0.35, tremble: 0.35, blend: 8},
-    {type: 'reach', ik: true, start: LEVER0 + 20, end: SLUMP - 8, side: 'left', target: [-4.1, 1.5, -2.06], elbow: 0.4, blend: 12},
+    {type: 'reach', ik: true, start: LEVER0 + 20, end: SLUMP - 8, side: 'left', target: [-4.12, 1.42, -2.06], elbow: 0.6, blend: 12},
     {type: 'lean', start: LEVER0, end: SLUMP, amount: 0.22, blend: 10},
     {type: 'lookAt', start: LEVER0, end: f(103.0), target: [-3.8, 1.6, -2.1], blend: 8},
     {type: 'lookAround', start: f(103.0), end: f(105.4), amplitude: 0.7, speed: 1.4},
@@ -387,7 +388,7 @@ const hero: CharacterInstance = {
     {type: 'lookAt', start: HURRY + 40, end: LIFT + 20, target: COAST.phone, blend: 8},
     // Lifts the handset to his ear.
     {type: 'reach', ik: true, start: LIFT - 10, end: LIFT + 4, side: 'left', target: [COAST.phone[0] + 0.11, COAST.phone[1] - 0.02, COAST.phone[2] - 0.05], elbow: 0.3, blend: 8},
-    {type: 'reach', ik: true, start: LIFT + 4, end: END + 10, side: 'left', target: [-0.1, 1.6, 0.05], local: true, elbow: 1.35, blend: 12},
+    {type: 'reach', ik: true, start: LIFT + 4, end: END + 10, side: 'left', target: [-0.16, 1.57, -0.02], local: true, elbow: 1.5, blend: 12},
     {type: 'turn', start: LIFT + 8, end: LIFT + 30, heading: PHONE_H},
     {type: 'lookAt', start: LIFT + 20, end: ph0('d02', 1), target: [3.2, 1.5, 0.2], blend: 14, maxYaw: 30},
     speak('h02', 0.5),
@@ -558,25 +559,25 @@ const SEGS: Seg[] = [
   {id: '02', start: f(4.0), end: f(7.4), kind: 'storm', show: EXT, lights: [...STORM(f(4.0)), L.steady('doorlight', [0.8, 2.4, 4.2], 0.6, 4, '#ff9a40')], cast: [], handheld: 0.005,
     shots: [move(0, f(3.4), cam([2.2, 1.5, 11.5], [0, 1.6, 2.8], 42), cam([1.8, 1.45, 9.8], [0, 1.5, 2.8], 40))]},
   {id: '03', start: f(7.4), end: f(11.2), src: f(70.2), kind: 'inside', show: IN, lights: TOWER(f(70.2)), cast: [hero],
-    shots: [move(0, f(3.8), cam([-1.35, 1.55, 1.1], [0.4, 1.4, 2.6], 48), cam([-1.15, 1.55, 1.25], [0.4, 1.45, 2.6], 44))]},
+    shots: [move(0, f(3.8), cam([-1.3, 1.55, 0.95], [0.6, 1.45, 2.15], 48), cam([-1.1, 1.55, 1.1], [0.6, 1.5, 2.15], 44))]},
 
   // ---- S2. The three rules (golden evening).
   {id: '04', start: f(11.2), end: f(14.6), kind: 'golden', show: EXT_DRY, lights: [L.sun(), L.skyFill()], cast: [fatherPath, boyPath],
     shots: [move(0, f(3.4), cam([4.5, 2.0, 15.5], [0, 3.5, 4], 50), cam([3.8, 2.4, 13.5], [0, 5.0, 3.5], 50))]},
   {id: '05', start: f(14.6), end: f(18.8), kind: 'golden', show: LANT, lights: [L.sun(), L.skyFill(), L.steady('lsun', [-3, EL + 2, -1], 0.6, 6, '#ffc890')], cast: [fatherLantern, boyLantern],
-    shots: [move(0, f(4.2), cam([1.75, EL + 1.75, -2.2], [-0.35, EL + 1.2, -0.7], 48), cam([1.6, EL + 1.7, -2.3], [-0.35, EL + 1.2, -0.75], 44))]},
+    shots: [move(0, f(4.2), cam([-6.4, EL + 1.9, 2.2], [-2.3, EL + 1.15, -0.1], 46), cam([-6.0, EL + 1.85, 1.9], [-2.3, EL + 1.15, -0.1], 42))]},
   {id: '06', start: f(18.8), end: f(23.9), kind: 'golden', show: LANT, lights: [L.sun(), L.skyFill(), L.steady('lsun', [-3, EL + 2, -1], 0.6, 6, '#ffc890')], cast: [fatherLantern, boyLantern],
-    shots: [move(0, f(5.1), cam([-1.42, EL + 1.32, -0.12], [0.1, EL + 1.25, -1.0], 44), cam([-1.38, EL + 1.3, -0.08], [0.1, EL + 1.22, -1.0], 40))]},
+    shots: [move(0, f(5.1), cam([-2.0, EL + 1.22, -1.45], [-2.32, EL + 1.4, 0.35], 44), cam([-2.02, EL + 1.22, -1.4], [-2.32, EL + 1.4, 0.35], 40))]},
   {id: '07', start: f(23.9), end: f(27.0), kind: 'golden', show: LANT, lights: [L.sun(), L.skyFill(), L.steady('lsun', [-3, EL + 2, -1], 0.6, 6, '#ffc890')], cast: [fatherLantern, boyLantern],
-    shots: [move(0, f(3.1), cam([1.25, EL + 1.4, -1.3], [-0.6, EL + 1.3, -0.8], 46), cam([1.2, EL + 1.4, -1.35], [-0.6, EL + 1.3, -0.85], 44))]},
+    shots: [move(0, f(3.1), cam([-5.2, EL + 1.55, -2.6], [-2.3, EL + 1.15, -0.15], 46), cam([-5.0, EL + 1.55, -2.45], [-2.3, EL + 1.15, -0.15], 42))]},
   {id: '08', start: f(27.0), end: f(30.9), kind: 'golden', show: LANT, lights: [L.sun(), L.skyFill(), L.steady('lsun', [-3, EL + 2, -1], 0.6, 6, '#ffc890')], cast: [fatherLantern, boyLantern],
-    shots: [move(0, f(3.9), cam([-0.55, EL + 1.25, -1.5], [0.12, EL + 1.25, -0.95], 40), cam([-0.5, EL + 1.25, -1.48], [0.12, EL + 1.25, -0.95], 36))]},
+    shots: [move(0, f(3.9), cam([-2.05, EL + 1.15, -1.3], [-2.32, EL + 1.38, 0.35], 36), cam([-2.07, EL + 1.15, -1.26], [-2.32, EL + 1.38, 0.35], 32))]},
   {id: '09', start: f(30.9), end: f(33.0), kind: 'golden', show: LANT, lights: [L.sun(), L.skyFill(), L.steady('lsun', [-3, EL + 2, -1], 0.6, 6, '#ffc890')], cast: [fatherLantern, boyLantern],
-    shots: [hold1(f(2.1), cam([1.55, EL + 1.55, -2.05], [-0.25, EL + 1.2, -0.8], 42))]},
+    shots: [hold1(f(2.1), cam([-4.8, EL + 1.6, 1.9], [-2.3, EL + 1.2, 0.0], 42))]},
   {id: '10', start: f(33.0), end: f(36.6), kind: 'golden', show: LANT, lights: [L.sun(), L.skyFill(), L.steady('lsun', [-3, EL + 2, -1], 0.6, 6, '#ffc890')], cast: [fatherLantern, boyLantern],
-    shots: [move(0, f(3.6), cam([-2.45, EL + 1.4, 0.6], [-0.5, EL + 1.05, -0.75], 40), cam([-2.35, EL + 1.4, 0.4], [-0.55, EL + 1.05, -0.75], 36))]},
+    shots: [move(0, f(3.6), cam([-3.7, EL + 1.3, 0.05], [-2.3, EL + 1.0, -0.72], 42), cam([-3.6, EL + 1.28, 0.0], [-2.3, EL + 1.0, -0.72], 38))]},
   {id: '11', start: f(36.6), end: f(38.6), kind: 'dawn', show: ['sea', 'spray', 'headland', 'tower'], lights: [L.grey(), L.skyFill('#8a96a0', 0.4)], cast: [], coast: {wreck: true},
-    shots: [move(0, f(2.0), cam([-19, -3.2, 31], [-10, -6, 16], 44), cam([-18.5, -3.0, 30], [-10, -6, 16], 42))]},
+    shots: [move(0, f(2.0), cam([-17, 1.0, 30], [-11, -6.2, 17], 44), cam([-16.6, 0.9, 29.4], [-11, -6.2, 17], 42))]},
   {id: '12', start: f(38.6), end: f(40.7), kind: 'grey', show: EXT_DRY, lights: [L.grey(), L.skyFill('#a0aab0', 0.5)], cast: [inherit],
     shots: [move(0, f(2.1), cam([1.3, 1.75, 6.2], [0.1, 1.35, D.z], 46), cam([1.2, 1.72, 5.9], [0.1, 1.35, D.z], 44))]},
   // Montage: eleven years.
@@ -587,7 +588,7 @@ const SEGS: Seg[] = [
   {id: '15', start: f(43.3), end: f(44.5), kind: 'night', show: EXT_DRY, lights: [L.moon(), L.lantern(f(43.3), 1.4), L.street([T0[0] - 10, T0[1] + 5, T0[2] + 6])], cast: [],
     shots: [move(0, f(1.2), cam([-36, -3.0, 118], [0, 10, 0], 40), cam([-35.5, -3.0, 117.5], [0, 10, 0], 40))]},
   {id: '16', start: f(44.5), end: f(45.6), kind: 'night', show: LANT, lights: [L.moon(), L.steady('lens', [0, EL + 1.45, 0], 1.0, 3.5, '#ffe0a0')], cast: [lanternSon], coast: {lamp: [[-100, 0.35]]},
-    shots: [hold1(f(1.1), cam([1.7, EL + 1.72, -2.2], [0.0, EL + 1.3, -0.8], 44))]},
+    shots: [hold1(f(1.1), cam([-5.2, EL + 1.75, 1.6], [-2.2, EL + 1.4, 0.3], 44))]},
 
   // ---- S3. Midnight.
   {id: '17', start: f(45.6), end: f(48.2), kind: 'storm', show: EXT, lights: STORM(f(45.6)), cast: [], handheld: 0.006,
@@ -597,13 +598,13 @@ const SEGS: Seg[] = [
   {id: '19', start: f(50.4), end: f(54.0), kind: 'storm', show: EXT, lights: STORM(f(50.4)), cast: [], handheld: 0.005,
     shots: [move(0, f(3.6), cam([9, 1.2, 22], [0, 12, 0], 52), cam([8.4, 1.0, 20.5], [0, 12.5, 0], 52))]},
   {id: '20', start: f(54.0), end: f(56.6), kind: 'inside', show: IN, lights: LIVING(f(54.0)), cast: [hero],
-    shots: [move(0, f(2.6), cam([4.0, 1.6, 0.9], [5.2, 1.45, -1.4], 46), cam([4.1, 1.6, 0.75], [5.2, 1.45, -1.4], 42))]},
+    shots: [move(0, f(2.6), cam([5.35, 1.5, -2.3], [5.05, 1.45, -1.1], 52), cam([5.33, 1.5, -2.28], [5.05, 1.48, -1.1], 46))]},
   {id: '21', start: f(56.6), end: f(59.0), kind: 'inside', show: IN, lights: LIVING(f(56.6)), cast: [hero],
     shots: [move(0, f(2.4), cam([4.75, 1.72, -0.35], [5.55, 1.35, -6], 44), cam([4.85, 1.7, -0.5], [5.5, 1.3, -6], 40))]},
   {id: '22', start: f(59.0), end: f(61.0), kind: 'inside', show: IN, lights: LIVING(f(59.0)), cast: [hero],
-    shots: [move(0, f(2.0), cam([5.6, 1.62, -1.95], [5.05, 1.62, -1.1], 46), cam([5.55, 1.62, -1.92], [5.05, 1.62, -1.1], 42))]},
+    shots: [move(0, f(2.0), cam([4.4, 1.6, -0.4], [5.05, 1.58, -1.12], 46), cam([4.45, 1.6, -0.45], [5.05, 1.58, -1.12], 42))]},
   {id: '23', start: f(61.0), end: f(65.0), kind: 'inside', show: IN, lights: TOWER(f(61.0)), cast: [hero],
-    shots: [move(0, f(4.0), cam([-1.75, 1.5, 0.45], [0.2, 1.3, 2.6], 52), cam([-1.6, 1.5, 0.6], [0.3, 1.3, 2.4], 50))]},
+    shots: [move(0, f(4.0), cam([-1.7, 1.5, 0.5], [2.8, 1.35, 0.3], 52), cam([-1.6, 1.5, 0.6], [1.3, 1.35, 1.6], 50), 'easeInOut')]},
 
   // ---- S4. His father.
   {id: '24', start: f(65.0), end: f(68.6), kind: 'inside', show: IN, lights: TOWER(f(65.0)), cast: [hero],
@@ -651,17 +652,17 @@ const SEGS: Seg[] = [
   {id: '42', start: f(122.0), end: f(124.2), kind: 'inside', show: IN, lights: LIVING(f(122.0)), cast: [hero],
     shots: [move(0, f(2.2), cam([5.9, 1.6, 0.4], [4.45, 1.4, 2.2], 48), cam([5.7, 1.6, 0.5], [4.45, 1.45, 2.2], 46))]},
   {id: '43', start: f(124.2), end: f(127.6), kind: 'inside', show: IN, lights: LIVING(f(124.2)), cast: [hero],
-    shots: [move(0, f(3.4), cam([3.65, 1.62, 0.85], [4.42, 1.56, 1.98], 46), cam([3.72, 1.62, 0.95], [4.42, 1.56, 1.98], 42))]},
+    shots: [move(0, f(3.4), cam([4.75, 1.62, 0.75], [4.42, 1.56, 1.96], 46), cam([4.72, 1.62, 0.85], [4.42, 1.56, 1.96], 42))]},
   {id: '44', start: f(127.6), end: f(132.5), kind: 'inside', show: IN, lights: LIVING(f(127.6)), cast: [hero],
-    shots: [move(0, f(4.9), cam([3.85, 1.65, 1.15], [4.42, 1.6, 1.96], 42), cam([3.92, 1.65, 1.22], [4.42, 1.6, 1.96], 36))]},
+    shots: [move(0, f(4.9), cam([4.66, 1.64, 1.05], [4.42, 1.6, 1.96], 42), cam([4.63, 1.64, 1.14], [4.42, 1.6, 1.96], 36))]},
   {id: '45', start: f(132.5), end: f(135.6), kind: 'inside', show: IN, lights: LIVING(f(132.5)), cast: [hero], handheld: 0.01,
-    shots: [move(0, f(3.1), cam([5.75, 1.62, 1.3], [4.45, 1.5, 2.15], 46), cam([5.6, 1.62, 1.35], [4.45, 1.5, 2.15], 44))]},
+    shots: [move(0, f(3.1), cam([3.55, 1.62, 1.2], [4.45, 1.5, 2.15], 46), cam([3.62, 1.62, 1.28], [4.45, 1.5, 2.15], 44))]},
   {id: '46', start: f(135.6), end: f(137.2), kind: 'inside', show: IN, lights: LIVING(f(135.6)), cast: [hero],
     shots: [hold1(f(1.6), cam([6.9, 1.6, -1.3], [4.4, 1.4, 1.9], 50))]},
   {id: '47', start: f(137.2), end: f(140.4), kind: 'inside', show: IN, lights: LIVING(f(137.2)), cast: [hero],
-    shots: [move(0, f(3.2), cam([3.82, 1.65, 1.12], [4.42, 1.6, 1.96], 40), cam([3.88, 1.65, 1.2], [4.42, 1.6, 1.96], 36))]},
+    shots: [move(0, f(3.2), cam([4.68, 1.64, 1.02], [4.42, 1.6, 1.96], 40), cam([4.64, 1.64, 1.12], [4.42, 1.6, 1.96], 36))]},
   {id: '48', start: f(140.4), end: BLACK, kind: 'inside', show: IN, lights: LIVING(f(140.4)), cast: [hero],
-    shots: [move(0, BLACK - f(140.4), cam([3.78, 1.65, 1.08], [4.42, 1.61, 1.96], 38), cam([4.02, 1.64, 1.38], [4.42, 1.61, 1.96], 32))]},
+    shots: [move(0, BLACK - f(140.4), cam([4.72, 1.64, 0.95], [4.42, 1.61, 1.96], 38), cam([4.58, 1.63, 1.3], [4.42, 1.61, 1.96], 32))]},
   {id: '49', start: BLACK, end: END, kind: 'black', show: [], lights: [], shots: [hold1(END - BLACK, cam([0, 1.6, 0], [0, 1.6, -1], 40))], cast: []},
 ];
 
