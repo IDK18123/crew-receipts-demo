@@ -72,6 +72,9 @@ Opt-in additions from 005: The Lighthouse (earlier films are unaffected):
 - New environment `coast` (src/engine/environments/Coast.tsx). Its `show` list picks modules: `sea` (animated storm swell), `spray`, `headland` (cliff, rocks, path, stairs, an optional `wreck`), `tower` (lighthouse with spiral stair and entrance door with a drop bar), `interior` (keeper's cottage with telephone and photos, generator room with panel and lever), `lantern` (gallery, glazing, rotating lens, beam cones), `rain`, `town` (fishing harbour, houses, pier, boats, poles). Timed by `lamp`, `beamAngle`, `generator`, `knocks`, `ringing` and `handsetOff`.
 - `look.debug`: `'clay' | 'wire' | 'xray' | 'rig'` development viewports (untextured, wireframe, skeleton, rig over the final image) for behind-the-scenes renders. See `src/scenes/lighthouse-bts.ts`.
 - `scripts/eleven.py` takes an optional per-line `seed` for reproducible ElevenLabs takes.
+- `scripts/prep-voice.py` takes an optional `tighten` (spec-wide or per clip) that removes dead air: leading and trailing silence, and long pauses shortened to `keep_gap`. It never changes speed or pitch, and breaths stay. Caption and mouth timings are remapped through the cuts.
+- Sound cues take `fadeIn`/`fadeOut` (frames) and `duck` (0..1); `audio.duck` is a voice-activity curve `[frame, 0..1]`. The 005 scene builds it from the voice clips, so the storm beds dip under speech.
+- `node scripts/render.mjs --mode audio --scene <Id>` renders only the mix (`out/<Id>-mix.wav`, about 30 s) for balancing levels.
 
 These layer together. Idle breathing, weight shift, blinking and slouch are always on.
 
