@@ -443,10 +443,12 @@ const Exit: React.FC<{params: SanctuaryParams}> = ({params}) => {
       <group position={[-E.w / 2, 0, 0.02]} rotation={[0, -open * 1.7, 0]}>
         <Block size={[E.w, E.h, 0.1]} position={[E.w / 2, E.h / 2, 0]} material={{map: FT.steel('#56605a')}} />
         <Block size={[0.1, 0.3, 0.06]} position={[E.w - 0.15, 1.05, 0.08]} material={{map: textures.metal('#8a8a80')}} />
+        <Block size={[0.14, 0.22, 0.06]} position={[E.w - 0.2, 1.05, -0.08]} material={{map: textures.metal('#9a8a5a')}} />
+        <Block size={[0.5, 0.06, 0.05]} position={[E.w / 2, 1.0, -0.08]} material={{map: textures.metal('#6a6a62')}} />
         <Block size={[0.5, 0.3, 0.02]} position={[E.w / 2, 1.6, 0.06]} material={{map: signTexture(['MAINTENANCE', 'NO EXIT'], '#c8a020', '#141210', 64, 32)}} />
       </group>
       {/* Corridor behind the door, running -Z */}
-      <Panel size={[W, L]} position={[0, 0.01, -L / 2]} rotation={[-Math.PI / 2, 0, 0]} tile={[2, 2]} material={{map: T.floor('#46483f')}} density={1.4} />
+      <Panel size={[W, L]} position={[0, 0.04, -L / 2]} rotation={[-Math.PI / 2, 0, 0]} tile={[2, 2]} material={{map: T.floor('#46483f')}} density={1.4} />
       <Panel size={[W, L]} position={[0, H, -L / 2]} rotation={[Math.PI / 2, 0, 0]} tile={[2, 2]} material={{map: textures.concrete('#34362f')}} density={1} />
       <Panel size={[L, H]} position={[-W / 2, H / 2, -L / 2]} rotation={[0, Math.PI / 2, 0]} tile={[3, H]} material={wall} density={1.4} />
       <Panel size={[L, H]} position={[W / 2, H / 2, -L / 2]} rotation={[0, -Math.PI / 2, 0]} tile={[3, H]} material={wall} density={1.4} />

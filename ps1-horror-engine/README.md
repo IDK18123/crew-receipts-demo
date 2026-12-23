@@ -41,7 +41,7 @@ Units: **frames** (30 fps) and **metres**. Heading `0` = facing −Z.
 - `lookAround` (nervous darting glances)
 - `eyes` (`closed` 0..1: sleepers, sleepwalkers)
 - `speak` (`envelope`: per-frame loudness from the real voice clip, so the mouth follows the audio)
-- `lie` (`at` = feet on the mattress, `heading` = head direction, `still` = no breathing or head motion)
+- `lie` (`at` = feet on the mattress, `heading` = the way the body faced before lying back, so the head ends up on the opposite side, `still` = no breathing or head motion)
 - `smile` (a wide, closed-lip grin)
 
 The `factory` environment has a few opt-in parameters, used by The Factory's final cut:
@@ -53,6 +53,17 @@ The `factory` environment has a few opt-in parameters, used by The Factory's fin
 
 Character defs can also set `hat` (hard hat), `glasses`, `stripes` (reflective band) and `missing` (unfinished bodies: limbs or head replaced by a metal armature). Props include `bundle`, a folded uniform carried flat.
 - `lookAt` also takes `maxYaw` (degrees) to limit how far the head turns
+
+Opt-in additions from 004: The Bunker (earlier films are unaffected):
+- `walk` takes `run: true` for a running gait (longer stride, knee lift, arm pump, forward lean).
+- `crouch` (`amount`) kneels low, e.g. to touch the grass.
+- `reach` takes `local: true` (the target is in the character's own frame: x right, y up, z forward; good for holding a child's hand while walking), `tremble` (a shaking hand), and `ik: true` (a two-bone solve, so the hand lands on the target instead of the arm pointing at it: ears, a lock, a grille, a key).
+- Character defs take `child` (0..1): child proportions (bigger head, shorter limbs) at the same height scale.
+- Props `key`, `wrench` and `can` (a watering can with a stream; colour from `color`).
+- The `suburb` environment takes `grass`, `leaves` and `wind` for daylight with trees swaying.
+- New environment `sanctuary` (src/engine/environments/Bunker.tsx). Its `show` list picks modules:
+  - Surface: `shelter` (civil-defence portal with sliding blast doors, `blastDoors` keys, beacons, siren pole), `tunnel`, `field`, `exit` (maintenance door in a grass berm, `exitDoor` keys, corridor behind it), `fence` (chain link with an open gate and the PROJECT SANCTUARY sign).
+  - Underground rooms, each at its own spot: `dorm` (`night`, `emptyBed`), `cafeteria`, `greenhouse`, `classroom`, `medical` (heart monitor), `workshop` (vent shaft, storage aisle, old CCTV monitor with `monitorFeed`, `monitorStatic` and `monitorOpen`), `surveillance` (monitor wall fed by `feeds`).
 
 These layer together. Idle breathing, weight shift, blinking and slouch are always on.
 

@@ -666,8 +666,8 @@ const GARDEN_FEED: FeedCam = {position: [GARDEN_O[0] + 1.2, 3.4, 9.8], lookAt: [
 // The maintenance corridor and exit (3015..3180).
 const DOOR_OPEN = f(at('b13')) + 112;
 const EXIT_DOOR: [number, number][] = [[-100, 0], [DOOR_OPEN, 0], [DOOR_OPEN + 10, 0.1], [DOOR_OPEN + 30, 0.75], [DOOR_OPEN + 44, 0.9]];
-const LOCK: Vec3 = [EX.x + EX.w / 2 - 0.15, 1.05, EX.z - 0.6];
-const AT_DOOR: Vec2 = [EX.x + 0.1, EX.z - 1.15];
+const LOCK: Vec3 = [EX.x + EX.w / 2 - 0.2, 1.05, EX.z - 0.14];
+const AT_DOOR: Vec2 = [EX.x + 0.05, EX.z - 0.75];
 const heroCorr: CharacterInstance = {
   id: 'hero',
   character: 'hero',
@@ -1131,8 +1131,8 @@ const SEGS: Seg[] = [
   {id: '38', start: 2832, end: 2906, kind: 'bunker', show: WS_ROOMS, lights: [...WS, WS_AISLE], cast: [walterAisle, heroAisle], ambient: '#222622',
     shots: [move(0, 74, cam([AISLE_H[0] + 0.32, 1.6, AISLE_H[1] + 0.75], [AISLE_W[0], 1.35, AISLE_W[1]], 44), cam([AISLE_H[0] + 0.3, 1.6, AISLE_H[1] + 0.65], [AISLE_W[0], 1.4, AISLE_W[1]], 40))]},
   // "Take the key." The trembling hand.
-  {id: '39', start: 2906, end: 2962, kind: 'bunker', show: WS_ROOMS, lights: [...WS, WS_AISLE], cast: [walterAisle, heroAisle], ambient: '#222622',
-    shots: [move(0, 56, cam([AISLE_W[0] + 0.75, 1.32, KEY_GIVE[2] + 0.1], [KEY_GIVE[0], 1.2, KEY_GIVE[2] - 0.1], 40), cam([AISLE_W[0] + 0.7, 1.3, KEY_GIVE[2] + 0.1], [KEY_GIVE[0], 1.18, KEY_GIVE[2] - 0.1], 36))]},
+  {id: '39', start: 2906, end: 2962, kind: 'bunker', show: WS_ROOMS, lights: [...WS, WS_AISLE, L.steady('key', [KEY_GIVE[0] - 0.3, 1.6, KEY_GIVE[2] + 0.4], 1.2, 2.2, '#e8e0c8')], cast: [walterAisle, heroAisle], ambient: '#222622',
+    shots: [move(0, 56, cam([AISLE_W[0] - 0.42, 1.42, KEY_GIVE[2] + 0.55], [KEY_GIVE[0], 1.2, KEY_GIVE[2] - 0.25], 44), cam([AISLE_W[0] - 0.38, 1.4, KEY_GIVE[2] + 0.48], [KEY_GIVE[0], 1.2, KEY_GIVE[2] - 0.25], 40))]},
   // He takes it.
   {id: '40', start: 2962, end: 3015, kind: 'bunker', show: WS_ROOMS, lights: [...WS, WS_AISLE], cast: [walterAisle, heroAisle], ambient: '#222622',
     shots: [move(0, 53, cam([AISLE_W[0] - 0.3, 1.5, AISLE_W[1] - 0.9], [AISLE_H[0], 1.35, AISLE_H[1] - 0.1], 46), cam([AISLE_W[0] - 0.28, 1.52, AISLE_W[1] - 0.82], [AISLE_H[0], 1.4, AISLE_H[1] - 0.1], 44))]},
@@ -1141,8 +1141,8 @@ const SEGS: Seg[] = [
   {id: '41', start: 3015, end: 3080, kind: 'corridor', show: ['exit', 'field', 'fence'], lights: CORR, cast: [heroCorr],
     shots: [move(0, 65, cam([EX.x - 0.6, 1.75, EX.z - 16.5], [EX.x, 1.3, EX.z], 46), cam([EX.x - 0.55, 1.72, EX.z - 8.5], [EX.x, 1.3, EX.z], 44), 'easeOut')]},
   // The key in the lock.
-  {id: '42', start: 3080, end: DOOR_OPEN + 4, kind: 'corridor', show: ['exit', 'field', 'fence'], lights: [...CORR, L.steady('lk', [EX.x - 0.4, 1.8, EX.z - 1.6], 0.8, 2.6, '#d0dcd0')], cast: [heroCorr],
-    shots: [move(0, DOOR_OPEN + 4 - 3080, cam([EX.x - 0.75, 1.42, EX.z - 1.05], [LOCK[0], 1.08, LOCK[2]], 40), cam([EX.x - 0.7, 1.4, EX.z - 0.98], [LOCK[0], 1.06, LOCK[2]], 36))]},
+  {id: '42', start: 3080, end: DOOR_OPEN + 4, kind: 'corridor', show: ['exit', 'field', 'fence'], lights: [...CORR, L.steady('lk', [EX.x + 0.6, 1.7, EX.z - 1.6], 1.6, 3.2, '#e0ead8')], cast: [heroCorr], ambient: '#262a26',
+    shots: [move(0, DOOR_OPEN + 4 - 3080, cam([EX.x + 0.85, 1.55, EX.z - 2.5], [EX.x + 0.25, 1.15, EX.z - 0.1], 50), cam([EX.x + 0.8, 1.52, EX.z - 2.3], [EX.x + 0.3, 1.12, EX.z - 0.1], 46))]},
   // The door swings open; the light swallows everything.
   {id: '43', start: DOOR_OPEN + 4, end: 3180, kind: 'corridor', show: ['exit', 'field', 'fence'], lights: CORR, cast: [heroCorr, ...KIDS()],
     keys: [{at: 0, ambient: '#161816', fog: '#0a0c0a'}, {at: 10, ambient: '#3a3c3a', fog: '#6a6e6a'}, {at: 26, ambient: '#ffffff', fog: '#ffffff'}, {at: 76, ambient: '#ffffff', fog: '#ffffff'}],
