@@ -9,6 +9,7 @@ import {Subtitles} from './captions/Subtitles';
 import {CinematicCaptions} from './captions/CinematicCaptions';
 import {PixelCaptions} from './captions/PixelCaptions';
 import {Character} from './characters/Character';
+import {DebugView} from './DebugView';
 import {distortPose, evaluatePose, headPosition} from './characters/pose';
 import {characters} from './characters/registry';
 import {SceneContext, type SceneRuntime} from './context';
@@ -73,7 +74,12 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
       if (inst.distort) distortPose(pose, inst.distort, frame);
       return {inst, def, pose};
     });
-  const heads: Record<string, Vec3> = Object.fromEntries(posed.map((p) => [p.inst.id, headPosition(p.pose, p.def)]));
+  const heads: Record<string, Vec3> = Object.fromEntries(
+    posed.map((p) => {
+      const h = headPosition(p.pose, p.def);
+      return [p.inst.id, p.inst.elevation ? ([h[0], h[1] + p.inst.elevation, h[2]] as Vec3) : h];
+    }),
+  );
   const camera = evaluateCamera(spec.camera, frame, fps, heads);
 
   // ---- lights → shared uniforms (fake per-vertex lighting)
@@ -161,10 +167,17 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
                 </group>
               );
             })}
-            {posed.map(({inst, def, pose}) => (
-              <Character key={inst.id} def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
-            ))}
-            <FogSheets fog={env.fog} />
+            {posed.map(({inst, def, pose}) =>
+              inst.elevation ? (
+                <group key={inst.id} position={[0, inst.elevation, 0]}>
+                  <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
+                </group>
+              ) : (
+                <Character key={inst.id} def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
+              ),
+            )}
+            {!spec.look?.debug && <FogSheets fog={env.fog} />}
+            {spec.look?.debug && <DebugView mode={spec.look.debug} frame={frame} />}
           </SceneContext.Provider>
         </ThreeCanvas>
       </div>

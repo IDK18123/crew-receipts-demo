@@ -1,0 +1,303 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/lighthouse-timing.ts",
+ "clips": [
+  {
+   "id": "n01",
+   "src": "n01b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father drowned eleven years ago.",
+    "Last night, he knocked on the lighthouse door,",
+    "and begged me to turn off the light."
+   ]
+  },
+  {
+   "id": "n02",
+   "src": "n02a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father had been the lighthouse keeper",
+    "for thirty years.",
+    "When I was a child,",
+    "he taught me three rules."
+   ]
+  },
+  {
+   "id": "f01",
+   "src": "f01a.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=70,aecho=0.8:0.35:40|75:0.16|0.09",
+   "phrases": [
+    "Never let the light go out.",
+    "Never answer voices coming from the ocean.",
+    "And never open that door after midnight."
+   ]
+  },
+  {
+   "id": "n03",
+   "src": "n03a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I always thought he was trying to scare me.",
+    "Then he drowned,",
+    "and I inherited his job."
+   ]
+  },
+  {
+   "id": "n04",
+   "src": "n04a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "For eleven years, nothing happened."
+   ]
+  },
+  {
+   "id": "n05",
+   "src": "n05a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Last night, shortly after midnight,",
+    "the generator stopped.",
+    "For the first time since I'd taken over,",
+    "the lighthouse went dark."
+   ]
+  },
+  {
+   "id": "n06",
+   "src": "n06a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "That's when I heard footsteps.",
+    "Someone was climbing the stairs outside."
+   ]
+  },
+  {
+   "id": "f02",
+   "src": "f02b.mp3",
+   "gain_to": -23,
+   "fx": "highpass=f=110,lowpass=f=1500,aecho=0.8:0.55:70|130:0.28|0.16",
+   "phrases": [
+    "Son?",
+    "It's freezing out here.",
+    "Let me inside."
+   ]
+  },
+  {
+   "id": "n07",
+   "src": "n07b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I recognized his voice immediately.",
+    "Even that little cough he'd always had.",
+    "For a second, I forgot he was dead."
+   ]
+  },
+  {
+   "id": "h01",
+   "src": "h01a.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
+   "phrases": [
+    "Dad?"
+   ]
+  },
+  {
+   "id": "f03",
+   "src": "f03a.mp3",
+   "gain_to": -23,
+   "fx": "highpass=f=110,lowpass=f=1500,aecho=0.8:0.55:70|130:0.28|0.16",
+   "phrases": [
+    "Turn off the backup light, son.",
+    "Come outside."
+   ]
+  },
+  {
+   "id": "n08",
+   "src": "n08b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Then I remembered what he'd taught me.",
+    "Never answer voices coming from the ocean."
+   ]
+  },
+  {
+   "id": "n09",
+   "src": "n09a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Then I heard more voices.",
+    "Fishermen who'd disappeared years ago.",
+    "People whose funerals I'd attended.",
+    "They were all calling from the darkness."
+   ]
+  },
+  {
+   "id": "n10",
+   "src": "n10a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "When the light came back on,",
+    "everything went silent.",
+    "I thought I was safe."
+   ]
+  },
+  {
+   "id": "n11",
+   "src": "n11a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Then my daughter called",
+    "from our house in town."
+   ]
+  },
+  {
+   "id": "d01",
+   "src": "d01a.mp3",
+   "gain_to": -21,
+   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
+   "phrases": [
+    "Dad?"
+   ]
+  },
+  {
+   "id": "h02",
+   "src": "h02a.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
+   "phrases": [
+    "What's wrong, sweetheart?"
+   ]
+  },
+  {
+   "id": "d02",
+   "src": "d02a.mp3",
+   "gain_to": -21,
+   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
+   "phrases": [
+    "There's a man here.",
+    "He says he's Grandpa."
+   ]
+  },
+  {
+   "id": "h03",
+   "src": "h03b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
+   "phrases": [
+    "Listen to me!",
+    "Don't open the door!"
+   ]
+  },
+  {
+   "id": "d03",
+   "src": "d03a.mp3",
+   "gain_to": -22,
+   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
+   "phrases": [
+    "He's already inside."
+   ]
+  },
+  {
+   "id": "f04",
+   "src": "f04a.mp3",
+   "gain_to": -23,
+   "fx": "highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3,lowpass=f=2800",
+   "phrases": [
+    "Son?",
+    "Why didn't you let me in?"
+   ]
+  },
+  {
+   "id": "x-cough-door",
+   "src": "x-cough-src.wav",
+   "gain_to": -25,
+   "fx": "highpass=f=110,lowpass=f=1500,aecho=0.8:0.55:70|130:0.28|0.16"
+  },
+  {
+   "id": "v01w",
+   "src": "v01.mp3",
+   "gain_to": -27,
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.9*c0|c1=0.35*c0"
+  },
+  {
+   "id": "v02w",
+   "src": "v02.mp3",
+   "gain_to": -27,
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.3*c0|c1=0.85*c0"
+  },
+  {
+   "id": "v03w",
+   "src": "v03.mp3",
+   "gain_to": -27,
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.75*c0|c1=0.55*c0"
+  },
+  {
+   "id": "v04w",
+   "src": "v04.mp3",
+   "gain_to": -27,
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.25*c0|c1=0.9*c0"
+  },
+  {
+   "id": "v05w",
+   "src": "v05.mp3",
+   "gain_to": -27,
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.85*c0|c1=0.3*c0"
+  },
+  {
+   "id": "x-waves",
+   "src": "x-waves.mp3"
+  },
+  {
+   "id": "x-rain",
+   "src": "x-rain.mp3"
+  },
+  {
+   "id": "x-thunder",
+   "src": "x-thunder.mp3"
+  },
+  {
+   "id": "x-genrun",
+   "src": "x-genrun.mp3"
+  },
+  {
+   "id": "x-gendie",
+   "src": "x-gendie.mp3"
+  },
+  {
+   "id": "x-genstart",
+   "src": "x-genstart.mp3"
+  },
+  {
+   "id": "x-steps",
+   "src": "x-steps.mp3"
+  },
+  {
+   "id": "x-knock",
+   "src": "x-knock.mp3"
+  },
+  {
+   "id": "x-phone",
+   "src": "x-phone.mp3"
+  },
+  {
+   "id": "x-lamp",
+   "src": "x-lamp.mp3"
+  },
+  {
+   "id": "x-creak",
+   "src": "x-creak.mp3"
+  }
+ ]
+}

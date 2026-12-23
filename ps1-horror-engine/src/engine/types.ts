@@ -119,13 +119,15 @@ export interface CharacterInstance {
   props?: CharacterProp[];
   /** Frame ranges in which the character exists. Default: always. */
   visible?: [number, number][];
+  /** Height of the floor the character stands on (e.g. an upper storey). Default 0. */
+  elevation?: number;
   /** Uncanny distortion: stretched body, crooked head, nervous twitching. */
   distort?: {stretch?: number; tilt?: number; twitch?: number};
 }
 
 export interface CharacterProp {
   /** bundle = a folded uniform carried flat in the hand (shown only while `active`, if given). */
-  item: 'radio' | 'phone' | 'bundle' | 'key' | 'can' | 'wrench';
+  item: 'radio' | 'phone' | 'bundle' | 'key' | 'can' | 'wrench' | 'handset' | 'rag';
   /** Bundle: cloth colour. */
   color?: string;
   hand: 'left' | 'right';
@@ -224,6 +226,8 @@ export interface LookSpec {
   cutToBlack?: number;
   /** Caption style: 'retro' (engine default, typewriter), 'cinematic' (Stay Asleep) or 'pixel' (LostPolygon default from 003 on). */
   captions?: 'retro' | 'cinematic' | 'pixel';
+  /** Development viewport (behind-the-scenes renders): wireframe, clay, x-ray skeleton, or textured with the rig on top. */
+  debug?: 'wire' | 'clay' | 'xray' | 'rig';
   /** Frame ranges where the whole frame is filled with TV static. */
   staticBurst?: [number, number][];
 }

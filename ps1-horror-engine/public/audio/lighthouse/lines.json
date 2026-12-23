@@ -1,0 +1,683 @@
+{
+ "lines": [
+  {
+   "id": "n01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[quietly, haunted] My father drowned eleven years ago. [pause] [shaky breath] Last night... he knocked on the lighthouse door, and begged me to turn off the light."
+  },
+  {
+   "id": "n01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[quietly, haunted] My father drowned eleven years ago. [pause] [shaky breath] Last night... he knocked on the lighthouse door, and begged me to turn off the light."
+  },
+  {
+   "id": "n02a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[warmly, nostalgic] My father had been the lighthouse keeper for thirty years. [pause] When I was a child, he taught me three rules."
+  },
+  {
+   "id": "n02b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[warmly, nostalgic] My father had been the lighthouse keeper for thirty years. [pause] When I was a child, he taught me three rules."
+  },
+  {
+   "id": "f01a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[serious, gentle, protective] Never let the light go out. [pause] Never answer voices coming from the ocean. [pause] And never open that door after midnight. [coughs]"
+  },
+  {
+   "id": "f01b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[serious, gentle, protective] Never let the light go out. [pause] Never answer voices coming from the ocean. [pause] And never open that door after midnight. [coughs]"
+  },
+  {
+   "id": "n03a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[softly, a sad smile] I always thought he was trying to scare me. [pause] [sadly] Then he drowned... and I inherited his job."
+  },
+  {
+   "id": "n03b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[softly, a sad smile] I always thought he was trying to scare me. [pause] [sadly] Then he drowned... and I inherited his job."
+  },
+  {
+   "id": "n04a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[quietly, flat] For eleven years, nothing happened."
+  },
+  {
+   "id": "n04b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[quietly, flat] For eleven years, nothing happened."
+  },
+  {
+   "id": "n05a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[uneasy, low voice] Last night, shortly after midnight, the generator stopped. [pause] For the first time since I'd taken over, the lighthouse went dark."
+  },
+  {
+   "id": "n05b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[uneasy, low voice] Last night, shortly after midnight, the generator stopped. [pause] For the first time since I'd taken over, the lighthouse went dark."
+  },
+  {
+   "id": "n06a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[whispering, tense] That's when I heard footsteps. [pause] Someone was climbing the stairs outside."
+  },
+  {
+   "id": "n06b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[whispering, tense] That's when I heard footsteps. [pause] Someone was climbing the stairs outside."
+  },
+  {
+   "id": "f02a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[weak, shivering, vulnerable] Son? [pause] It's freezing out here. [pleading softly] Let me inside."
+  },
+  {
+   "id": "f02b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[weak, shivering, vulnerable] Son? [pause] It's freezing out here. [pleading softly] Let me inside."
+  },
+  {
+   "id": "n07a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[shocked, voice breaking] I recognized his voice immediately. [pause] Even that little cough he'd always had. [whispers] For a second, I forgot he was dead."
+  },
+  {
+   "id": "n07b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[shocked, voice breaking] I recognized his voice immediately. [pause] Even that little cough he'd always had. [whispers] For a second, I forgot he was dead."
+  },
+  {
+   "id": "h01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[trembling, barely a whisper] Dad?"
+  },
+  {
+   "id": "h01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[trembling, barely a whisper] Dad?"
+  },
+  {
+   "id": "f03a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[gently, coaxing, a little uneasy] Turn off the backup light, son. [pause] Come outside."
+  },
+  {
+   "id": "f03b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[gently, coaxing, a little uneasy] Turn off the backup light, son. [pause] Come outside."
+  },
+  {
+   "id": "n08a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[slowly, afraid] Then I remembered what he'd taught me. [whispers] Never answer voices coming from the ocean."
+  },
+  {
+   "id": "n08b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[slowly, afraid] Then I remembered what he'd taught me. [whispers] Never answer voices coming from the ocean."
+  },
+  {
+   "id": "n09a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[breathless, frightened] Then I heard more voices. [pause] Fishermen who'd disappeared years ago. [voice shaking] People whose funerals I'd attended. [panicked whisper] They were all calling from the darkness."
+  },
+  {
+   "id": "n09b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[breathless, frightened] Then I heard more voices. [pause] Fishermen who'd disappeared years ago. [voice shaking] People whose funerals I'd attended. [panicked whisper] They were all calling from the darkness."
+  },
+  {
+   "id": "n10a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[exhales shakily] When the light came back on, everything went silent. [pause] [quietly] I thought I was safe."
+  },
+  {
+   "id": "n10b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[exhales shakily] When the light came back on, everything went silent. [pause] [quietly] I thought I was safe."
+  },
+  {
+   "id": "n11a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[tired, softly] Then my daughter called from our house in town."
+  },
+  {
+   "id": "n11b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[tired, softly] Then my daughter called from our house in town."
+  },
+  {
+   "id": "d01a",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[childlike, sleepy, quiet] Dad?"
+  },
+  {
+   "id": "d01b",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[childlike, sleepy, quiet] Dad?"
+  },
+  {
+   "id": "h02a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[gentle, worried] What's wrong, sweetheart?"
+  },
+  {
+   "id": "h02b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[gentle, worried] What's wrong, sweetheart?"
+  },
+  {
+   "id": "d02a",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[childlike, innocent, curious] There's a man here. [pause] He says he's Grandpa."
+  },
+  {
+   "id": "d02b",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[childlike, innocent, curious] There's a man here. [pause] He says he's Grandpa."
+  },
+  {
+   "id": "h03a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[panicking, desperate] Listen to me! Don't open the door!"
+  },
+  {
+   "id": "h03b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[panicking, desperate] Listen to me! Don't open the door!"
+  },
+  {
+   "id": "d03a",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[childlike, quiet, matter-of-fact] He's already inside."
+  },
+  {
+   "id": "d03b",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[childlike, quiet, matter-of-fact] He's already inside."
+  },
+  {
+   "id": "f04a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[quietly, hurt, close to the phone] Son? [pause] Why didn't you let me in?"
+  },
+  {
+   "id": "f04b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[quietly, hurt, close to the phone] Son? [pause] Why didn't you let me in?"
+  },
+  {
+   "id": "v01",
+   "voice": "EkK5I93UQWFDigLMpZcX",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 5,
+   "text": "[distant, calling, cold] Come down to the water..."
+  },
+  {
+   "id": "v02",
+   "voice": "CwhRBWXzGAHq8TQ4Fs17",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 5,
+   "text": "[weak, calling out] It's so cold down here..."
+  },
+  {
+   "id": "v03",
+   "voice": "N2lVS1w4EtoT3dr4eOWO",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 5,
+   "text": "[calling, pleading] Let us in... let us in..."
+  },
+  {
+   "id": "v04",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 5,
+   "text": "[distant, crying out] Help me... please..."
+  },
+  {
+   "id": "v05",
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 5,
+   "text": "[calling, hollow] Turn off the light..."
+  }
+ ],
+ "sfx": [
+  {
+   "id": "x-waves",
+   "prompt": "Violent storm ocean waves crashing against jagged rocks below a cliff, deep booming surf and spray, powerful and threatening",
+   "seconds": 10,
+   "influence": 0.6
+  },
+  {
+   "id": "x-rain",
+   "prompt": "Heavy rain pouring in a storm with gusting wind, rain hitting stone walls and glass windows",
+   "seconds": 10,
+   "influence": 0.6
+  },
+  {
+   "id": "x-thunder",
+   "prompt": "Distant rolling thunder over the open ocean, long low rumble",
+   "seconds": 7,
+   "influence": 0.6
+  },
+  {
+   "id": "x-genrun",
+   "prompt": "Old diesel generator running steadily in a small stone room, low mechanical rumble and rattling",
+   "seconds": 8,
+   "influence": 0.6
+  },
+  {
+   "id": "x-gendie",
+   "prompt": "Old diesel generator sputtering and dying, engine coughing to a stop, electrical hum powering down",
+   "seconds": 5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-genstart",
+   "prompt": "Old diesel generator cranking several times, struggling and failing, then finally roaring to life",
+   "seconds": 8,
+   "influence": 0.6
+  },
+  {
+   "id": "x-steps",
+   "prompt": "Slow heavy footsteps climbing wet stone steps outside in the rain, approaching, muffled through a thick door",
+   "seconds": 7,
+   "influence": 0.6
+  },
+  {
+   "id": "x-knock",
+   "prompt": "Three slow heavy knocks on a thick old wooden door, muffled, with a pause between each knock",
+   "seconds": 4,
+   "influence": 0.6
+  },
+  {
+   "id": "x-phone",
+   "prompt": "Old rotary telephone bell ringing loudly in a small quiet room, two rings",
+   "seconds": 5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-lamp",
+   "prompt": "Lighthouse lamp rotation mechanism, gears turning slowly, electric hum and faint metal creaks",
+   "seconds": 8,
+   "influence": 0.6
+  },
+  {
+   "id": "x-creak",
+   "prompt": "Old metal lighthouse structure creaking and groaning in strong wind",
+   "seconds": 6,
+   "influence": 0.6
+  }
+ ]
+}

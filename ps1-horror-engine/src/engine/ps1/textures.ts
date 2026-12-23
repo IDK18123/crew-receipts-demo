@@ -166,6 +166,57 @@ export const textures = {
       speckle(g, r, 16, 16, 40, 0.25);
     }),
 
+  /** Cable-knit wool (fisherman's sweater): ribbed columns with twisted cables. */
+  knit: (base: string) =>
+    make(`knit${base}`, 16, 16, (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 16, 16);
+      for (let x = 0; x < 16; x += 4) {
+        g.fillStyle = 'rgba(0,0,0,0.16)';
+        g.fillRect(x, 0, 1, 16);
+        g.fillStyle = 'rgba(255,255,255,0.08)';
+        g.fillRect(x + 2, 0, 1, 16);
+      }
+      for (let y = 0; y < 16; y += 4) {
+        g.fillStyle = 'rgba(0,0,0,0.12)';
+        g.fillRect(1, y, 2, 1);
+        g.fillRect(9, y + 2, 2, 1);
+      }
+      speckle(g, r, 16, 16, 30, 0.2);
+    }),
+
+  /** `head` plus optional beard and weathering (opt-in; the plain head texture is unchanged). */
+  headPlus: (skin: string, hair: string | null, eye: string | undefined, long: boolean, beard: string | undefined, weathered: number) =>
+    make(`headp${skin}${hair}${eye}${long}${beard}${weathered}`, 64, 32, (g, r) => {
+      g.drawImage(textures.head(skin, hair, eye, long).image as CanvasImageSource, 0, 0);
+      const cx = 48;
+      if (weathered > 0) {
+        g.fillStyle = `rgba(40,20,15,${0.28 * weathered})`;
+        // Forehead lines, crow's feet, nasolabial folds.
+        g.fillRect(cx - 5, 9, 10, 1);
+        g.fillRect(cx - 4, 11, 8, 1);
+        g.fillRect(cx - 8, 14, 1, 2);
+        g.fillRect(cx + 7, 14, 1, 2);
+        g.fillRect(cx - 3, 18, 1, 4);
+        g.fillRect(cx + 3, 18, 1, 4);
+        g.fillStyle = `rgba(60,30,40,${0.25 * weathered})`;
+        g.fillRect(cx - 5, 17, 3, 1);
+        g.fillRect(cx + 2, 17, 3, 1);
+      }
+      if (beard) {
+        g.fillStyle = beard;
+        // Jaw and chin, moustache; the mouth itself is a separate mesh in front.
+        g.fillRect(cx - 8, 22, 16, 8);
+        g.fillRect(cx - 9, 18, 2, 6);
+        g.fillRect(cx + 7, 18, 2, 6);
+        g.fillRect(cx - 4, 20, 8, 2);
+        for (let i = 0; i < 50; i++) {
+          g.fillStyle = r() > 0.5 ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.12)';
+          g.fillRect(cx - 9 + Math.floor(r() * 18), 18 + Math.floor(r() * 12), 1, 1);
+        }
+      }
+    }),
+
   skin: (base: string) =>
     make(`skin${base}`, 8, 8, (g, r) => {
       g.fillStyle = base;

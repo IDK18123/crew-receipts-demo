@@ -4,7 +4,7 @@ Cached ElevenLabs generator (speech with word timing, and sound effects).
 
     python3 scripts/eleven.py public/audio/stay-asleep/lines.json
 
-lines.json: {"lines": [{"id", "voice", "model", "text", "settings"?}],
+lines.json: {"lines": [{"id", "voice", "model", "text", "settings"?, "seed"?}],
              "sfx":   [{"id", "prompt", "seconds", "influence"?}]}
 
 Every request is hashed (voice + model + text + settings, or prompt + length).
@@ -48,7 +48,7 @@ def main(spec_path):
     print(f'credits used before: {used0} / {limit}')
     made = 0
     for ln in spec.get('lines', []):
-        key = hashlib.sha256(json.dumps([ln['voice'], ln['model'], ln['text'], ln.get('settings')], sort_keys=True).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([ln['voice'], ln['model'], ln['text'], ln.get('settings')] + ([ln['seed']] if 'seed' in ln else []), sort_keys=True).encode()).hexdigest()
         mp3 = os.path.join(d, ln['id'] + '.mp3')
         if cache.get(ln['id']) == key and os.path.exists(mp3):
             print(f"  cached  {ln['id']}")
@@ -56,6 +56,8 @@ def main(spec_path):
         body = {'text': ln['text'], 'model_id': ln['model']}
         if ln.get('settings'):
             body['voice_settings'] = ln['settings']
+        if 'seed' in ln:
+            body['seed'] = ln['seed']
         code, out = curl_json(f"{API}/v1/text-to-speech/{ln['voice']}/with-timestamps?output_format=mp3_44100_128", body)
         if code != 200:
             sys.exit(f"  FAILED {ln['id']}: HTTP {code} {out[:300]!r}")

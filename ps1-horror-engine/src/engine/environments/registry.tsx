@@ -4,6 +4,7 @@ import {Factory} from './Factory';
 import {Hallway} from './Hallway';
 import {IndustrialCorridor} from './IndustrialCorridor';
 import {Bedroom} from './Bedroom';
+import {Coast} from './Coast';
 import {Sanctuary} from './Bunker';
 import {LivingRoom} from './LivingRoom';
 import {SecurityOffice} from './SecurityOffice';
@@ -24,6 +25,7 @@ export const environments: Record<string, React.FC<{params?: any}>> = {
   factory: Factory,
   suburb: Suburb,
   sanctuary: Sanctuary,
+  coast: Coast,
   sky: Sky,
   skyEye: SkyEye,
 };

@@ -29,6 +29,14 @@ export interface CharacterDef {
   stripes?: string;
   /** Child proportions 0..1 (bigger head, shorter legs and arms). */
   child?: number;
+  /** Beard colour (painted on the jaw). */
+  beard?: string;
+  /** Weathered face: wrinkles, deeper lines 0..1. */
+  weathered?: number;
+  /** Knit watch cap colour. */
+  cap?: string;
+  /** Cable-knit sweater texture on the shirt (and jacket if none). */
+  knit?: boolean;
 }
 
 export const characters: Record<string, CharacterDef> = {
@@ -240,4 +248,17 @@ export const characters: Record<string, CharacterDef> = {
   kidA: {name: 'Child', height: 1.15, build: 0.8, skin: '#c8a890', hair: '#2a2018', hairStyle: 'short', shirt: '#c84a3a', pants: '#3a4a6a', shoes: '#e8e4dc', slouch: 0, child: 1},
   kidB: {name: 'Child', height: 1.2, build: 0.8, skin: '#8a6a54', hair: '#141010', hairStyle: 'long', shirt: '#e8c84a', pants: '#4a6a4a', shoes: '#e8e4dc', slouch: 0, child: 1},
   kidC: {name: 'Child', height: 1.1, build: 0.78, skin: '#d0b098', hair: '#c8a060', hairStyle: 'short', shirt: '#4a8ac8', pants: '#3a3a4a', shoes: '#e8e4dc', slouch: 0, child: 1},
+  // ---- 005: The Lighthouse
+  /** The old lighthouse keeper (the father). */
+  keeper: {name: 'Keeper', height: 1.8, build: 1.06, skin: '#b4866c', hair: '#aeaca6', hairStyle: 'short', beard: '#b4b0a8', weathered: 1, cap: '#2c3a4e', shirt: '#c8bc9c', knit: true, pants: '#34363a', shoes: '#1e1a16', slouch: 0.15},
+  /** The protagonist, 35: dark hair, tired, navy knit under an olive canvas work jacket. */
+  keeperSon: {name: 'Son', height: 1.8, build: 0.98, skin: '#c29c86', hair: '#17120e', hairStyle: 'short', weathered: 0.45, shirt: '#2c384a', knit: true, jacket: '#4a5240', pants: '#383834', shoes: '#2a2018', slouch: 0.3},
+  /** The same man in his first years as keeper (no jacket). */
+  keeperSonYoung: {name: 'Son', height: 1.8, build: 0.98, skin: '#c29c86', hair: '#17120e', hairStyle: 'short', weathered: 0.15, shirt: '#2c384a', knit: true, pants: '#383834', shoes: '#2a2018', slouch: 0.2},
+  /** The protagonist aged eight, in a yellow raincoat. */
+  keeperBoy: {name: 'Boy', height: 1.26, build: 0.82, skin: '#c29c86', hair: '#17120e', hairStyle: 'short', shirt: '#3a4a6a', jacket: '#d4aa2a', pants: '#34405a', shoes: '#2a2420', slouch: 0, child: 1},
+  /** His daughter, eight. */
+  keeperGirl: {name: 'Daughter', height: 1.24, build: 0.8, skin: '#c8a08a', hair: '#3a2416', hairStyle: 'long', shirt: '#d8ccb0', jacket: '#a8342a', pants: '#3a4a6a', shoes: '#2a2420', slouch: 0, child: 1},
+  fisherA: {name: 'Fisherman', height: 1.76, build: 1.08, skin: '#b08068', hair: '#5a4a3a', hairStyle: 'short', beard: '#5a4a3a', weathered: 0.6, cap: '#7a2a22', shirt: '#3a3a3e', jacket: '#c8a02a', pants: '#3a3a3e', shoes: '#1a1a1a', slouch: 0.25},
+  fisherB: {name: 'Fisherman', height: 1.72, build: 1.0, skin: '#a87a62', hair: '#2a221a', hairStyle: 'short', weathered: 0.5, cap: '#2a3a3a', shirt: '#5a5446', knit: true, jacket: '#2e4a5a', pants: '#2e2e30', shoes: '#1a1a1a', slouch: 0.3},
 };

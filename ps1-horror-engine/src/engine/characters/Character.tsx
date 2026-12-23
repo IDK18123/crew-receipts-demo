@@ -61,6 +61,8 @@ const HandTool: React.FC<{prop: CharacterProp}> = ({prop}) => {
       steel: createPS1Material(shared, {map: textures.metal('#8a8e8a')}),
       can: createPS1Material(shared, {map: textures.plastic(prop.color ?? '#3a6a4a')}),
       water: createPS1Material(shared, {color: '#a8c8d8', transparent: true, opacity: 0.45}),
+      bakelite: createPS1Material(shared, {map: textures.plastic('#141210')}),
+      rag: createPS1Material(shared, {map: textures.cloth(prop.color ?? '#b8b0a0')}),
     }),
     [shared, prop.color],
   );
@@ -76,6 +78,32 @@ const HandTool: React.FC<{prop: CharacterProp}> = ({prop}) => {
         </mesh>
         <mesh material={m.brass} position={[0.008, -0.065, 0]}>
           <boxGeometry args={[0.012, 0.008, 0.006]} />
+        </mesh>
+      </group>
+    );
+  if (prop.item === 'handset')
+    // Old bakelite telephone handset gripped at the handle: earpiece toward the fingers (-y), mouthpiece toward the wrist.
+    return (
+      <group position={prop.offset ?? [0, -0.03, -0.035]} rotation={prop.tilt ?? [0, 0, 0]}>
+        <mesh material={m.bakelite}>
+          <boxGeometry args={[0.032, 0.17, 0.03]} />
+        </mesh>
+        <mesh material={m.bakelite} position={[0, -0.095, -0.022]}>
+          <boxGeometry args={[0.055, 0.045, 0.045]} />
+        </mesh>
+        <mesh material={m.bakelite} position={[0, 0.095, -0.022]}>
+          <boxGeometry args={[0.05, 0.045, 0.045]} />
+        </mesh>
+      </group>
+    );
+  if (prop.item === 'rag')
+    return (
+      <group position={[0, -0.05, -0.03]}>
+        <mesh material={m.rag} rotation={[0.2, 0.3, 0]}>
+          <boxGeometry args={[0.1, 0.09, 0.04]} />
+        </mesh>
+        <mesh material={m.rag} position={[0.01, -0.06, 0.01]} rotation={[0.5, 0, 0.2]}>
+          <boxGeometry args={[0.07, 0.06, 0.02]} />
         </mesh>
       </group>
     );
@@ -205,12 +233,17 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
   const parts = useMemo(() => {
     const mat = (map: THREE.Texture, color = '#ffffff') => createPS1Material(shared, {map, color});
     const skin = mat(textures.skin(def.skin));
-    const shirt = mat(textures.cloth(def.shirt));
+    const shirt = mat(def.knit ? textures.knit(def.shirt) : textures.cloth(def.shirt));
     const jacket = def.jacket ? mat(textures.cloth(def.jacket)) : shirt;
     const pants = mat(textures.cloth(def.pants));
     const shoes = mat(textures.cloth(def.shoes));
     const hair = mat(textures.hair(def.hair));
-    const headMat = mat(textures.head(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long'));
+    const headMat = mat(
+      def.beard || def.weathered
+        ? textures.headPlus(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long', def.beard, def.weathered ?? 0)
+        : textures.head(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long'),
+    );
+    const cap = mat(textures.knit(def.cap ?? '#2a3440'));
     const dark = createPS1Material(shared, {color: '#140806'});
     const shadow = createPS1Material(shared, {map: textures.glow(), color: '#000000', transparent: true, opacity: 0.75});
     const metal = mat(textures.metal('#8a8c88'));
@@ -254,7 +287,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
         return g;
       })(),
     };
-    return {skin, shirt, jacket, pants, shoes, hair, headMat, dark, shadow, metal, hat, stripe, geo};
+    return {skin, shirt, jacket, pants, shoes, hair, headMat, dark, shadow, metal, hat, stripe, cap, geo};
   }, [def, shared, P, H]);
 
   const {geo} = parts;
@@ -281,7 +314,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
             ?.filter((p) => (p.hand === 'left') === side < 0)
             .map((p, i) => (
               <group key={i} position={[0, -P.forearm, 0]}>
-                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : p.item === 'key' || p.item === 'can' || p.item === 'wrench' ? <HandTool prop={p} /> : <HandRadio prop={p} H={H} />}
+                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : p.item === 'key' || p.item === 'can' || p.item === 'wrench' || p.item === 'handset' || p.item === 'rag' ? <HandTool prop={p} /> : <HandRadio prop={p} H={H} />}
               </group>
             ))}
         </group>
@@ -321,7 +354,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
   const mouthFront = -P.head * 0.36 - 0.008;
 
   return (
-    <group position={pose.position} rotation={pose.lie ? [pose.lie * (Math.PI / 2), pose.heading, 0, 'YXZ'] : [0, pose.heading, 0]} scale={stretch ? [1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)] : undefined}>
+    <group userData={{character: def.name}} position={pose.position} rotation={pose.lie ? [pose.lie * (Math.PI / 2), pose.heading, 0, 'YXZ'] : [0, pose.heading, 0]} scale={stretch ? [1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)] : undefined}>
       <mesh geometry={geo.shadow} material={parts.shadow} position={[0, 0.01, 0]} renderOrder={1} />
       <group position={[0, hipsY, 0]} rotation={rot(pose.hips)}>
         <mesh geometry={geo.pelvis} material={parts.pants} position={[0, 0.05 * H, 0]} />
@@ -354,6 +387,16 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                     </mesh>
                     <mesh material={parts.hat} position={[0, 0.004, -P.head * 0.08]}>
                       <cylinderGeometry args={[P.head * 0.56, P.head * 0.56, 0.012, 8]} />
+                    </mesh>
+                  </group>
+                )}
+                {def.cap && (
+                  <group position={[0, P.head * 0.62, P.head * 0.02]}>
+                    <mesh material={parts.cap} scale={[0.86, 0.7, 0.96]}>
+                      <sphereGeometry args={[P.head * 0.56, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                    </mesh>
+                    <mesh material={parts.cap} position={[0, 0.02, 0]} scale={[0.86, 1, 0.96]}>
+                      <cylinderGeometry args={[P.head * 0.585, P.head * 0.585, 0.055, 8]} />
                     </mesh>
                   </group>
                 )}
