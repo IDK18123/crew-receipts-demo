@@ -1,0 +1,396 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/bunker-timing.ts",
+ "clips": [
+  {
+   "id": "b01",
+   "src": "b01.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "The world ended when I was seven.",
+    "At least, that's what they wanted me to believe."
+   ]
+  },
+  {
+   "id": "b02",
+   "src": "b02.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I remember the sirens.",
+    "My mother grabbed my hand,",
+    "and we followed hundreds of terrified people",
+    "into an underground shelter."
+   ]
+  },
+  {
+   "id": "b03",
+   "src": "b03.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "They promised we'd be home in a few weeks.",
+    "We never went home."
+   ]
+  },
+  {
+   "id": "b04",
+   "src": "b04.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "That was twenty years ago."
+   ]
+  },
+  {
+   "id": "b05",
+   "src": "b05.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Everyone underground had an assigned job.",
+    "My mother worked in maintenance",
+    "alongside a man named Walter."
+   ]
+  },
+  {
+   "id": "b06",
+   "src": "b06.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Every morning, the speakers told us",
+    "the radiation outside would kill us."
+   ]
+  },
+  {
+   "id": "b07",
+   "src": "b07.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Anyone who questioned the announcements disappeared.",
+    "By breakfast, their beds were empty."
+   ]
+  },
+  {
+   "id": "b08",
+   "src": "b08.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "My mother died three years ago."
+   ]
+  },
+  {
+   "id": "b09",
+   "src": "b09.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Before she died, she asked me",
+    "to describe what the sky looked like."
+   ]
+  },
+  {
+   "id": "b10",
+   "src": "b10.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I couldn't remember."
+   ]
+  },
+  {
+   "id": "b11",
+   "src": "b11.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I was assigned to take her place in maintenance."
+   ]
+  },
+  {
+   "id": "b12",
+   "src": "b12.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Yesterday, while repairing a ventilation shaft,",
+    "I heard birds singing."
+   ]
+  },
+  {
+   "id": "w01",
+   "src": "w01.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Get away from that vent."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "p01",
+   "src": "p01.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "How are there birds outside?"
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "w02",
+   "src": "w02.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Because there was never a war."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "p02",
+   "src": "p02.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "How do you know?"
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "w03",
+   "src": "w03.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Your mother and I were repairing",
+    "a security monitor six years ago.",
+    "We accidentally connected",
+    "to an outside camera."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "p03",
+   "src": "p03.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "What did you see?"
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "w04",
+   "src": "w04.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "A woman watering her garden."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "p04",
+   "src": "p04.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Why didn't you tell anyone?"
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "w05",
+   "src": "w05.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Your mother wanted to.",
+    "I convinced her to stay quiet."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "w06",
+   "src": "w06.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "She spent the rest of her life down here",
+    "because I was afraid.",
+    "I'm not letting that happen to you."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "w07",
+   "src": "w07.mp3",
+   "gain_to": -20,
+   "phrases": [
+    "Take the key."
+   ],
+   "fx": "highpass=f=70,aecho=0.8:0.3:28|47:0.12|0.07"
+  },
+  {
+   "id": "b13",
+   "src": "b13.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "The next morning, I opened the maintenance exit."
+   ]
+  },
+  {
+   "id": "b14",
+   "src": "b14.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "The sunlight hurt my eyes."
+   ]
+  },
+  {
+   "id": "b15",
+   "src": "b15.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "There were trees. Cars.",
+    "Houses. Children playing."
+   ]
+  },
+  {
+   "id": "b16",
+   "src": "b16.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "The world hadn't ended.",
+    "Only ours had."
+   ]
+  },
+  {
+   "id": "b17",
+   "src": "b17.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Behind a perimeter fence, I discovered a sign.",
+    "Project Sanctuary."
+   ]
+  },
+  {
+   "id": "b18",
+   "src": "b18.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "It was an experiment to determine",
+    "how long humans would obey authority",
+    "if they believed the alternative was death."
+   ]
+  },
+  {
+   "id": "s01",
+   "src": "s01.mp3",
+   "gain_to": -21,
+   "phrases": [
+    "Subject has discovered the surface.",
+    "Begin phase two."
+   ],
+   "fx": "highpass=f=80,aecho=0.8:0.25:20|35:0.08|0.05"
+  },
+  {
+   "id": "b19",
+   "src": "b19.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Then the sirens started."
+   ]
+  },
+  {
+   "id": "pa01",
+   "src": "pa01.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "A nuclear attack has been detected.",
+    "Proceed immediately to your",
+    "designated underground shelters.",
+    "Do not approach anyone",
+    "claiming the threat is false."
+   ],
+   "fx": "highpass=f=320,lowpass=f=3400,acrusher=bits=10:mix=0.2:mode=log,aecho=0.8:0.55:190|370:0.32|0.16"
+  },
+  {
+   "id": "p05",
+   "src": "p05.mp3",
+   "gain_to": -17,
+   "phrases": [
+    "There is no war!"
+   ],
+   "fx": "aecho=0.8:0.5:120|240:0.18|0.08"
+  },
+  {
+   "id": "p06",
+   "src": "p06.mp3",
+   "gain_to": -17,
+   "phrases": [
+    "Please! Don't go down there!"
+   ],
+   "fx": "aecho=0.8:0.5:120|240:0.18|0.08"
+  },
+  {
+   "id": "b20",
+   "src": "b20.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Nobody listened."
+   ]
+  },
+  {
+   "id": "b21",
+   "src": "b21.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "I watched a mother grab her little boy's hand.",
+    "She covered his ears",
+    "as they walked past me."
+   ]
+  },
+  {
+   "id": "b22",
+   "src": "b22.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "And suddenly, I remembered something.",
+    "Twenty years ago,",
+    "there had been a man outside our bunker."
+   ]
+  },
+  {
+   "id": "b23",
+   "src": "b23.mp3",
+   "gain_to": -19,
+   "phrases": [
+    "Screaming the exact same thing."
+   ]
+  },
+  {
+   "id": "x-siren",
+   "src": "fx-siren.mp3",
+   "gain_to": -24
+  },
+  {
+   "id": "x-crowd",
+   "src": "fx-crowd.mp3",
+   "gain_to": -27
+  },
+  {
+   "id": "x-blastdoor",
+   "src": "fx-blastdoor.mp3",
+   "gain_to": -20
+  },
+  {
+   "id": "x-birds",
+   "src": "fx-birds.mp3",
+   "gain_to": -30
+  },
+  {
+   "id": "x-outdoor",
+   "src": "fx-outdoor.mp3",
+   "gain_to": -27
+  },
+  {
+   "id": "x-keylock",
+   "src": "fx-keylock.mp3",
+   "gain_to": -22
+  },
+  {
+   "id": "x-tools",
+   "src": "fx-tools.mp3",
+   "gain_to": -24
+  },
+  {
+   "id": "x-hatch",
+   "src": "fx-hatch.mp3",
+   "gain_to": -22
+  }
+ ]
+}

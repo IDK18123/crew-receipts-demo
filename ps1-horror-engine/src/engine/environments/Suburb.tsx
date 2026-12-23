@@ -61,6 +61,10 @@ export interface SuburbParams {
   lamps?: {x: number; z: number; side: 1 | -1; light?: string}[];
   /** Overall window-glass tint seen from outside (night blue vs. dawn red reflections). */
   glassTint?: string;
+  /** Daytime look (opt-in): lawn and foliage colours, and wind in the trees (0 = still). */
+  grass?: string;
+  leaves?: string;
+  wind?: number;
 }
 
 // ---------------------------------------------------------------- house
@@ -195,8 +199,12 @@ const House: React.FC<{spec: HouseSpec; glassTint: string}> = ({spec, glassTint}
 
 // ---------------------------------------------------------------- vegetation
 
+const VegColor = React.createContext<string | undefined>(undefined);
+const Wind = React.createContext(0);
+
 const useVeg = () => {
-  const leaf = usePS1Material({map: HT.leaves('#24321c')});
+  const leafColor = React.useContext(VegColor);
+  const leaf = usePS1Material({map: HT.leaves(leafColor ?? '#24321c')}, [leafColor]);
   const bark = usePS1Material({map: HT.bark()});
   const pine = usePS1Material({map: HT.leaves('#1a281a')});
   const geo = useMemo(() => {
@@ -227,9 +235,13 @@ const Tree: React.FC<{x: number; z: number; s?: number; pine?: boolean}> = ({x, 
         ))}
       </group>
     );
+  const wind = React.useContext(Wind);
+  const {t} = useScene();
+  const sway = wind ? Math.sin(t * 1.1 + k * 9) * 0.035 * wind + Math.sin(t * 2.7 + k * 3) * 0.012 * wind : 0;
   return (
     <group position={[x, 0, z]} scale={s} rotation={[0, k * 6, 0]}>
       <mesh geometry={geo.trunk} material={bark} />
+      <group rotation={[sway * 0.6, 0, sway]} position={[0, 0, 0]}>
       <mesh geometry={geo.trunk} material={bark} position={[0.2, 1.6, 0]} rotation={[0, 0, -0.6]} scale={[0.6, 0.5, 0.6]} />
       {[
         [0, 3.4, 0, 1.6],
@@ -240,6 +252,7 @@ const Tree: React.FC<{x: number; z: number; s?: number; pine?: boolean}> = ({x, 
       ].map(([bx, by, bz, bs], i) => (
         <mesh key={i} geometry={geo.blob} material={leaf} position={[bx, by, bz]} scale={[bs, bs * 0.85, bs]} rotation={[i, i * 1.3, 0]} />
       ))}
+      </group>
     </group>
   );
 };
@@ -444,9 +457,11 @@ export const Suburb: React.FC<{params?: SuburbParams}> = ({params = {}}) => {
   const dashes = useMemo(() => Array.from({length: 30}, (_, i) => -58 + i * 4), []);
   const glassTint = params.glassTint ?? '#141c28';
   return (
+    <VegColor.Provider value={params.leaves}>
+    <Wind.Provider value={params.wind ?? 0}>
     <group>
       {/* Lawns everywhere, then hard surfaces on top */}
-      <Panel size={[L, 80]} position={[0, -0.005, 8]} rotation={[-Math.PI / 2, 0, 0]} tile={[2, 2]} density={0.6} material={{map: HT.grass('#28341e')}} />
+      <Panel size={[L, 80]} position={[0, -0.005, 8]} rotation={[-Math.PI / 2, 0, 0]} tile={[2, 2]} density={0.6} material={{map: HT.grass(params.grass ?? '#28341e')}} />
       <Panel size={[L, S.road1 - S.road0]} position={[0, 0.01, (S.road0 + S.road1) / 2]} rotation={[-Math.PI / 2, 0, 0]} tile={[3, 3]} density={1} material={{map: HT.asphalt()}} />
       {dashes.map((x) => (
         <mesh key={x} material={dash} position={[x, 0.016, (S.road0 + S.road1) / 2]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -499,5 +514,7 @@ export const Suburb: React.FC<{params?: SuburbParams}> = ({params = {}}) => {
         <Block key={x} size={[0.55, 1.0, 0.6]} position={[x, 0.63, S.walk0 + 0.5]} material={{map: textures.plastic(x < -4 ? '#2a3a2a' : '#2a2c34')}} />
       ))}
     </group>
+    </Wind.Provider>
+    </VegColor.Provider>
   );
 };

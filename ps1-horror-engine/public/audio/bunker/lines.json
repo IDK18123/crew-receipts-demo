@@ -1,0 +1,510 @@
+{
+ "lines": [
+  {
+   "id": "b01",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly] The world ended when I was seven. [pause] At least, that's what they wanted me to believe."
+  },
+  {
+   "id": "b02",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[nostalgic, uneasy] I remember the sirens. My mother grabbed my hand, and we followed hundreds of terrified people into an underground shelter."
+  },
+  {
+   "id": "b03",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly] They promised we'd be home in a few weeks. [sighs] We never went home."
+  },
+  {
+   "id": "b04",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[softly] That was twenty years ago."
+  },
+  {
+   "id": "b05",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[flat, tired] Everyone underground had an assigned job. My mother worked in maintenance alongside a man named Walter."
+  },
+  {
+   "id": "b06",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[uneasy] Every morning, the speakers told us the radiation outside would kill us."
+  },
+  {
+   "id": "b07",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly, uneasy] Anyone who questioned the announcements disappeared. [pause] By breakfast, their beds were empty."
+  },
+  {
+   "id": "b08",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[sad] My mother died three years ago."
+  },
+  {
+   "id": "b09",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[sad, quietly] Before she died, she asked me to describe what the sky looked like."
+  },
+  {
+   "id": "b10",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[voice breaking] I couldn't remember."
+  },
+  {
+   "id": "b11",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[tired] I was assigned to take her place in maintenance."
+  },
+  {
+   "id": "b12",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly, confused] Yesterday, while repairing a ventilation shaft, I heard birds singing."
+  },
+  {
+   "id": "w01",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers urgently] Get away from that vent."
+  },
+  {
+   "id": "p01",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers, confused] How are there birds outside?"
+  },
+  {
+   "id": "w02",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers, trembling] Because there was never a war."
+  },
+  {
+   "id": "p02",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers, shaken] How do you know?"
+  },
+  {
+   "id": "w03",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers, nervously] Your mother and I were repairing a security monitor six years ago. We accidentally connected to an outside camera."
+  },
+  {
+   "id": "p03",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers] What did you see?"
+  },
+  {
+   "id": "w04",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers, haunted] A woman watering her garden."
+  },
+  {
+   "id": "p04",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[angry, voice rising] Why didn't you tell anyone?"
+  },
+  {
+   "id": "w05",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[ashamed, trembling] Your mother wanted to. I convinced her to stay quiet."
+  },
+  {
+   "id": "w06",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[regretful, voice breaking] She spent the rest of her life down here because I was afraid. [pause] I'm not letting that happen to you."
+  },
+  {
+   "id": "w07",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispers, shaky] Take the key."
+  },
+  {
+   "id": "b13",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly, tense] The next morning, I opened the maintenance exit."
+  },
+  {
+   "id": "b14",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[overwhelmed, quietly] The sunlight hurt my eyes."
+  },
+  {
+   "id": "b15",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[emotional, in awe] There were trees. Cars. Houses. Children playing."
+  },
+  {
+   "id": "b16",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[devastated, voice breaking] The world hadn't ended. [pause] Only ours had."
+  },
+  {
+   "id": "b17",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[uneasy] Behind a perimeter fence, I discovered a sign. [pause] Project Sanctuary."
+  },
+  {
+   "id": "b18",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[disbelief, quietly] It was an experiment to determine how long humans would obey authority if they believed the alternative was death."
+  },
+  {
+   "id": "s01",
+   "voice": "onwK4e9ZLuTAKqWW03F9",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.88,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": false
+   },
+   "text": "Subject has discovered the surface. Begin phase two."
+  },
+  {
+   "id": "b19",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[tense, quietly] Then the sirens started."
+  },
+  {
+   "id": "pa01",
+   "voice": "pNInz6obpgDQGcFmaJgB",
+   "model": "eleven_multilingual_v2",
+   "settings": {
+    "stability": 0.92,
+    "similarity_boost": 0.75,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "A nuclear attack has been detected. Proceed immediately to your designated underground shelters. Do not approach anyone claiming the threat is false."
+  },
+  {
+   "id": "p05",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[shouting, desperate] There is no war!"
+  },
+  {
+   "id": "p06",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[shouting, terrified, desperate] Please! Don't go down there!"
+  },
+  {
+   "id": "b20",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[hopeless, quietly] Nobody listened."
+  },
+  {
+   "id": "b21",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[quietly, devastated] I watched a mother grab her little boy's hand. She covered his ears as they walked past me."
+  },
+  {
+   "id": "b22",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[slowly, realizing] And suddenly, I remembered something. [pause] Twenty years ago, there had been a man outside our bunker."
+  },
+  {
+   "id": "b23",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "text": "[whispering, hopeless] Screaming the exact same thing."
+  }
+ ],
+ "sfx": [
+  {
+   "id": "fx-siren",
+   "prompt": "Distant civil defense air raid siren wailing over a suburban neighborhood at night, slow rise and fall, echoing between houses",
+   "seconds": 10,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-crowd",
+   "prompt": "Frightened crowd evacuating at night, anxious murmuring, a child crying, hurried footsteps on pavement, distant, no music",
+   "seconds": 8,
+   "influence": 0.5
+  },
+  {
+   "id": "fx-blastdoor",
+   "prompt": "Massive steel blast door slowly grinding shut, hydraulic hiss, deep heavy metallic boom as it seals, long echo in a concrete tunnel",
+   "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-birds",
+   "prompt": "Faint birdsong heard through a long metal ventilation duct, distant, hollow and echoing",
+   "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-outdoor",
+   "prompt": "Peaceful suburban afternoon ambience, gentle wind in trees, birds chirping, distant children playing, a car passing in the distance",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "fx-keylock",
+   "prompt": "Keys jingling, a key inserted into a heavy metal lock and turned, heavy steel bolt unlocking with a clunk",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "fx-tools",
+   "prompt": "Wrench tightening bolts on a metal ventilation duct, metallic clanks and scrapes, maintenance work in an echoing room",
+   "seconds": 4,
+   "influence": 0.5
+  },
+  {
+   "id": "fx-hatch",
+   "prompt": "Heavy steel maintenance door creaking open slowly, hinges groaning, then a rush of outside wind",
+   "seconds": 4,
+   "influence": 0.6
+  }
+ ]
+}

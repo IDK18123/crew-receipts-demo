@@ -52,6 +52,61 @@ const HandBundle: React.FC<{prop: CharacterProp}> = ({prop}) => {
   );
 };
 
+/** Small hand-held objects: a brass key, a watering can, a wrench (shown only while `active`, if given). */
+const HandTool: React.FC<{prop: CharacterProp}> = ({prop}) => {
+  const {shared, frame} = useScene();
+  const m = useMemo(
+    () => ({
+      brass: createPS1Material(shared, {map: textures.metal('#b89a4a')}),
+      steel: createPS1Material(shared, {map: textures.metal('#8a8e8a')}),
+      can: createPS1Material(shared, {map: textures.plastic(prop.color ?? '#3a6a4a')}),
+      water: createPS1Material(shared, {color: '#a8c8d8', transparent: true, opacity: 0.45}),
+    }),
+    [shared, prop.color],
+  );
+  if (prop.active && !prop.active.some(([a, b]) => frame >= a && frame <= b)) return null;
+  if (prop.item === 'key')
+    return (
+      <group position={[0, -0.035, -0.02]} rotation={[0.3, 0, 0]}>
+        <mesh material={m.brass}>
+          <boxGeometry args={[0.035, 0.035, 0.008]} />
+        </mesh>
+        <mesh material={m.brass} position={[0, -0.045, 0]}>
+          <boxGeometry args={[0.009, 0.06, 0.006]} />
+        </mesh>
+        <mesh material={m.brass} position={[0.008, -0.065, 0]}>
+          <boxGeometry args={[0.012, 0.008, 0.006]} />
+        </mesh>
+      </group>
+    );
+  if (prop.item === 'wrench')
+    return (
+      <group position={[0, -0.04, -0.02]}>
+        <mesh material={m.steel} position={[0, -0.08, 0]}>
+          <boxGeometry args={[0.025, 0.22, 0.012]} />
+        </mesh>
+        <mesh material={m.steel} position={[0, -0.2, 0]}>
+          <boxGeometry args={[0.06, 0.04, 0.014]} />
+        </mesh>
+      </group>
+    );
+  // Watering can, held by the handle; water pours from the spout while active.
+  const pour = Math.sin(frame * 0.9) * 0.01;
+  return (
+    <group position={[0, -0.12, 0]}>
+      <mesh material={m.can}>
+        <boxGeometry args={[0.16, 0.18, 0.24]} />
+      </mesh>
+      <mesh material={m.can} position={[0, 0.06, -0.2]} rotation={[-0.9, 0, 0]}>
+        <boxGeometry args={[0.03, 0.03, 0.22]} />
+      </mesh>
+      <mesh material={m.water} position={[0, -0.2 + pour, -0.31]}>
+        <boxGeometry args={[0.03, 0.42, 0.03]} />
+      </mesh>
+    </group>
+  );
+};
+
 const HandRadio: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
   const {shared, frame} = useScene();
   const m = useMemo(
@@ -226,7 +281,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
             ?.filter((p) => (p.hand === 'left') === side < 0)
             .map((p, i) => (
               <group key={i} position={[0, -P.forearm, 0]}>
-                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : <HandRadio prop={p} H={H} />}
+                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : p.item === 'key' || p.item === 'can' || p.item === 'wrench' ? <HandTool prop={p} /> : <HandRadio prop={p} H={H} />}
               </group>
             ))}
         </group>

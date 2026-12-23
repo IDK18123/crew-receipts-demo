@@ -78,7 +78,7 @@ export interface EnvironmentSpec {
 export type CharacterAction =
   | {type: 'stand'; start: number; end: number}
   /** Walk from the current position to `to` (x, z). */
-  | {type: 'walk'; start: number; end: number; to: Vec2; stride?: number; ease?: Easing; backward?: boolean}
+  | {type: 'walk'; start: number; end: number; to: Vec2; stride?: number; ease?: Easing; backward?: boolean; run?: boolean}
   /** Rotate the body to a heading in degrees (0 = facing -Z, i.e. away from a default camera). */
   | {type: 'turn'; start: number; end: number; heading: number; ease?: Easing}
   | {type: 'sit'; start: number; end: number; transition?: number; seatHeight?: number}
@@ -89,7 +89,7 @@ export type CharacterAction =
   /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
   | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number}
   /** Aim an arm at a world point (reaching for an object). `amount` 0..1 = how far it extends. */
-  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number}
+  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number; local?: boolean; tremble?: number; ik?: boolean}
   /** Startle jolt: sharp attack at `start`, settles over `decay` frames. */
   | {type: 'flinch'; start: number; end: number; strength?: number; decay?: number}
   /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
@@ -103,7 +103,9 @@ export type CharacterAction =
   /** Lie on the back: `at` = where the feet rest (y = mattress + ~0.11), head toward `heading` (deg, head direction). */
   | {type: 'lie'; start: number; end: number; at: Vec3; heading: number; transition?: number; still?: boolean}
   /** A wide, closed-lip grin (0..1). */
-  | {type: 'smile'; start: number; end: number; amount?: number; blend?: number};
+  | {type: 'smile'; start: number; end: number; amount?: number; blend?: number}
+  /** Crouch/kneel low (e.g. to touch the ground). */
+  | {type: 'crouch'; start: number; end: number; amount?: number; blend?: number};
 
 export interface CharacterInstance {
   id: string;
@@ -123,7 +125,7 @@ export interface CharacterInstance {
 
 export interface CharacterProp {
   /** bundle = a folded uniform carried flat in the hand (shown only while `active`, if given). */
-  item: 'radio' | 'phone' | 'bundle';
+  item: 'radio' | 'phone' | 'bundle' | 'key' | 'can' | 'wrench';
   /** Bundle: cloth colour. */
   color?: string;
   hand: 'left' | 'right';

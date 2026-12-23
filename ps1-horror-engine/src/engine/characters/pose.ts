@@ -55,19 +55,20 @@ export interface Proportions {
 
 export const proportions = (def: CharacterDef): Proportions => {
   const H = def.height;
-  const legLen = 0.5 * H;
+  const k = def.child ?? 0;
+  const legLen = (0.5 - 0.06 * k) * H;
   const foot = 0.035 * H;
-  const thigh = 0.245 * H;
+  const thigh = (0.245 - 0.03 * k) * H;
   return {
     legLen,
     thigh,
     foot,
     shin: legLen - thigh - foot,
-    torso: 0.31 * H,
-    neck: 0.04 * H,
-    head: 0.125 * H,
-    upperArm: 0.18 * H,
-    forearm: 0.17 * H,
+    torso: (0.31 - 0.01 * k) * H,
+    neck: (0.04 - 0.01 * k) * H,
+    head: (0.125 + 0.055 * k) * H,
+    upperArm: (0.18 - 0.02 * k) * H,
+    forearm: (0.17 - 0.02 * k) * H,
     shoulderW: 0.115 * H * def.build,
     hipW: 0.06 * H * def.build,
   };
@@ -87,6 +88,8 @@ interface Root {
   walkWeight: number;
   turnWeight: number;
   turnPhase: number;
+  /** 0..1 how much of the current walk is a run. */
+  run: number;
 }
 
 /** Locomotion: integrate walk / turn actions up to `frame` (closed form, no stepping). */
@@ -97,6 +100,7 @@ function evaluateRoot(inst: CharacterInstance, frame: number): Root {
   let walkWeight = 0;
   let turnWeight = 0;
   let turnPhase = 0;
+  let run = 0;
   const acts = [...inst.actions].sort((a, b) => a.start - b.start);
   for (const a of acts) {
     if (frame < a.start) break;
@@ -114,7 +118,10 @@ function evaluateRoot(inst: CharacterInstance, frame: number): Root {
         const target = a.backward ? headingOf(-dx, -dz) : headingOf(dx, dz);
         heading = lerpAngle(heading, target, smoothstep(a.start, a.start + 8, frame));
       }
-      if (frame <= a.end) walkWeight = windowBlend(frame, a.start, a.end, Math.min(6, (a.end - a.start) / 3));
+      if (frame <= a.end) {
+        walkWeight = windowBlend(frame, a.start, a.end, Math.min(6, (a.end - a.start) / 3));
+        run = a.run ? 1 : 0;
+      }
     } else if (a.type === 'turn') {
       const p = ease(a.ease ?? 'easeInOut', progress(frame, a.start, a.end));
       const startHeading = heading;
@@ -126,7 +133,7 @@ function evaluateRoot(inst: CharacterInstance, frame: number): Root {
       }
     }
   }
-  return {pos, heading, stride, walkWeight, turnWeight, turnPhase};
+  return {pos, heading, stride, walkWeight, turnWeight, turnPhase, run};
 }
 
 const active = <T extends CharacterAction['type']>(inst: CharacterInstance, type: T, frame: number) =>
@@ -201,12 +208,23 @@ export function evaluatePose(
     const ph = root.stride * Math.PI; // one step = half a cycle
     const s = Math.sin(ph);
     const c = Math.cos(ph);
-    const legAmp = 0.42 * w;
+    const r = root.run;
+    const legAmp = (0.42 + 0.3 * r) * w;
     pose.hipL = add(pose.hipL, v(s * legAmp));
     pose.hipR = add(pose.hipR, v(-s * legAmp));
     // Knee bends while each leg swings forward (hip angle increasing).
-    pose.kneeL -= Math.max(0, c) * 0.65 * w;
-    pose.kneeR -= Math.max(0, -c) * 0.65 * w;
+    pose.kneeL -= Math.max(0, c) * (0.65 + 0.75 * r) * w;
+    pose.kneeR -= Math.max(0, -c) * (0.65 + 0.75 * r) * w;
+    if (r > 0) {
+      // Running: lean in, pump bent arms, bounce.
+      pose.spine = add(pose.spine, v(-0.16 * r * w));
+      pose.neck = add(pose.neck, v(0.1 * r * w));
+      pose.shoulderL = add(pose.shoulderL, v(-s * 0.45 * r * w));
+      pose.shoulderR = add(pose.shoulderR, v(s * 0.45 * r * w));
+      pose.elbowL += 1.0 * r * w;
+      pose.elbowR += 1.0 * r * w;
+      pose.hipsDrop += (0.05 + Math.abs(s) * 0.04) * r * w;
+    }
     pose.ankleL += -s * 0.15 * w;
     pose.ankleR += s * 0.15 * w;
     pose.shoulderL = add(pose.shoulderL, v(-s * 0.3 * w));
@@ -244,6 +262,21 @@ export function evaluatePose(
     pose.shoulderR = add(pose.shoulderR, v(0.45 * sw));
     pose.elbowL += 0.7 * sw;
     pose.elbowR += 0.7 * sw;
+  }
+
+  // ---- crouch layer (kneel low, e.g. to touch the ground)
+  for (const a of active(inst, 'crouch', frame)) {
+    const cw = windowBlend(frame, a.start, a.end, a.blend ?? 18) * (a.amount ?? 1);
+    if (cw <= 0) continue;
+    pose.hipsDrop = lerp(pose.hipsDrop, P.legLen * 0.5, cw);
+    pose.hipL = add(pose.hipL, v(1.55 * cw, 0, -0.1 * cw));
+    pose.hipR = add(pose.hipR, v(0.6 * cw, 0, 0.1 * cw));
+    pose.kneeL -= 2.1 * cw;
+    pose.kneeR -= 1.9 * cw;
+    pose.ankleL += 0.5 * cw;
+    pose.ankleR += 1.3 * cw;
+    pose.spine = add(pose.spine, v(-0.32 * cw));
+    pose.neck = add(pose.neck, v(0.12 * cw));
   }
 
   // ---- lean layer (e.g. leaning in towards a monitor)
@@ -323,22 +356,42 @@ export function evaluatePose(
       sy,
       pose.position[2] - sx * Math.sin(root.heading),
     ];
-    const wx = a.target[0] - shoulder[0], wy = a.target[1] - shoulder[1], wz = a.target[2] - shoulder[2];
+    let target = a.target;
+    if (a.local) {
+      // Target in the character's own frame: x right, y up, z forward.
+      const ch = Math.cos(root.heading), sh = Math.sin(root.heading);
+      target = [pose.position[0] + a.target[0] * ch - a.target[2] * sh, a.target[1] - pose.hipsDrop, pose.position[2] - a.target[0] * sh - a.target[2] * ch];
+    }
+    if (a.tremble) {
+      const tq = a.tremble * 0.012;
+      target = [target[0] + (noise1(t * 14 + 1) - 0.5) * tq * 2, target[1] + (noise1(t * 17 + 5) - 0.5) * tq * 2, target[2] + (noise1(t * 15 + 9) - 0.5) * tq * 2];
+    }
+    const wx = target[0] - shoulder[0], wy = target[1] - shoulder[1], wz = target[2] - shoulder[2];
     let lx = wx * Math.cos(h) - wz * Math.sin(h);
     let lz = wx * Math.sin(h) + wz * Math.cos(h);
     let ly = wy;
     const len = Math.hypot(lx, ly, lz) || 1;
     lx /= len; ly /= len; lz /= len;
     const c = Math.asin(clamp(lx, -1, 1));
-    const ax = Math.atan2(-lz, -ly) - (pose.hips[0] + pose.spine[0] + pose.chest[0]);
+    let ax = Math.atan2(-lz, -ly) - (pose.hips[0] + pose.spine[0] + pose.chest[0]);
+    let elbow = a.elbow ?? 0.12;
+    if (a.ik) {
+      // Two-bone solve in the arm's swing plane: the hand lands on the target (ear, face, a near hand).
+      const ua = P.upperArm, fa = P.forearm;
+      const d = clamp(len, Math.abs(ua - fa) + 0.01, ua + fa - 0.002);
+      const alpha = Math.acos(clamp((ua * ua + d * d - fa * fa) / (2 * ua * d), -1, 1));
+      const gamma = Math.acos(clamp((ua * ua + fa * fa - d * d) / (2 * ua * fa), -1, 1));
+      ax -= alpha;
+      elbow = Math.PI - gamma;
+    }
     const cur = side < 0 ? pose.shoulderL : pose.shoulderR;
     const next: Vec3 = [lerp(cur[0], ax, w), lerp(cur[1], 0, w), lerp(cur[2], c, w)];
     if (side < 0) {
       pose.shoulderL = next;
-      pose.elbowL = lerp(pose.elbowL, a.elbow ?? 0.12, w);
+      pose.elbowL = lerp(pose.elbowL, elbow, w);
     } else {
       pose.shoulderR = next;
-      pose.elbowR = lerp(pose.elbowR, a.elbow ?? 0.12, w);
+      pose.elbowR = lerp(pose.elbowR, elbow, w);
     }
   }
 

@@ -27,6 +27,8 @@ export interface CharacterDef {
   missing?: ('armL' | 'armR' | 'legL' | 'legR' | 'head')[];
   /** Reflective safety stripes on the jacket/shirt, colour. */
   stripes?: string;
+  /** Child proportions 0..1 (bigger head, shorter legs and arms). */
+  child?: number;
 }
 
 export const characters: Record<string, CharacterDef> = {
@@ -186,4 +188,56 @@ export const characters: Record<string, CharacterDef> = {
   blankE: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['armR', 'legL']},
   /** Unfinished body in a chamber. */
   blankF: {name: 'Body', height: 1.76, build: 0.95, skin: '#9a9a8e', hair: '#9a9a8e', hairStyle: 'bald', shirt: '#929286', pants: '#8a8a7e', shoes: '#8a8a7e', eyes: '#3a3a34', slouch: 0, missing: ['head']},
+  // ---------------- 004 The Bunker
+  /** The boy at seven (evacuation night): red jacket. */
+  boy: {name: 'Boy', height: 1.2, build: 0.82, skin: '#c8a084', hair: '#4a3020', hairStyle: 'short', shirt: '#6a7a9a', jacket: '#9a3a2a', pants: '#3a4a6a', shoes: '#2a2420', slouch: 0, child: 1},
+  /** The boy, a few years underground: assigned greys. */
+  boyBunker: {name: 'Boy', height: 1.32, build: 0.82, skin: '#c4a08a', hair: '#4a3020', hairStyle: 'short', shirt: '#8a8676', jacket: '#7a7666', pants: '#5a5a50', shoes: '#2a2824', slouch: 0.05, child: 0.8},
+  /** The protagonist at 27: tired, pale from twenty years underground, worn maintenance coverall. Same face as the boy. */
+  hero: {name: 'Hero', height: 1.78, build: 0.95, skin: '#c4a08a', hair: '#4a3020', hairStyle: 'short', shirt: '#5e5a4e', jacket: '#5c5642', pants: '#4e4a3c', shoes: '#26221c', slouch: 0.3},
+  /** His mother on evacuation night (early thirties). */
+  mom: {name: 'Mother', height: 1.66, build: 0.86, skin: '#c8a084', hair: '#5a3a22', hairStyle: 'long', shirt: '#c8b89a', jacket: '#5a3a4a', pants: '#34364a', shoes: '#1e1a18', slouch: 0},
+  /** His mother in maintenance, years underground: greying, assigned coverall. */
+  momMid: {name: 'Mother', height: 1.65, build: 0.86, skin: '#c4a08a', hair: '#6e6052', hairStyle: 'long', shirt: '#6a6450', jacket: '#5c5642', pants: '#4e4a3c', shoes: '#26221c', slouch: 0.2},
+  /** His mother at the end: grey hair, hospital gown. */
+  momOld: {name: 'Mother', height: 1.62, build: 0.82, skin: '#c8ac98', hair: '#a8a49c', hairStyle: 'long', shirt: '#a8b8b4', pants: '#a8b8b4', shoes: '#c8ac98', slouch: 0.35},
+  /** Walter: late fifties, grey, tired, worn maintenance coverall. */
+  walter: {name: 'Walter', height: 1.76, build: 1.06, skin: '#b48c72', hair: '#a8a49a', hairStyle: 'short', shirt: '#6a6450', jacket: '#5c5642', pants: '#4e4a3c', shoes: '#26221c', slouch: 0.5},
+  /** Walter six years earlier (flashback). */
+  walterMid: {name: 'Walter', height: 1.76, build: 1.06, skin: '#b48c72', hair: '#7e786c', hairStyle: 'short', shirt: '#6a6450', jacket: '#5c5642', pants: '#4e4a3c', shoes: '#26221c', slouch: 0.35},
+  /** The scientist: lab coat, glasses, neat. */
+  scientist: {name: 'Scientist', height: 1.8, build: 0.95, skin: '#d0b098', hair: '#2a2622', hairStyle: 'short', shirt: '#c8ccd0', jacket: '#e4e4dc', pants: '#34343a', shoes: '#101010', glasses: true, slouch: 0},
+  /** The man outside the shelter, twenty years ago: the same kind of worn coverall. */
+  outsider: {name: 'Outsider', height: 1.79, build: 0.97, skin: '#b89478', hair: '#2a1e14', hairStyle: 'short', shirt: '#5e5a4e', jacket: '#5c5642', pants: '#4e4a3c', shoes: '#26221c', slouch: 0.15},
+  /** Evacuating civilians (night, twenty years ago). */
+  civA: {name: 'Civilian', height: 1.8, build: 1.05, skin: '#b08a70', hair: '#2a2018', hairStyle: 'short', shirt: '#8a8a7a', jacket: '#3a4a5a', pants: '#2c2e33', shoes: '#1a1612', slouch: 0.1},
+  civB: {name: 'Civilian', height: 1.64, build: 0.88, skin: '#c8a890', hair: '#8a6a3a', hairStyle: 'long', shirt: '#b8a8a0', jacket: '#6a5a3a', pants: '#3a3a3a', shoes: '#1a1612', slouch: 0.05},
+  civC: {name: 'Civilian', height: 1.76, build: 1.0, skin: '#8a6a54', hair: '#141010', hairStyle: 'short', shirt: '#9a9a8a', jacket: '#5a2e2a', pants: '#34322e', shoes: '#141210', slouch: 0.1},
+  civD: {name: 'Civilian', height: 1.7, build: 0.92, skin: '#d0b098', hair: '#c8b080', hairStyle: 'long', shirt: '#7a8aa0', jacket: '#2e3a2e', pants: '#2a2a34', shoes: '#141210', slouch: 0.05},
+  civE: {name: 'Civilian', height: 1.84, build: 1.1, skin: '#a07a60', hair: '#6a6a64', hairStyle: 'short', shirt: '#7a6a5a', jacket: '#4a4a42', pants: '#2e2e2a', shoes: '#141210', slouch: 0.25},
+  civKid: {name: 'Child', height: 1.12, build: 0.8, skin: '#c8a890', hair: '#8a6a3a', hairStyle: 'long', shirt: '#c8a0b0', jacket: '#3a6a8a', pants: '#3a3a4a', shoes: '#2a2420', slouch: 0, child: 1},
+  /** Bunker residents in assigned clothing. */
+  resA: {name: 'Resident', height: 1.78, build: 1.02, skin: '#c0a08a', hair: '#3a2a1a', hairStyle: 'short', shirt: '#7a7666', jacket: '#6e6a5a', pants: '#5a5a50', shoes: '#26221c', slouch: 0.3},
+  resB: {name: 'Resident', height: 1.63, build: 0.86, skin: '#c8ac98', hair: '#5a4a3a', hairStyle: 'long', shirt: '#7a7666', jacket: '#6e6a5a', pants: '#5a5a50', shoes: '#26221c', slouch: 0.3},
+  resC: {name: 'Resident', height: 1.74, build: 0.98, skin: '#9a7a64', hair: '#1a1410', hairStyle: 'short', shirt: '#6e6e66', jacket: '#62625a', pants: '#56564e', shoes: '#26221c', slouch: 0.35},
+  resD: {name: 'Resident', height: 1.68, build: 0.9, skin: '#b8987e', hair: '#8a8478', hairStyle: 'long', shirt: '#6e6e66', jacket: '#62625a', pants: '#56564e', shoes: '#26221c', slouch: 0.4},
+  resE: {name: 'Resident', height: 1.82, build: 1.08, skin: '#b08a70', hair: '#5a5650', hairStyle: 'short', shirt: '#7a7666', jacket: '#6e6a5a', pants: '#5a5a50', shoes: '#26221c', slouch: 0.3},
+  resKid: {name: 'Child', height: 1.25, build: 0.8, skin: '#c4a08a', hair: '#2a1e14', hairStyle: 'short', shirt: '#8a8676', jacket: '#7a7666', pants: '#5a5a50', shoes: '#2a2824', slouch: 0.05, child: 0.9},
+  resKidB: {name: 'Child', height: 1.22, build: 0.8, skin: '#c8ac98', hair: '#6a4a2a', hairStyle: 'long', shirt: '#8a8676', jacket: '#7a7666', pants: '#5a5a50', shoes: '#2a2824', slouch: 0.05, child: 0.9},
+  /** Townspeople today. */
+  dayA: {name: 'Townsperson', height: 1.8, build: 1.02, skin: '#b08a70', hair: '#2a2018', hairStyle: 'short', shirt: '#d8d0c0', jacket: '#4a6a8a', pants: '#3a4a6a', shoes: '#e8e4dc', slouch: 0.05},
+  dayB: {name: 'Townsperson', height: 1.66, build: 0.88, skin: '#c8a890', hair: '#c8a060', hairStyle: 'long', shirt: '#e8c8c8', jacket: '#c87a6a', pants: '#3a3a4a', shoes: '#e8e4dc', slouch: 0},
+  dayC: {name: 'Townsperson', height: 1.76, build: 1.04, skin: '#7a5a44', hair: '#141010', hairStyle: 'short', shirt: '#e8e4d8', jacket: '#6a8a5a', pants: '#8a7a5a', shoes: '#3a2e24', slouch: 0.05},
+  dayD: {name: 'Townsperson', height: 1.7, build: 0.9, skin: '#d0b098', hair: '#5a3a22', hairStyle: 'long', shirt: '#9ab8d8', jacket: '#d8c890', pants: '#4a5a7a', shoes: '#e8e4dc', slouch: 0},
+  dayE: {name: 'Townsperson', height: 1.83, build: 1.08, skin: '#c0a08a', hair: '#6a5a4a', hairStyle: 'short', shirt: '#c8c0a8', jacket: '#7a4a3a', pants: '#2e3440', shoes: '#3a2e24', slouch: 0.1},
+  dayF: {name: 'Townsperson', height: 1.62, build: 0.86, skin: '#8a6a54', hair: '#141010', hairStyle: 'long', shirt: '#f0e8d8', jacket: '#5a8aa8', pants: '#5a4a3a', shoes: '#e8e4dc', slouch: 0},
+  dayG: {name: 'Townsperson', height: 1.74, build: 0.98, skin: '#d0b098', hair: '#3a2a1a', hairStyle: 'short', shirt: '#a8c8a0', jacket: '#3a3a3e', pants: '#8a8070', shoes: '#e8e4dc', slouch: 0.05},
+  /** The woman watering her garden. */
+  gardener: {name: 'Gardener', height: 1.64, build: 0.9, skin: '#c8a890', hair: '#8a7a6a', hairStyle: 'long', shirt: '#e8dcc8', jacket: '#c88a9a', pants: '#6a7a8a', shoes: '#e8e4dc', slouch: 0.1},
+  /** Today's mother and little boy (mirrors the opening). */
+  momDay: {name: 'Mother', height: 1.67, build: 0.86, skin: '#d0b098', hair: '#c8a060', hairStyle: 'long', shirt: '#e8e0d0', jacket: '#3a5a7a', pants: '#2e3440', shoes: '#1e1a18', slouch: 0},
+  boyDay: {name: 'Boy', height: 1.18, build: 0.82, skin: '#d0b098', hair: '#8a6a3a', hairStyle: 'short', shirt: '#e8e4d8', jacket: '#c8a030', pants: '#3a4a6a', shoes: '#e8e4dc', slouch: 0, child: 1},
+  kidA: {name: 'Child', height: 1.15, build: 0.8, skin: '#c8a890', hair: '#2a2018', hairStyle: 'short', shirt: '#c84a3a', pants: '#3a4a6a', shoes: '#e8e4dc', slouch: 0, child: 1},
+  kidB: {name: 'Child', height: 1.2, build: 0.8, skin: '#8a6a54', hair: '#141010', hairStyle: 'long', shirt: '#e8c84a', pants: '#4a6a4a', shoes: '#e8e4dc', slouch: 0, child: 1},
+  kidC: {name: 'Child', height: 1.1, build: 0.78, skin: '#d0b098', hair: '#c8a060', hairStyle: 'short', shirt: '#4a8ac8', pants: '#3a3a4a', shoes: '#e8e4dc', slouch: 0, child: 1},
 };
