@@ -610,6 +610,214 @@
    },
    "seed": 5,
    "text": "[calling, hollow] Turn off the light..."
+  },
+  {
+   "id": "n11ra",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[tired, quietly] Then my daughter called."
+  },
+  {
+   "id": "n11rb",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[tired, quietly] Then my daughter called."
+  },
+  {
+   "id": "h02ra",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[exhausted, forcing himself to sound calm and warm] Hey, sweetheart. Is everything okay?"
+  },
+  {
+   "id": "h02rb",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[exhausted, forcing himself to sound calm and warm] Hey, sweetheart. Is everything okay?"
+  },
+  {
+   "id": "d02ra",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[childlike, confused, quiet] Why are you calling me?"
+  },
+  {
+   "id": "d02rb",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[childlike, confused, quiet] Why are you calling me?"
+  },
+  {
+   "id": "h03ra",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[confused, uneasy, quick] What do you mean?"
+  },
+  {
+   "id": "h03rb",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[confused, uneasy, quick] What do you mean?"
+  },
+  {
+   "id": "d03ra",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[childlike, innocent, puzzled] You're sitting right next to me."
+  },
+  {
+   "id": "d03rb",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[childlike, innocent, puzzled] You're sitting right next to me."
+  },
+  {
+   "id": "n12a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[hollow, shaken, quiet realization] That's when I understood why my father told me never to answer the voices."
+  },
+  {
+   "id": "n12b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[hollow, shaken, quiet realization] That's when I understood why my father told me never to answer the voices."
+  },
+  {
+   "id": "h04a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[terrified, desperate, urgent, voice breaking] Sweetheart, listen to me. That's not me."
+  },
+  {
+   "id": "h04b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[terrified, desperate, urgent, voice breaking] Sweetheart, listen to me. That's not me."
+  },
+  {
+   "id": "e01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[calm, warm, gentle, unhurried] Who are you talking to, sweetheart?"
+  },
+  {
+   "id": "e01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[calm, warm, gentle, unhurried] Who are you talking to, sweetheart?"
   }
  ],
  "sfx": [
@@ -677,6 +885,12 @@
    "id": "x-creak",
    "prompt": "Old metal lighthouse structure creaking and groaning in strong wind",
    "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "x-hangup",
+   "prompt": "Old telephone receiver abruptly hung up on the other end, a single sharp click, then the line goes dead, close up, quiet room",
+   "seconds": 2,
    "influence": 0.6
   }
  ]

@@ -25,50 +25,93 @@ import {TIMING} from './lighthouse-timing';
  */
 
 const FPS = 30;
-const f = (s: number) => Math.round(s * FPS);
 const EL = COAST.lantern.y;
+/** Frames from NEW-timeline seconds. */
+const fn = (s: number) => Math.round(s * FPS);
 
 // ---------------------------------------------------------------- voices (episode seconds)
 
-type Who = 'narr' | 'father' | 'fatherDoor' | 'hero' | 'girl' | 'phoneFather';
-const VOICE: {id: string; at: number; who: Who}[] = [
-  {id: 'n01', at: 0.25, who: 'narr'},
-  {id: 'n02', at: 11.4, who: 'narr'},
-  {id: 'f01', at: 19.2, who: 'father'},
-  {id: 'n03', at: 33.0, who: 'narr'},
-  {id: 'n04', at: 40.7, who: 'narr'},
-  {id: 'n05', at: 45.6, who: 'narr'},
-  {id: 'n06', at: 55.0, who: 'narr'},
-  {id: 'f02', at: 65.0, who: 'fatherDoor'},
-  {id: 'n07', at: 73.0, who: 'narr'},
-  {id: 'h01', at: 81.7, who: 'hero'},
-  {id: 'f03', at: 83.6, who: 'fatherDoor'},
-  {id: 'n08', at: 88.9, who: 'narr'},
-  {id: 'n09', at: 95.0, who: 'narr'},
-  {id: 'n10', at: 109.2, who: 'narr'},
-  {id: 'n11', at: 119.4, who: 'narr'},
-  {id: 'd01', at: 124.2, who: 'girl'},
-  {id: 'h02', at: 125.7, who: 'hero'},
-  {id: 'd02', at: 127.8, who: 'girl'},
-  {id: 'h03', at: 132.7, who: 'hero'},
-  {id: 'd03', at: 137.3, who: 'girl'},
-  {id: 'f04', at: 140.5, who: 'phoneFather'},
+/**
+ * Revision timeline. Every clip has had its dead air removed (prep-voice tighten: no speed or pitch
+ * change); each clip now starts a set gap after the previous speech ends. The rest of the film was
+ * staged on the original timeline, so those times go through R(): each original speech span maps
+ * onto its new span and the gaps between them shrink, keeping the knocks, the cough and the
+ * generator their room.
+ */
+type Who = 'narr' | 'father' | 'fatherDoor' | 'hero' | 'girl' | 'entity';
+/** [clip, who, gap after the previous speech (s), original start, original speech end] */
+const PLAN: [string, Who, number, number?, number?][] = [
+  ['n01', 'narr', 0.25, 0.25, 10.66],
+  ['n02', 'narr', 0.75, 11.4, 18.6],
+  ['f01', 'father', 0.55, 19.2, 31.76],
+  ['n03', 'narr', 0.45, 33.0, 40.29],
+  ['n04', 'narr', 0.45, 40.7, 42.94],
+  ['n05', 'narr', 1.6, 45.6, 53.84],
+  ['n06', 'narr', 0.6, 55.0, 60.2],
+  ['f02', 'fatherDoor', 3.8, 65.0, 70.61],
+  ['n07', 'narr', 1.9, 73.0, 81.09],
+  ['h01', 'hero', 0.5, 81.7, 82.18],
+  ['f03', 'fatherDoor', 0.9, 83.6, 88.08],
+  ['n08', 'narr', 0.6, 88.9, 94.42],
+  ['n09', 'narr', 0.45, 95.0, 105.17],
+  ['n10', 'narr', 3.0, 109.2, 115.68],
+  // The new ending.
+  ['n11r', 'narr', 0.45],
+  ['d01', 'girl', 4.4],
+  ['h02r', 'hero', 0.35],
+  ['d02r', 'girl', 0.4],
+  ['h03r', 'hero', 0.3],
+  ['d03r', 'girl', 0.35],
+  ['n12', 'narr', 1.5],
+  ['h04', 'hero', 0.35],
+  ['e01', 'entity', 0.65],
 ];
+const VOICE: {id: string; at: number; who: Who}[] = [];
+const KNOTS: [number, number][] = [[0, 0]];
+{
+  let end = 0;
+  for (const [id, who, gap, o0, o1] of PLAN) {
+    const sp = TIMING[id].speech ?? [0, TIMING[id].duration];
+    const at = Math.max(0, end + gap - sp[0]);
+    VOICE.push({id, at, who});
+    if (o0 !== undefined && o1 !== undefined) KNOTS.push([o0, at], [o1, at + sp[1]]);
+    end = at + sp[1];
+  }
+}
 const at = (id: string) => VOICE.find((v) => v.id === id)!.at;
-const ph0 = (id: string, i = 0) => f(at(id) + TIMING[id].phrases![i].start);
-const ph1 = (id: string, i = 0) => f(at(id) + TIMING[id].phrases![i].end);
+const spEnd = (id: string) => at(id) + (TIMING[id].speech ?? [0, TIMING[id].duration])[1];
+// After the last original line: the walk back and the ringing phone (original 118.2 s) lead into the call.
+KNOTS.push([118.2, spEnd('n11r') + 0.25], [122.3, at('d01') - 0.75]);
+/** Original-timeline seconds -> new seconds (piecewise linear). */
+const R = (t: number) => {
+  for (let i = 1; i < KNOTS.length; i++) {
+    const [a0, b0] = KNOTS[i - 1];
+    const [a1, b1] = KNOTS[i];
+    if (t <= a1) return b0 + ((t - a0) * (b1 - b0)) / Math.max(1e-6, a1 - a0);
+  }
+  const [a, b] = KNOTS[KNOTS.length - 1];
+  return b + (t - a);
+};
+/** Frames from ORIGINAL-timeline seconds (staging written before the revision). */
+const f = (s: number) => fn(R(s));
+/** Frames from original-timeline frames. */
+const F = (frame: number) => f(frame / FPS);
+const ph0 = (id: string, i = 0) => fn(at(id) + TIMING[id].phrases![i].start);
+const ph1 = (id: string, i = 0) => fn(at(id) + TIMING[id].phrases![i].end);
 
 const CAPTIONS: DialogueLine[] = VOICE.flatMap((v) => {
   const ph = TIMING[v.id].phrases!;
   return ph.map((p, i) => {
-    const start = f(v.at + p.start) - 1;
-    const next = i + 1 < ph.length ? f(v.at + ph[i + 1].start) - 2 : f(v.at + p.end + 0.4);
-    return {speaker: null, text: p.text, start, end: Math.max(Math.min(next, f(v.at + p.end + 0.9)), start + f(0.9))};
+    const start = fn(v.at + p.start) - 1;
+    const next = i + 1 < ph.length ? fn(v.at + ph[i + 1].start) - 2 : fn(v.at + p.end + 0.35);
+    return {speaker: null, text: p.text, start, end: Math.max(Math.min(next, fn(v.at + p.end + 0.6)), start + fn(0.8))};
   });
 });
 
-const BLACK = f(144.75);
-const END = f(147.0);
+/** The line goes dead the moment the entity finishes; cut to black on the click. */
+const HANGUP = fn(spEnd('e01') + 0.12);
+const BLACK = HANGUP + 3;
+const END = BLACK + fn(1.5);
 
 // ---------------------------------------------------------------- story beats (episode frames)
 
@@ -80,6 +123,8 @@ const CRANK = [f(100.8), f(105.6), f(106.8)];
 const CATCH = f(107.6);
 const RING = [f(118.2), f(120.3)];
 const LIFT = f(122.3);
+/** The ending beats (new timeline). */
+const FREEZE = ph1('d03r') + 4;
 
 // Lamp: rotating normally, slowing and dying with the power, back when the generator catches.
 const ROT = 0.035;
@@ -98,7 +143,7 @@ function CRATCH() {
 }
 
 // Lightning: frames of flashes (episode).
-const FLASHES = [f(0.7), f(4.9), f(46.2), f(48.6), f(57.6), f(67.4), f(86.2), f(98.6), f(103.4), f(111.0), f(126.6), f(136.1)];
+const FLASHES = [f(0.7), f(4.9), f(46.2), f(48.6), f(57.6), f(67.4), f(86.2), f(98.6), f(103.4), f(111.0), ph0('h02r') + 20, ph0('n12') + 30];
 
 // ---------------------------------------------------------------- places
 
@@ -122,7 +167,7 @@ const PHONE_H = headingTo(AT_PHONE, [3.4, 0.3]);
 
 // ---------------------------------------------------------------- helpers
 
-const speak = (id: string, gain = 0.6): CharacterAction => ({type: 'speak', start: f(at(id)), end: f(at(id) + TIMING[id].duration), envelope: TIMING[id].envelope!, gain});
+const speak = (id: string, gain = 0.6): CharacterAction => ({type: 'speak', start: fn(at(id)), end: fn(at(id) + TIMING[id].duration), envelope: TIMING[id].envelope!, gain});
 const fear = (start: number, end: number, k: number, blend = 12): CharacterAction => ({type: 'expression', start, end, fear: k, blend});
 const loopReach = (start: number, end: number, period: number, side: 'left' | 'right', targets: Vec3[], elbow = 0.5): CharacterAction[] => {
   const out: CharacterAction[] = [];
@@ -145,7 +190,7 @@ const L_BOY: Vec2 = [-2.3, -0.72];
 /** Polishing the lantern glass from outside. */
 const GLASS: Vec3[] = [[-1.92, EL + 1.62, 0.5], [-1.9, EL + 1.32, 0.2], [-1.92, EL + 1.45, 0.55], [-1.9, EL + 1.7, 0.18]];
 const F_RULES = f(19.2);
-const COUGH: [number, number] = [f(31.25), f(32.45)];
+const COUGH: [number, number] = [ph1('f01', 2) + 4, fn(spEnd('f01')) + 2];
 
 const fatherLantern: CharacterInstance = {
   id: 'father',
@@ -156,9 +201,9 @@ const fatherLantern: CharacterInstance = {
   props: [{item: 'rag', hand: 'right', color: '#c8c0a8', active: [[0, F_RULES - 6]]}],
   actions: [
     // Polishing the lantern glass from the gallery.
-    ...loopReach(300, F_RULES - 10, 26, 'right', GLASS, 0.6),
-    {type: 'lean', start: 300, end: F_RULES - 4, amount: 0.1, blend: 10},
-    {type: 'lookAt', start: 300, end: F_RULES - 12, target: [-1.85, EL + 1.45, 0.35], blend: 10},
+    ...loopReach(F(300), F_RULES - 10, 26, 'right', GLASS, 0.6),
+    {type: 'lean', start: F(300), end: F_RULES - 4, amount: 0.1, blend: 10},
+    {type: 'lookAt', start: F(300), end: F_RULES - 12, target: [-1.85, EL + 1.45, 0.35], blend: 10},
     // He turns to the boy and comes down to his height for the rules.
     {type: 'turn', start: F_RULES - 14, end: F_RULES + 6, heading: headingTo(L_FATHER, L_BOY) - 8},
     {type: 'crouch', start: F_RULES - 4, end: COUGH[0] - 6, amount: 0.32, blend: 14},
@@ -177,9 +222,9 @@ const fatherLantern: CharacterInstance = {
     {type: 'flinch', start: COUGH[0] + 3, end: COUGH[0] + 14, strength: 0.4, decay: 8},
     {type: 'flinch', start: COUGH[0] + 16, end: COUGH[0] + 28, strength: 0.35, decay: 8},
     // Afterwards, a hand on the boy's shoulder.
-    {type: 'lookAt', start: COUGH[1] + 4, end: 1240, target: [L_BOY[0], EL + 1.05, L_BOY[1]], blend: 12},
-    {type: 'reach', ik: true, start: COUGH[1] + 14, end: 1240, side: 'left', target: [L_BOY[0] - 0.02, EL + 0.98, L_BOY[1] + 0.12], elbow: 0.35, blend: 12},
-    {type: 'smile', start: COUGH[1] + 20, end: 1240, amount: 0.35, blend: 16},
+    {type: 'lookAt', start: COUGH[1] + 4, end: F(1240), target: [L_BOY[0], EL + 1.05, L_BOY[1]], blend: 12},
+    {type: 'reach', ik: true, start: COUGH[1] + 14, end: F(1240), side: 'left', target: [L_BOY[0] - 0.02, EL + 0.98, L_BOY[1] + 0.12], elbow: 0.35, blend: 12},
+    {type: 'smile', start: COUGH[1] + 20, end: F(1240), amount: 0.35, blend: 16},
   ],
 };
 const boyLantern: CharacterInstance = {
@@ -189,19 +234,19 @@ const boyLantern: CharacterInstance = {
   heading: headingTo(L_BOY, [-1.9, 0.3]),
   elevation: EL,
   actions: [
-    {type: 'lookAt', start: 300, end: F_RULES - 10, target: [-1.95, EL + 1.45, 0.35], blend: 12},
+    {type: 'lookAt', start: F(300), end: F_RULES - 10, target: [-1.95, EL + 1.45, 0.35], blend: 12},
     {type: 'turn', start: F_RULES - 10, end: F_RULES + 6, heading: headingTo(L_BOY, L_FATHER)},
     {type: 'lookAt', start: F_RULES - 6, end: ph0('f01', 1) + 10, target: [L_FATHER[0], EL + 1.35, L_FATHER[1]], blend: 10},
     {type: 'lookAt', start: ph0('f01', 1) + 10, end: ph1('f01', 1), target: [-12, EL - 2, -2], blend: 14},
-    {type: 'lookAt', start: ph1('f01', 1), end: 1240, target: [L_FATHER[0], EL + 1.4, L_FATHER[1]], blend: 12},
+    {type: 'lookAt', start: ph1('f01', 1), end: F(1240), target: [L_FATHER[0], EL + 1.4, L_FATHER[1]], blend: 12},
     {type: 'lookAt', start: ph0('f01', 2) + 26, end: ph1('f01', 2) + 4, target: [-2.75, EL + 0.3, 0.1], blend: 12},
-    {type: 'smile', start: f(33.2), end: 1240, amount: 0.7, blend: 14},
+    {type: 'smile', start: f(33.2), end: F(1240), amount: 0.7, blend: 14},
   ],
 };
 
 // Walking up the path together, holding hands (golden evening).
-const PATH0 = 330;
-const PATH1 = 440;
+const PATH0 = F(330);
+const PATH1 = F(440);
 const fatherPath: CharacterInstance = {
   id: 'fatherP',
   character: 'keeper',
@@ -225,8 +270,8 @@ const inherit: CharacterInstance = {
   heading: 0,
   props: [{item: 'key', hand: 'right'}],
   actions: [
-    {type: 'lookAt', start: 1100, end: 1240, target: [0.3, 1.6, D.z + 0.5], blend: 10},
-    {type: 'reach', ik: true, start: 1170, end: 1240, side: 'right', target: [0.42, 1.08, D.z + 0.2], elbow: 0.3, blend: 12},
+    {type: 'lookAt', start: F(1100), end: F(1240), target: [0.3, 1.6, D.z + 0.5], blend: 10},
+    {type: 'reach', ik: true, start: F(1170), end: F(1240), side: 'right', target: [0.42, 1.08, D.z + 0.2], elbow: 0.3, blend: 12},
   ],
 };
 // Montage: the logbook by daylight, the harbour with his daughter, the lantern.
@@ -236,10 +281,10 @@ const logDay: CharacterInstance = {
   position: AT_TABLE,
   heading: 0,
   actions: [
-    {type: 'lean', start: 1200, end: 1300, amount: 0.42, blend: 1},
-    {type: 'lookAt', start: 1200, end: 1300, target: LOG, blend: 1},
-    ...loopReach(1200, 1300, 18, 'right', [LOG, [LOG[0] + 0.07, LOG[1], LOG[2] + 0.02]], 0.6),
-    {type: 'reach', ik: true, start: 1200, end: 1300, side: 'left', target: [4.85, 0.8, -1.88], elbow: 0.5, blend: 1},
+    {type: 'lean', start: F(1200), end: F(1300), amount: 0.42, blend: 1},
+    {type: 'lookAt', start: F(1200), end: F(1300), target: LOG, blend: 1},
+    ...loopReach(F(1200), F(1300), 18, 'right', [LOG, [LOG[0] + 0.07, LOG[1], LOG[2] + 0.02]], 0.6),
+    {type: 'reach', ik: true, start: F(1200), end: F(1300), side: 'left', target: [4.85, 0.8, -1.88], elbow: 0.5, blend: 1},
   ],
 };
 const T0: Vec3 = COAST.town;
@@ -250,7 +295,7 @@ const harbourDad: CharacterInstance = {
   position: [T0[0] - 4, QUAY_Z],
   heading: -90,
   elevation: T0[1],
-  actions: [{type: 'walk', start: 1240, end: 1320, to: [T0[0] + 0.5, QUAY_Z], stride: 0.62, ease: 'linear'}, hold(1240, 1320, 'parent', 0.7), {type: 'lookAt', start: 1240, end: 1320, target: [T0[0] - 1, T0[1] + 1.1, QUAY_Z + 0.6], blend: 10}],
+  actions: [{type: 'walk', start: F(1240), end: F(1320), to: [T0[0] + 0.5, QUAY_Z], stride: 0.62, ease: 'linear'}, hold(F(1240), F(1320), 'parent', 0.7), {type: 'lookAt', start: F(1240), end: F(1320), target: [T0[0] - 1, T0[1] + 1.1, QUAY_Z + 0.6], blend: 10}],
 };
 const harbourGirl: CharacterInstance = {
   id: 'hGirl',
@@ -258,7 +303,7 @@ const harbourGirl: CharacterInstance = {
   position: [T0[0] - 4, QUAY_Z + 0.55],
   heading: -90,
   elevation: T0[1],
-  actions: [{type: 'walk', start: 1240, end: 1320, to: [T0[0] + 0.5, QUAY_Z + 0.55], stride: 0.42, ease: 'linear'}, hold(1240, 1320, 'child', 0.7), {type: 'lookAt', start: 1240, end: 1320, target: [T0[0] + 14, T0[1] + 1, T0[2] - 12], blend: 10}, {type: 'smile', start: 1240, end: 1320, amount: 0.6, blend: 1}],
+  actions: [{type: 'walk', start: F(1240), end: F(1320), to: [T0[0] + 0.5, QUAY_Z + 0.55], stride: 0.42, ease: 'linear'}, hold(F(1240), F(1320), 'child', 0.7), {type: 'lookAt', start: F(1240), end: F(1320), target: [T0[0] + 14, T0[1] + 1, T0[2] - 12], blend: 10}, {type: 'smile', start: F(1240), end: F(1320), amount: 0.6, blend: 1}],
 };
 const fisher: CharacterInstance = {
   id: 'fisher',
@@ -266,7 +311,7 @@ const fisher: CharacterInstance = {
   position: [T0[0] + 14.2, T0[2] - 8],
   heading: -100,
   elevation: T0[1] - 0.3,
-  actions: [{type: 'lean', start: 1200, end: 1340, amount: 0.3, blend: 1}, {type: 'lookAt', start: 1200, end: 1340, target: [T0[0] + 18.6, T0[1] - 1, T0[2] - 9], blend: 1}],
+  actions: [{type: 'lean', start: F(1200), end: F(1340), amount: 0.3, blend: 1}, {type: 'lookAt', start: F(1200), end: F(1340), target: [T0[0] + 18.6, T0[1] - 1, T0[2] - 9], blend: 1}],
 };
 const fisher2: CharacterInstance = {
   id: 'fisher2',
@@ -274,7 +319,7 @@ const fisher2: CharacterInstance = {
   position: [T0[0] + 6, QUAY_Z + 1.2],
   heading: 120,
   elevation: T0[1],
-  actions: [{type: 'lookAt', start: 1200, end: 1340, target: [T0[0] - 2, T0[1] + 1.5, QUAY_Z], blend: 1}],
+  actions: [{type: 'lookAt', start: F(1200), end: F(1340), target: [T0[0] - 2, T0[1] + 1.5, QUAY_Z], blend: 1}],
 };
 const lanternSon: CharacterInstance = {
   id: 'lSon',
@@ -284,9 +329,9 @@ const lanternSon: CharacterInstance = {
   elevation: EL,
   props: [{item: 'rag', hand: 'right', color: '#c8c0a8'}],
   actions: [
-    ...loopReach(1290, 1380, 24, 'right', GLASS, 0.6),
-    {type: 'lean', start: 1290, end: 1380, amount: 0.1, blend: 1},
-    {type: 'lookAt', start: 1290, end: 1380, target: [-1.85, EL + 1.45, 0.35], blend: 1},
+    ...loopReach(F(1290), F(1380), 24, 'right', GLASS, 0.6),
+    {type: 'lean', start: F(1290), end: F(1380), amount: 0.1, blend: 1},
+    {type: 'lookAt', start: F(1290), end: F(1380), target: [-1.85, EL + 1.45, 0.35], blend: 1},
   ],
 };
 
@@ -315,10 +360,10 @@ const hero: CharacterInstance = {
   props: [{item: 'handset', hand: 'left', active: [[LIFT, END + 10]], offset: [0, -0.02, -0.03], tilt: [0, 0, 0]}],
   actions: [
     // Writing the log by lamplight.
-    {type: 'lean', start: 1300, end: POWER_OFF + 6, amount: 0.42, blend: 1},
-    {type: 'lookAt', start: 1300, end: POWER_OFF + 4, target: LOG, blend: 1},
-    ...loopReach(1300, POWER_OFF, 18, 'right', [LOG, [LOG[0] + 0.07, LOG[1], LOG[2] + 0.02]], 0.6),
-    {type: 'reach', ik: true, start: 1300, end: POWER_OFF + 8, side: 'left', target: [4.85, 0.8, -1.88], elbow: 0.5, blend: 1},
+    {type: 'lean', start: F(1300), end: POWER_OFF + 6, amount: 0.42, blend: 1},
+    {type: 'lookAt', start: F(1300), end: POWER_OFF + 4, target: LOG, blend: 1},
+    ...loopReach(F(1300), POWER_OFF, 18, 'right', [LOG, [LOG[0] + 0.07, LOG[1], LOG[2] + 0.02]], 0.6),
+    {type: 'reach', ik: true, start: F(1300), end: POWER_OFF + 8, side: 'left', target: [4.85, 0.8, -1.88], elbow: 0.5, blend: 1},
     // The lamp dies: he straightens and looks up, then out of the window.
     {type: 'flinch', start: POWER_OFF + 2, end: POWER_OFF + 20, strength: 0.35, decay: 10},
     {type: 'lookAt', start: POWER_OFF + 4, end: POWER_OFF + 50, target: [5.4, 2.6, 0.2], blend: 10},
@@ -386,29 +431,38 @@ const hero: CharacterInstance = {
     {type: 'walk', start: HURRY + 56, end: AT_PHONE_T, to: AT_PHONE, stride: 0.6, ease: 'easeOut'},
     {type: 'turn', start: AT_PHONE_T, end: AT_PHONE_T + 8, heading: 180},
     {type: 'lookAt', start: HURRY + 40, end: LIFT + 20, target: COAST.phone, blend: 8},
-    // Lifts the handset to his ear.
+    // Lifts the handset to his ear and turns towards the tower doorway.
     {type: 'reach', ik: true, start: LIFT - 10, end: LIFT + 4, side: 'left', target: [COAST.phone[0] + 0.11, COAST.phone[1] - 0.02, COAST.phone[2] - 0.05], elbow: 0.3, blend: 8},
-    {type: 'reach', ik: true, start: LIFT + 4, end: END + 10, side: 'left', target: [-0.16, 1.57, -0.02], local: true, elbow: 1.5, blend: 12},
+    {type: 'reach', ik: true, start: LIFT + 4, end: FREEZE, side: 'left', target: [-0.16, 1.57, -0.02], local: true, elbow: 1.5, blend: 12},
+    // Frozen, the hand holding the handset starts to shake.
+    {type: 'reach', ik: true, start: FREEZE, end: END + 10, side: 'left', target: [-0.16, 1.57, -0.02], local: true, elbow: 1.5, tremble: 0.55, blend: 6},
     {type: 'turn', start: LIFT + 8, end: LIFT + 30, heading: PHONE_H},
-    {type: 'lookAt', start: LIFT + 20, end: ph0('d02', 1), target: [3.2, 1.5, 0.2], blend: 14, maxYaw: 30},
-    speak('h02', 0.5),
-    fear(AT_PHONE_T, ph0('d02', 0), 0.3, 12),
-    // "There's a man here. He says he's Grandpa."
-    fear(ph0('d02', 0), ph0('d02', 1), 0.55, 10),
-    fear(ph0('d02', 1) + 6, END + 10, 0.85, 6),
-    {type: 'flinch', start: ph0('d02', 1) + 8, end: ph0('d02', 1) + 26, strength: 0.4, decay: 12},
-    {type: 'lookAt', start: ph0('d02', 1), end: f(132.6), target: [3.3, 1.62, 0.1], blend: 10, maxYaw: 30},
-    // "Listen to me! Don't open the door!" — leaning into the wall.
-    speak('h03', 0.85),
-    {type: 'turn', start: f(132.5), end: f(132.9), heading: 175},
-    {type: 'reach', ik: true, start: f(132.8), end: f(136.4), side: 'right', target: WALL_HAND, elbow: 0.3, blend: 8},
-    {type: 'lookAt', start: f(132.6), end: f(136.6), target: [4.5, 1.3, 2.7], blend: 8},
-    // Silence on the line. He turns back towards the tower doorway.
-    {type: 'turn', start: f(136.4), end: f(137.3), heading: PHONE_H},
-    {type: 'lookAt', start: f(136.6), end: END + 10, target: [3.25, 1.6, 0.0], blend: 12, maxYaw: 30},
-    {type: 'lean', start: f(132.6), end: f(136.6), amount: 0.25, blend: 8},
-    // "He's already inside." He freezes.
-    {type: 'flinch', start: ph0('d03', 0) + 18, end: ph0('d03', 0) + 34, strength: 0.25, decay: 14},
+    {type: 'lookAt', start: LIFT + 20, end: ph0('d02r'), target: [3.2, 1.5, 0.2], blend: 14, maxYaw: 30},
+    // "Hey, sweetheart. Is everything okay?" — tired, trying to sound normal.
+    speak('h02r', 0.55),
+    fear(AT_PHONE_T, ph0('d02r'), 0.3, 12),
+    {type: 'smile', start: ph0('h02r') - 4, end: ph1('h02r', 0) + 6, amount: 0.2, blend: 8},
+    // "Why are you calling me?" — a small frown, his head tilts.
+    {type: 'lean', start: ph0('d02r'), end: FREEZE, amount: 0.04, tilt: 9, blend: 10},
+    {type: 'lookAt', start: ph0('d02r'), end: FREEZE, target: [3.6, 1.35, 0.5], blend: 10, maxYaw: 30},
+    fear(ph0('d02r'), ph0('d03r'), 0.45, 10),
+    speak('h03r', 0.6),
+    // "You're sitting right next to me." He freezes: breath catches, the colour goes out of him.
+    {type: 'flinch', start: FREEZE - 2, end: FREEZE + 22, strength: 0.35, decay: 16},
+    fear(ph0('d03r') + 10, ph0('e01') + 2, 1, 8),
+    // Under his own voice he stops breathing: mouth shut, still trembling.
+    fear(ph0('e01') - 4, END + 10, 0.6, 6),
+    {type: 'lookAt', start: FREEZE, end: ph0('h04'), target: [4.62, 1.46, 0.85], blend: 18, maxYaw: 35},
+    // Trembling, his free hand comes up towards his mouth.
+    {type: 'reach', ik: true, start: FREEZE + 20, end: ph0('h04') - 4, side: 'right', target: [0.1, 1.38, 0.22], local: true, elbow: 0.9, tremble: 0.8, blend: 14},
+    // "Sweetheart, listen to me. That's not me." — pressing into the phone, desperate.
+    speak('h04', 0.9),
+    {type: 'lean', start: ph0('h04') - 4, end: HANGUP, amount: 0.16, tilt: -6, blend: 6},
+    {type: 'lookAt', start: ph0('h04') - 4, end: ph0('e01'), target: [4.2, 1.45, 1.2], blend: 8, maxYaw: 35},
+    {type: 'reach', ik: true, start: ph0('h04') - 2, end: END + 10, side: 'right', target: [0.08, 1.12, 0.26], local: true, elbow: 0.6, tremble: 0.9, blend: 8},
+    // His own voice on the line. He stops breathing.
+    {type: 'flinch', start: ph0('e01') + 6, end: ph0('e01') + 30, strength: 0.3, decay: 20},
+    {type: 'lookAt', start: ph0('e01'), end: END + 10, target: [3.7, 1.62, 0.9], blend: 20, maxYaw: 35},
   ],
 };
 
@@ -501,7 +555,7 @@ const seg = (s: Seg): SceneSpec => {
     durationInFrames: s.end - s.start,
     environment: envFor(s),
     characters: s.cast.map((c) => shiftInst(c, o)),
-    camera: {handheld: s.handheld ?? 0.003, shots: s.shots},
+    camera: {handheld: s.handheld ?? 0.003, shots: s.shots.map((c) => (c.start === 0 ? {...c, end: s.end - s.start} : c))},
     dialogue: s.kind === 'black' ? [] : CAPTIONS.map((c) => ({...c, start: c.start - s.start, end: c.end - s.start})).filter((c) => c.end > 0 && c.start < s.end - s.start),
     look: {fadeIn: 0, fadeOut: 0, captions: 'pixel', exposure: s.kind === 'inside' || s.kind === 'storm' || s.kind === 'night' ? 1.35 : 1.15},
   };
@@ -642,47 +696,62 @@ const SEGS: Seg[] = [
     shots: [move(0, f(2.6), cam([30, 2.0, 6], [0, 14, 0], 50), cam([28, 1.8, 5.5], [0, 14.5, 0], 48))]},
   {id: '39', start: f(112.2), end: f(115.0), kind: 'inside', show: IN, lights: GENR(f(112.2)), cast: [hero],
     shots: [move(0, f(2.8), cam([-4.9, 1.6, 0.6], [-3.0, 1.4, -1.8], 50), cam([-4.7, 1.6, 0.4], [-3.0, 1.45, -1.8], 44))]},
-  {id: '40', start: f(115.0), end: f(118.6), kind: 'inside', show: IN, lights: TOWER(f(115.0)), cast: [hero],
-    shots: [move(0, f(3.6), cam([1.85, 1.6, -0.7], [-1.6, 1.2, 1.2], 54), cam([1.95, 1.6, -0.55], [-0.4, 1.25, 1.8], 52))]},
+  {id: '40', start: f(115.0), end: RING[0] + 20, kind: 'inside', show: IN, lights: TOWER(f(115.0)), cast: [hero],
+    shots: [move(0, 1, cam([1.85, 1.6, -0.7], [-1.6, 1.2, 1.2], 54), cam([1.95, 1.6, -0.55], [-0.4, 1.25, 1.8], 52))]},
 
-  // ---- S6. The phone.
-  {id: '41', start: f(118.6), end: f(122.0), kind: 'storm', show: ['sea', 'town', 'rain'], lights: [L.moon(), L.street([COAST.home[0] - 4, COAST.home[1] + 5, COAST.home[2] - 5]), flashLight(f(118.6), [-60, 60, 160], 1.2), L.steady('hw', [COAST.home[0], COAST.home[1] + 4, COAST.home[2] - 1.2], 0.8, 5, '#ffc070')], cast: [], handheld: 0.004,
-    fog: {color: '#1a242a', near: 6, far: 90},
-    shots: [move(0, f(3.4), cam([COAST.home[0] - 7, COAST.home[1] + 1.7, COAST.home[2] - 12], [COAST.home[0], COAST.home[1] + 3.0, COAST.home[2]], 48), cam([COAST.home[0] - 6.4, COAST.home[1] + 1.7, COAST.home[2] - 11], [COAST.home[0], COAST.home[1] + 3.0, COAST.home[2]], 46))]},
-  {id: '42', start: f(122.0), end: f(124.2), kind: 'inside', show: IN, lights: LIVING(f(122.0)), cast: [hero],
-    shots: [move(0, f(2.2), cam([5.9, 1.6, 0.4], [4.45, 1.4, 2.2], 48), cam([5.7, 1.6, 0.5], [4.45, 1.45, 2.2], 46))]},
-  {id: '43', start: f(124.2), end: f(127.6), kind: 'inside', show: IN, lights: LIVING(f(124.2)), cast: [hero],
-    shots: [move(0, f(3.4), cam([4.75, 1.62, 0.75], [4.42, 1.56, 1.96], 46), cam([4.72, 1.62, 0.85], [4.42, 1.56, 1.96], 42))]},
-  {id: '44', start: f(127.6), end: f(132.5), kind: 'inside', show: IN, lights: LIVING(f(127.6)), cast: [hero],
-    shots: [move(0, f(4.9), cam([4.66, 1.64, 1.05], [4.42, 1.6, 1.96], 42), cam([4.63, 1.64, 1.14], [4.42, 1.6, 1.96], 36))]},
-  {id: '45', start: f(132.5), end: f(135.6), kind: 'inside', show: IN, lights: LIVING(f(132.5)), cast: [hero], handheld: 0.01,
-    shots: [move(0, f(3.1), cam([3.55, 1.62, 1.2], [4.45, 1.5, 2.15], 46), cam([3.62, 1.62, 1.28], [4.45, 1.5, 2.15], 44))]},
-  {id: '46', start: f(135.6), end: f(137.2), kind: 'inside', show: IN, lights: LIVING(f(135.6)), cast: [hero],
-    shots: [hold1(f(1.6), cam([6.9, 1.6, -1.3], [4.4, 1.4, 1.9], 50))]},
-  {id: '47', start: f(137.2), end: f(140.4), kind: 'inside', show: IN, lights: LIVING(f(137.2)), cast: [hero],
-    shots: [move(0, f(3.2), cam([4.68, 1.64, 1.02], [4.42, 1.6, 1.96], 40), cam([4.64, 1.64, 1.12], [4.42, 1.6, 1.96], 36))]},
-  {id: '48', start: f(140.4), end: BLACK, kind: 'inside', show: IN, lights: LIVING(f(140.4)), cast: [hero],
-    shots: [move(0, BLACK - f(140.4), cam([4.72, 1.64, 0.95], [4.42, 1.61, 1.96], 38), cam([4.58, 1.63, 1.3], [4.42, 1.61, 1.96], 32))]},
-  {id: '49', start: BLACK, end: END, kind: 'black', show: [], lights: [], shots: [hold1(END - BLACK, cam([0, 1.6, 0], [0, 1.6, -1], 40))], cast: []},
+  // ---- S6. The phone (revised ending: everything stays on him, inside the lighthouse).
+  {id: '41', start: RING[0] + 20, end: LIFT + 30, kind: 'inside', show: IN, lights: LIVING(RING[0] + 20), cast: [hero],
+    shots: [move(0, 1, cam([6.1, 1.6, 0.2], [3.9, 1.4, 1.5], 50), cam([5.7, 1.6, 0.5], [4.45, 1.45, 2.1], 46), 'easeInOut')]},
+  {id: '42', start: LIFT + 30, end: ph0('d02r') - 4, kind: 'inside', show: IN, lights: LIVING(LIFT + 30), cast: [hero],
+    shots: [move(0, 1, cam([4.78, 1.62, 0.72], [4.42, 1.56, 1.96], 46), cam([4.75, 1.62, 0.8], [4.42, 1.56, 1.96], 43))]},
+  {id: '43', start: ph0('d02r') - 4, end: ph0('d03r') - 4, kind: 'inside', show: IN, lights: LIVING(ph0('d02r') - 4), cast: [hero],
+    shots: [move(0, 1, cam([4.68, 1.64, 0.98], [4.42, 1.6, 1.96], 42), cam([4.66, 1.64, 1.04], [4.42, 1.6, 1.96], 39))]},
+  {id: '44', start: ph0('d03r') - 4, end: ph0('n12') + 8, kind: 'inside', show: IN, lights: LIVING(ph0('d03r') - 4), cast: [hero],
+    shots: [move(0, 1, cam([4.72, 1.63, 0.9], [4.42, 1.6, 1.96], 40), cam([4.62, 1.63, 1.16], [4.42, 1.61, 1.96], 35), 'easeInOut')]},
+  {id: '45', start: ph0('n12') + 8, end: ph0('h04') - 4, kind: 'inside', show: IN, lights: LIVING(ph0('n12') + 8), cast: [hero],
+    shots: [move(0, 1, cam([5.02, 1.62, 0.98], [4.42, 1.58, 1.95], 42), cam([4.9, 1.62, 1.12], [4.42, 1.58, 1.95], 38))]},
+  {id: '46', start: ph0('h04') - 4, end: ph0('e01') - 2, kind: 'inside', show: IN, lights: LIVING(ph0('h04') - 4), cast: [hero], handheld: 0.009,
+    shots: [move(0, 1, cam([4.66, 1.64, 1.06], [4.42, 1.6, 1.96], 38), cam([4.63, 1.64, 1.14], [4.42, 1.6, 1.96], 35))]},
+  {id: '47', start: ph0('e01') - 2, end: BLACK, kind: 'inside', show: IN, lights: LIVING(ph0('e01') - 2), cast: [hero], handheld: 0.002,
+    shots: [move(0, 1, cam([4.6, 1.63, 1.22], [4.41, 1.61, 1.96], 33), cam([4.54, 1.62, 1.38], [4.41, 1.61, 1.96], 30))]},
+  {id: '49', start: BLACK, end: END, kind: 'black', show: [], lights: [], shots: [hold1(1, cam([0, 1.6, 0], [0, 1.6, -1], 40))], cast: []},
 ];
 
 export const theLighthouseScenes: SceneSpec[] = SEGS.map(seg);
 
 // ---------------------------------------------------------------- sound (episode frames)
 
+/** Voice activity for ducking: 1 while anyone speaks (gentle attack and release). */
+const DUCK: [number, number][] = [[-10, 0]];
+for (const v of VOICE) {
+  const sp = TIMING[v.id].speech ?? [0, TIMING[v.id].duration];
+  const a = fn(v.at + sp[0]);
+  const b = fn(v.at + sp[1]);
+  const last = DUCK[DUCK.length - 1][0];
+  if (a - 6 <= last + 1) DUCK.pop();
+  else DUCK.push([a - 6, 0]);
+  DUCK.push([a, 1], [b + 4, 1], [b + 16, 0]);
+}
+
+/** The mix (revision): beds 10–14 dB lower than before, ducked under speech, faded at bed changes. */
+const BED = {waves: 0.25, rain: 0.5, wind: 0.6, thunder: 0.3};
 const fx = (id: string, start: number, volume = 1, duration?: number, loop = false): SoundCue => ({src: `audio/lighthouse/${id}.wav`, start, volume, duration, ...(loop ? {loop: true} : {})});
+const bed = (c: SoundCue, duck = 0.5, fade = 8): SoundCue => ({...c, duck, fadeIn: fade, fadeOut: fade});
 const LOOPED = new Set(['wind-low', 'room-tone', 'heartbeat', 'ambience-drone']);
 const sfx = (src: string, start: number, volume = 1, duration?: number): SoundCue => ({src: `audio/${src}.wav`, start, volume, duration, ...(LOOPED.has(src) && duration ? {loop: true} : {})});
 /** Storm outside, heard from inside (muffled versions are prepared as -in files). */
-const stormIn = (a: number, b: number, k = 1): SoundCue[] => [fx('x-rain-in', a, 0.55 * k, b - a, true), fx('x-waves-in', a, 0.5 * k, b - a, true), sfx('wind-low', a, 0.22 * k, b - a)];
-const stormOut = (a: number, b: number, k = 1): SoundCue[] => [fx('x-rain', a, 0.42 * k, b - a, true), fx('x-waves', a, 0.62 * k, b - a, true), sfx('wind-low', a, 0.3 * k, b - a)];
-const thunder = (): SoundCue[] => FLASHES.filter((fr) => fr < BLACK - 30).map((fr, i) => fx('x-thunder', fr + 12 + (i % 3) * 8, fr < f(11) || (fr > f(46) && fr < f(48)) || (fr > f(109) && fr < f(112)) ? 0.5 : 0.3, 150));
+const stormIn = (a: number, b: number, k = 1): SoundCue[] => [bed(fx('x-rain-in', a, 0.55 * BED.rain * k, b - a, true)), bed(fx('x-waves-in', a, 0.5 * BED.waves * k, b - a, true)), bed(sfx('wind-low', a, 0.22 * BED.wind * k, b - a))];
+const stormOut = (a: number, b: number, k = 1): SoundCue[] => [bed(fx('x-rain', a, 0.42 * BED.rain * k, b - a, true)), bed(fx('x-waves', a, 0.62 * BED.waves * k, b - a, true)), bed(sfx('wind-low', a, 0.3 * BED.wind * k, b - a))];
+const thunder = (): SoundCue[] =>
+  FLASHES.filter((fr) => fr < LIFT).map((fr, i) => bed(fx('x-thunder', fr + 12 + (i % 3) * 8, BED.thunder * (fr < f(11) || (fr > f(46) && fr < f(48)) || (fr > f(109) && fr < f(112)) ? 0.5 : 0.3), 150), 0.7, 4));
 const DOOR_KNOCKS = KNOCKS.map((k) => fx('x-knock1', k - 2, 0.85));
-const STEPS = [fx('x-steps6', f(56.0), 0.34), fx('x-steps4', f(58.95), 0.5)];
+const STEPS = [fx('x-steps6', f(56.0), 0.38), fx('x-steps4', f(58.95), 0.55)];
 const FOG_VOICES: [string, number, number][] = [
   ['v01w', 96.2, 0.55], ['v04w', 98.1, 0.5], ['v02w', 99.6, 0.5], ['v05w', 101.3, 0.55], ['v03w', 102.4, 0.5],
   ['v01w', 103.5, 0.45], ['v04w', 104.4, 0.5], ['v02w', 105.3, 0.55], ['v05w', 106.1, 0.6], ['v03w', 106.7, 0.55],
 ];
+/** During the call the storm and machinery fall away (to this level), then nothing after the click. */
+const CALL = LIFT + 10;
 
 export const theLighthouse: EpisodeSpec = {
   id: 'TheLighthouse',
@@ -690,54 +759,58 @@ export const theLighthouse: EpisodeSpec = {
   fps: FPS,
   scenes: theLighthouseScenes,
   audio: {
+    duck: DUCK,
     sfx: [
-      ...VOICE.map((v) => fx(v.id, f(v.at), 1)),
+      ...VOICE.map((v) => fx(v.id, fn(v.at), 1)),
       // The father's cough at the door: the same cough as the flashback.
       fx('x-cough-door', f(71.0), 1),
       // ---- S1: storm outside, then inside by the door.
       ...stormOut(0, f(7.4), 1),
-      fx('x-creak', f(1.0), 0.3),
+      {...fx('x-creak', f(1.0), 0.18), duck: 0.5},
       ...stormIn(f(7.4), f(11.2)),
       // ---- S2: a calm golden evening (gentle sea, wind), the lamp mechanism.
-      fx('x-waves', f(11.2), 0.2, f(36.6) - f(11.2), true),
-      sfx('wind-low', f(11.2), 0.12, f(36.6) - f(11.2)),
-      fx('x-lamp', f(14.6), 0.18, f(33.0) - f(14.6), true),
-      fx('x-waves', f(36.6), 0.3, f(40.7) - f(36.6), true),
-      sfx('wind-low', f(36.6), 0.2, f(40.7) - f(36.6)),
-      sfx('room-tone', f(40.7), 0.18, f(42.0) - f(40.7)),
-      fx('x-waves', f(42.0), 0.2, f(45.6) - f(42.0), true),
+      bed(fx('x-waves', f(11.2), 0.2 * BED.waves * 1.4, f(36.6) - f(11.2), true)),
+      bed(sfx('wind-low', f(11.2), 0.12 * BED.wind, f(36.6) - f(11.2))),
+      bed(fx('x-lamp', f(14.6), 0.16, f(33.0) - f(14.6), true), 0.4),
+      bed(fx('x-waves', f(36.6), 0.3 * BED.waves * 1.4, f(40.7) - f(36.6), true)),
+      bed(sfx('wind-low', f(36.6), 0.2 * BED.wind, f(40.7) - f(36.6))),
+      bed(sfx('room-tone', f(40.7), 0.18, f(42.0) - f(40.7))),
+      bed(fx('x-waves', f(42.0), 0.2 * BED.waves * 1.4, f(45.6) - f(42.0), true)),
       // ---- S3: the storm at midnight; the generator running, then dying.
       ...stormOut(f(45.6), f(48.2), 1),
       ...stormIn(f(48.2), f(50.4)),
-      fx('x-genrun', f(48.2), 0.14, GEN_DIE - f(48.2), true),
-      fx('x-gendie', GEN_DIE, 0.35),
+      bed(fx('x-genrun', f(48.2), 0.16, GEN_DIE - f(48.2), true), 0.3),
+      {...fx('x-gendie', GEN_DIE, 0.22), duck: 0.55},
       ...stormOut(f(50.4), f(54.0), 0.9),
-      ...stormIn(f(54.0), f(65.0), 0.9),
-      sfx('sting-low', POWER_OFF + 4, 0.22),
+      ...stormIn(f(54.0), f(65.0), 0.8),
+      {...sfx('sting-low', POWER_OFF + 4, 0.14), duck: 0.5},
       ...STEPS,
       ...DOOR_KNOCKS,
       // ---- S4: at the door. The storm recedes under the voices.
-      ...stormIn(f(65.0), f(95.0), 0.75),
-      sfx('heartbeat', f(72.6), 0.14, f(95) - f(72.6)),
-      sfx('ambience-drone', f(65.0), 0.12, f(95) - f(65.0)),
+      ...stormIn(f(65.0), f(95.0), 0.7),
+      bed(sfx('heartbeat', f(72.6), 0.12, f(95) - f(72.6)), 0.4),
+      bed(sfx('ambience-drone', f(65.0), 0.1, f(95) - f(65.0)), 0.4),
       // ---- S5: voices from the fog; the generator; silence.
-      ...stormIn(f(95.0), f(97.3), 0.9),
-      ...stormOut(f(97.3), f(100.4), 0.8),
-      ...stormIn(f(100.4), CATCH, 0.9),
-      ...FOG_VOICES.map(([id, s, v]) => fx(id, f(s), v, Math.max(1, CATCH - f(s)))),
-      sfx('heartbeat', f(95), 0.2, CATCH - f(95)),
-      fx('x-crank', CRANK[0], 0.55),
-      fx('x-crank', CRANK[1], 0.6),
-      fx('x-catch', CRANK[2], 0.6),
-      fx('x-genrun', CATCH + 20, 0.16, BLACK - CATCH - 20, true),
+      ...stormIn(f(95.0), f(97.3), 0.85),
+      ...stormOut(f(97.3), f(100.4), 0.75),
+      ...stormIn(f(100.4), CATCH, 0.85),
+      ...FOG_VOICES.map(([id, s, v]) => ({...fx(id, f(s), v * 0.85, Math.max(1, CATCH - f(s))), duck: 0.6})),
+      bed(sfx('heartbeat', f(95), 0.16, CATCH - f(95)), 0.4),
+      fx('x-crank', CRANK[0], 0.6),
+      fx('x-crank', CRANK[1], 0.65),
+      {...fx('x-catch', CRANK[2], 0.5, fn(at('n10')) + 24 - CRANK[2]), fadeOut: 24, duck: 0.5},
+      bed(fx('x-genrun', CATCH + 20, 0.16, CALL - CATCH - 20, true), 0.35),
+      bed(fx('x-genrun', CALL, 0.07, HANGUP - CALL, true), 0.3, 20),
       ...stormIn(CATCH, f(109.6), 0.45),
-      ...stormOut(f(109.6), f(112.2), 0.55),
-      ...stormIn(f(112.2), BLACK, 0.55),
-      fx('x-lamp', CATCH + 10, 0.08, BLACK - CATCH - 10, true),
-      // ---- S6: the phone.
-      fx('x-phone', RING[0], 0.7, 66),
-      fx('x-phone', RING[1], 0.7, LIFT - RING[1]),
-      sfx('heartbeat', ph0('d02', 1), 0.16, BLACK - ph0('d02', 1)),
+      ...stormOut(f(109.6), f(112.2), 0.5),
+      ...stormIn(f(112.2), CALL, 0.5),
+      ...stormIn(CALL, HANGUP, 0.22),
+      bed(fx('x-lamp', CATCH + 10, 0.07, HANGUP - CATCH - 10, true), 0.3),
+      // ---- S6: the phone. Quiet, close; no stingers. The line clicks dead and the film cuts.
+      fx('x-phone', RING[0], 0.6, Math.min(66, LIFT - RING[0])),
+      ...(RING[1] < LIFT ? [fx('x-phone', RING[1], 0.6, LIFT - RING[1])] : []),
+      bed(sfx('heartbeat', FREEZE, 0.08, HANGUP - FREEZE), 0, 30),
+      fx('x-hangup', HANGUP - 4, 0.55, BLACK - HANGUP + 2),
       ...thunder(),
     ],
   },

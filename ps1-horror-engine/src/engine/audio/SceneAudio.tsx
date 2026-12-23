@@ -1,6 +1,20 @@
 import React from 'react';
 import {Audio, Sequence, interpolate, staticFile} from 'remotion';
-import type {AudioSpec, DialogueLine} from '../types';
+import {keyed} from '../timeline';
+import type {AudioSpec, DialogueLine, SoundCue} from '../types';
+
+/** Volume for a cue: a plain number unless it uses fades or ducking (opt-in, older films unchanged). */
+const cueVolume = (c: SoundCue, audio: AudioSpec): number | ((f: number) => number) => {
+  const v = c.volume ?? 1;
+  if (!c.fadeIn && !c.fadeOut && !c.duck) return v;
+  return (f: number) => {
+    let k = v;
+    if (c.fadeIn) k *= Math.min(1, f / c.fadeIn);
+    if (c.fadeOut && c.duration) k *= Math.min(1, Math.max(0, (c.duration - f) / c.fadeOut));
+    if (c.duck && audio.duck) k *= 1 - c.duck * keyed(audio.duck, c.start + f);
+    return Math.max(0, k);
+  };
+};
 
 const src = (s: string) => (/^https?:/.test(s) ? s : staticFile(s));
 
@@ -33,7 +47,7 @@ export const SceneAudio: React.FC<{audio?: AudioSpec; dialogue: DialogueLine[]; 
       )}
       {audio?.sfx?.map((c, i) => (
         <Sequence key={`sfx${i}`} from={c.start} durationInFrames={c.duration} layout="none">
-          <Audio src={src(c.src)} volume={c.volume ?? 1} {...(c.loop ? {loop: true} : {})} />
+          <Audio src={src(c.src)} volume={cueVolume(c, audio)} {...(c.loop ? {loop: true} : {})} />
         </Sequence>
       ))}
       {dialogue

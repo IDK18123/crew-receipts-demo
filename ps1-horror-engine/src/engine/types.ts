@@ -195,11 +195,18 @@ export interface SoundCue {
   duration?: number;
   /** Loop the file for the whole duration (beds). */
   loop?: boolean;
+  /** Fade in / out over this many frames (avoids hard bed changes at cuts). */
+  fadeIn?: number;
+  fadeOut?: number;
+  /** Ducking depth 0..1 under AudioSpec.duck (e.g. 0.5 = down to half while a voice speaks). */
+  duck?: number;
 }
 
 export interface AudioSpec {
   ambience?: {src: string; volume?: number; fadeIn?: number; fadeOut?: number};
   sfx?: SoundCue[];
+  /** Voice-activity curve [frame, 0..1] (linear between keys) for cues with `duck`. */
+  duck?: [number, number][];
 }
 
 // ---------------------------------------------------------------- render look

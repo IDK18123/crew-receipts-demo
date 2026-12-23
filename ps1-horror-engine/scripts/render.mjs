@@ -73,6 +73,14 @@ for (const id of ids) {
     continue;
   }
 
+  if (mode === 'audio') {
+    // Audio only (fast mix checks): the episode's mix as a WAV, no frames rendered.
+    const output = path.join(outDir, `${id}-mix.wav`);
+    await renderMedia({composition, serveUrl, codec: 'wav', outputLocation: output, browserExecutable, chromiumOptions, concurrency});
+    console.log(`✓ audio ${output}  (${((Date.now() - tStart) / 1000).toFixed(1)}s)`);
+    continue;
+  }
+
   const preview = mode === 'preview';
   const raw = path.join(outDir, `${id}-${preview ? 'preview' : 'raw'}.mp4`);
   let last = -1;

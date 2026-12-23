@@ -11,7 +11,14 @@
     "My father drowned eleven years ago.",
     "Last night, he knocked on the lighthouse door,",
     "and begged me to turn off the light."
-   ]
+   ],
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.2,
+    "max_gap": 0.7,
+    "keep_gap": 0.6,
+    "thresh": -42
+   }
   },
   {
    "id": "n02",
@@ -34,7 +41,14 @@
     "Never let the light go out.",
     "Never answer voices coming from the ocean.",
     "And never open that door after midnight."
-   ]
+   ],
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.2,
+    "max_gap": 0.7,
+    "keep_gap": 0.6,
+    "thresh": -42
+   }
   },
   {
    "id": "n03",
@@ -98,7 +112,14 @@
     "I recognized his voice immediately.",
     "Even that little cough he'd always had.",
     "For a second, I forgot he was dead."
-   ]
+   ],
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.2,
+    "max_gap": 0.7,
+    "keep_gap": 0.6,
+    "thresh": -42
+   }
   },
   {
    "id": "h01",
@@ -153,16 +174,6 @@
    ]
   },
   {
-   "id": "n11",
-   "src": "n11a.mp3",
-   "gain_to": -19,
-   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
-   "phrases": [
-    "Then my daughter called",
-    "from our house in town."
-   ]
-  },
-  {
    "id": "d01",
    "src": "d01a.mp3",
    "gain_to": -21,
@@ -172,132 +183,191 @@
    ]
   },
   {
-   "id": "h02",
-   "src": "h02a.mp3",
-   "gain_to": -20,
-   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
-   "phrases": [
-    "What's wrong, sweetheart?"
-   ]
-  },
-  {
-   "id": "d02",
-   "src": "d02a.mp3",
-   "gain_to": -21,
-   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
-   "phrases": [
-    "There's a man here.",
-    "He says he's Grandpa."
-   ]
-  },
-  {
-   "id": "h03",
-   "src": "h03b.mp3",
-   "gain_to": -19,
-   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
-   "phrases": [
-    "Listen to me!",
-    "Don't open the door!"
-   ]
-  },
-  {
-   "id": "d03",
-   "src": "d03a.mp3",
-   "gain_to": -22,
-   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
-   "phrases": [
-    "He's already inside."
-   ]
-  },
-  {
-   "id": "f04",
-   "src": "f04a.mp3",
-   "gain_to": -23,
-   "fx": "highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3,lowpass=f=2800",
-   "phrases": [
-    "Son?",
-    "Why didn't you let me in?"
-   ]
-  },
-  {
    "id": "x-cough-door",
    "src": "x-cough-src.wav",
    "gain_to": -25,
-   "fx": "highpass=f=110,lowpass=f=1500,aecho=0.8:0.55:70|130:0.28|0.16"
+   "fx": "highpass=f=110,lowpass=f=1500,aecho=0.8:0.55:70|130:0.28|0.16",
+   "tighten": null
   },
   {
    "id": "v01w",
    "src": "v01.mp3",
    "gain_to": -27,
-   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.9*c0|c1=0.35*c0"
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.9*c0|c1=0.35*c0",
+   "tighten": null
   },
   {
    "id": "v02w",
    "src": "v02.mp3",
    "gain_to": -27,
-   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.3*c0|c1=0.85*c0"
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.3*c0|c1=0.85*c0",
+   "tighten": null
   },
   {
    "id": "v03w",
    "src": "v03.mp3",
    "gain_to": -27,
-   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.75*c0|c1=0.55*c0"
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.75*c0|c1=0.55*c0",
+   "tighten": null
   },
   {
    "id": "v04w",
    "src": "v04.mp3",
    "gain_to": -27,
-   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.25*c0|c1=0.9*c0"
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.25*c0|c1=0.9*c0",
+   "tighten": null
   },
   {
    "id": "v05w",
    "src": "v05.mp3",
    "gain_to": -27,
-   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.85*c0|c1=0.3*c0"
+   "fx": "highpass=f=220,lowpass=f=2400,aecho=0.8:0.75:190|340|520:0.42|0.3|0.2,pan=stereo|c0=0.85*c0|c1=0.3*c0",
+   "tighten": null
   },
   {
    "id": "x-waves",
-   "src": "x-waves.mp3"
+   "src": "x-waves.mp3",
+   "tighten": null
   },
   {
    "id": "x-rain",
-   "src": "x-rain.mp3"
+   "src": "x-rain.mp3",
+   "tighten": null
   },
   {
    "id": "x-thunder",
-   "src": "x-thunder.mp3"
+   "src": "x-thunder.mp3",
+   "tighten": null
   },
   {
    "id": "x-genrun",
-   "src": "x-genrun.mp3"
+   "src": "x-genrun.mp3",
+   "tighten": null
   },
   {
    "id": "x-gendie",
-   "src": "x-gendie.mp3"
+   "src": "x-gendie.mp3",
+   "tighten": null
   },
   {
    "id": "x-genstart",
-   "src": "x-genstart.mp3"
+   "src": "x-genstart.mp3",
+   "tighten": null
   },
   {
    "id": "x-steps",
-   "src": "x-steps.mp3"
+   "src": "x-steps.mp3",
+   "tighten": null
   },
   {
    "id": "x-knock",
-   "src": "x-knock.mp3"
+   "src": "x-knock.mp3",
+   "tighten": null
   },
   {
    "id": "x-phone",
-   "src": "x-phone.mp3"
+   "src": "x-phone.mp3",
+   "tighten": null
   },
   {
    "id": "x-lamp",
-   "src": "x-lamp.mp3"
+   "src": "x-lamp.mp3",
+   "tighten": null
   },
   {
    "id": "x-creak",
-   "src": "x-creak.mp3"
+   "src": "x-creak.mp3",
+   "tighten": null
+  },
+  {
+   "id": "n11r",
+   "src": "n11ra.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Then my daughter called."
+   ]
+  },
+  {
+   "id": "h02r",
+   "src": "h02ra.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
+   "phrases": [
+    "Hey, sweetheart.",
+    "Is everything okay?"
+   ]
+  },
+  {
+   "id": "d02r",
+   "src": "d02rb.mp3",
+   "gain_to": -21,
+   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
+   "phrases": [
+    "Why are you calling me?"
+   ]
+  },
+  {
+   "id": "h03r",
+   "src": "h03rb.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
+   "phrases": [
+    "What do you mean?"
+   ]
+  },
+  {
+   "id": "d03r",
+   "src": "d03ra.mp3",
+   "gain_to": -21,
+   "fx": "rubberband=pitch=1.19,highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
+   "phrases": [
+    "You're sitting right next to me."
+   ]
+  },
+  {
+   "id": "n12",
+   "src": "n12a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "That's when I understood",
+    "why my father told me",
+    "never to answer the voices."
+   ],
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.2,
+    "max_gap": 0.7,
+    "keep_gap": 0.6,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "h04",
+   "src": "h04a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,aecho=0.8:0.3:34|61:0.14|0.08",
+   "phrases": [
+    "Sweetheart, listen to me.",
+    "That's not me."
+   ]
+  },
+  {
+   "id": "e01",
+   "src": "e01b.mp3",
+   "gain_to": -22,
+   "fx": "highpass=f=330,lowpass=f=3300,acrusher=bits=11:mix=0.2:mode=log,acompressor=threshold=0.2:ratio=3",
+   "phrases": [
+    "Who are you talking to, sweetheart?"
+   ]
   }
- ]
+ ],
+ "tighten": {
+  "lead": 0.06,
+  "tail": 0.2,
+  "max_gap": 0.55,
+  "keep_gap": 0.42,
+  "thresh": -42
+ }
 }
