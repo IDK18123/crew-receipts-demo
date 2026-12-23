@@ -65,6 +65,14 @@ Opt-in additions from 004: The Bunker (earlier films are unaffected):
   - Surface: `shelter` (civil-defence portal with sliding blast doors, `blastDoors` keys, beacons, siren pole), `tunnel`, `field`, `exit` (maintenance door in a grass berm, `exitDoor` keys, corridor behind it), `fence` (chain link with an open gate and the PROJECT SANCTUARY sign).
   - Underground rooms, each at its own spot: `dorm` (`night`, `emptyBed`), `cafeteria`, `greenhouse`, `classroom`, `medical` (heart monitor), `workshop` (vent shaft, storage aisle, old CCTV monitor with `monitorFeed`, `monitorStatic` and `monitorOpen`), `surveillance` (monitor wall fed by `feeds`).
 
+Opt-in additions from 005: The Lighthouse (earlier films are unaffected):
+- `elevation` on a character instance raises it (the lantern gallery 19 m up, the harbour 5.5 m down). Its `reach` and `lookAt` targets stay in world coordinates.
+- Character defs take `beard`, `weathered` (wrinkles, 0..1), `cap` (knit cap colour) and `knit` (cable-knit sweater). New defs: `keeper`, `keeperSon`, `keeperSonYoung`, `keeperBoy`, `keeperGirl`, `fisherA`, `fisherB`.
+- Props `handset` (a telephone handset; `offset` and `tilt` adjust it) and `rag`.
+- New environment `coast` (src/engine/environments/Coast.tsx). Its `show` list picks modules: `sea` (animated storm swell), `spray`, `headland` (cliff, rocks, path, stairs, an optional `wreck`), `tower` (lighthouse with spiral stair and entrance door with a drop bar), `interior` (keeper's cottage with telephone and photos, generator room with panel and lever), `lantern` (gallery, glazing, rotating lens, beam cones), `rain`, `town` (fishing harbour, houses, pier, boats, poles). Timed by `lamp`, `beamAngle`, `generator`, `knocks`, `ringing` and `handsetOff`.
+- `look.debug`: `'clay' | 'wire' | 'xray' | 'rig'` development viewports (untextured, wireframe, skeleton, rig over the final image) for behind-the-scenes renders. See `src/scenes/lighthouse-bts.ts`.
+- `scripts/eleven.py` takes an optional per-line `seed` for reproducible ElevenLabs takes.
+
 These layer together. Idle breathing, weight shift, blinking and slouch are always on.
 
 ### Dialogue
