@@ -168,6 +168,9 @@ export interface PS1MaterialOptions {
   /** 0..1 how much distance fog affects the surface. */
   fog?: number;
   depthWrite?: boolean;
+  /** Opt-in: depth layer for stacked surfaces. Positive pushes the surface back (a floor under a rug,
+   *  a roof under its snow), negative pulls a decal forward. Slope-scaled, so it holds at grazing angles. */
+  layer?: number;
 }
 
 export type PS1Material = THREE.ShaderMaterial & {
@@ -202,5 +205,10 @@ export function createPS1Material(shared: PS1Shared, o: PS1MaterialOptions = {})
     side: o.side ?? THREE.FrontSide,
     blending: o.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
   });
+  if (o.layer) {
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = o.layer;
+    m.polygonOffsetUnits = o.layer * 4;
+  }
   return m as PS1Material;
 }

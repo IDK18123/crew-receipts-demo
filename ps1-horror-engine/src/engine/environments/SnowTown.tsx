@@ -236,9 +236,9 @@ const Roof: React.FC<{cx: number; cz: number; w: number; d: number; base: number
       {sides.map(({s, pos}) => (
         <group key={s} position={pos} rotation={along === 'x' ? [s * ang, 0, 0] : [0, 0, -s * ang]}>
           {/* top (snow) */}
-          <Panel size={along === 'x' ? [len, slope] : [slope, len]} position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} tile={[2, 2]} material={{map: ST.roofSnow()}} />
+          <Panel size={along === 'x' ? [len, slope] : [slope, len]} position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} tile={[2, 2]} material={{map: ST.roofSnow(), layer: -1}} />
           {/* underside / thickness */}
-          <Block size={along === 'x' ? [len, 0.12, slope] : [slope, 0.12, len]} position={[0, -0.02, 0]} material={{map: ST.shingles()}} />
+          <Block size={along === 'x' ? [len, 0.12, slope] : [slope, 0.12, len]} position={[0, -0.02, 0]} material={{map: ST.shingles(), layer: 3}} />
         </group>
       ))}
       {[1, -1].map((s) => {
@@ -425,7 +425,7 @@ const Wire: React.FC<{a: Vec3; b: Vec3; sag?: number}> = ({a, b, sag = 0.7}) => 
 const Prints: React.FC<{a: [number, number]; b: [number, number]}> = ({a, b}) => {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
-  return <Panel size={[0.5, L]} position={[(a[0] + b[0]) / 2, 0.035, (a[1] + b[1]) / 2]} rotation={[-Math.PI / 2, 0, ang]} tile={[0.5, 1.6]} material={{map: ST.footprints(), transparent: true, depthWrite: false}} />;
+  return <Panel size={[0.5, L]} position={[(a[0] + b[0]) / 2, 0.075, (a[1] + b[1]) / 2]} rotation={[-Math.PI / 2, 0, ang]} tile={[0.5, 1.6]} material={{map: ST.footprints(), transparent: true, depthWrite: false, layer: -2}} />;
 };
 
 // ---------------------------------------------------------------- vehicles (1990s)
@@ -514,7 +514,7 @@ const WindowLit: React.FC<{position: Vec3; rot: number; w: number; h: number; se
   const flick = lit ? 0.9 + 0.1 * noise1(t * 0.8 + seed * 3) : 1;
   return (
     <group position={position} rotation={[0, rot, 0]}>
-      <Panel size={[w, h]} position={[0, 0, 0.02]} tile={[w, h]} material={lit ? {map: ST.windowLit(seed), emissive: flick, fog: 0.35} : {map: ST.windowDark(), emissive: 0.15}} />
+      <Panel size={[w, h]} position={[0, 0, 0.02]} tile={[w, h]} material={lit ? {map: ST.windowLit(seed), emissive: flick, fog: 0.35, layer: -2} : {map: ST.windowDark(), emissive: 0.15, layer: -2}} />
       <Block size={[w + 0.16, 0.08, 0.16]} position={[0, -h / 2 - 0.04, 0.06]} material={{color: '#e8e4da'}} />
       <Block size={[w + 0.2, 0.05, 0.2]} position={[0, -h / 2 + 0.01, 0.08]} material={{map: ST.snow()}} />
       <Block size={[w + 0.16, 0.08, 0.08]} position={[0, h / 2 + 0.04, 0.04]} material={{color: '#e8e4da'}} />
@@ -795,8 +795,8 @@ const HeroHouse: React.FC = () => {
       {int && (
         <group>
           {/* ---- ground floor ---- */}
-          <Panel size={[7.5, 9]} position={[-1.25, 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.wood('#6a4628')}} />
-          <Panel size={[2.5, 9]} position={[3.75, 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.wood('#5a3a22')}} />
+          <Panel size={[7.5, 9]} position={[-1.25, 0.02, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.wood('#6a4628'), layer: 3}} />
+          <Panel size={[2.5, 9]} position={[3.75, 0.02, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.wood('#5a3a22'), layer: 3}} />
           {/* ceiling of the ground floor = underside of the upper floor, with the stairwell opening */}
           <Panel size={[8.75, 9]} position={[-0.625, SG.hero.h1, -14]} rotation={[Math.PI / 2, 0, 0]} material={{color: '#e2d8c4'}} />
           <Panel size={[0.15, 9]} position={[4.925, SG.hero.h1, -14]} rotation={[Math.PI / 2, 0, 0]} material={{color: '#e2d8c4'}} />
@@ -809,7 +809,7 @@ const HeroHouse: React.FC = () => {
           <Block size={[3.4, 0.05, 0.64]} position={[-2.5, 0.92, -18.1]} material={{color: '#8a7a64'}} />
           <Block size={[0.8, 1.75, 0.7]} position={[0.4, 0.875, -18.05]} material={{color: '#d8d0bc'}} />
           <Block size={[1.3, 0.06, 0.9]} position={[-2.0, 0.76, -16.2]} material={{map: ST.wood('#8a6a44')}} />
-          <Panel size={[7.5, 4]} position={[-1.25, 0.004, -16.5]} rotation={[-Math.PI / 2, 0, 0]} tile={[0.6, 0.6]} material={{map: textures.linoleum('#c8c0a8', '#a89c84')}} />
+          <Panel size={[7.5, 3.9]} position={[-1.25, 0.035, -16.55]} rotation={[-Math.PI / 2, 0, 0]} tile={[0.6, 0.6]} material={{map: textures.linoleum('#c8c0a8', '#a89c84'), layer: 1}} />
           <Baseboards />
           <Fireplace fseed={fseed} sw={sw} />
           <ChristmasTree slide={sl} tilt={tilt} />
@@ -819,10 +819,10 @@ const HeroHouse: React.FC = () => {
           <Curtain x={LW.x + LW.w / 2 + 0.1} y0={LW.y0 - 0.2} y1={LW.y1 + 0.3} z={z1 - 0.15} open={1} side={1} sw={sw} />
           <Stairs />
           {/* ---- upper floor ---- */}
-          <Panel size={[6.25, 9]} position={[-1.875, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.carpet('#5a6a7a')}} />
-          <Panel size={[1.25, 9]} position={[3.125, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.carpet('#6a5a48')}} />
-          <Panel size={[0.15, 9]} position={[4.925, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} material={{map: ST.carpet('#6a5a48')}} />
-          <Panel size={[1.1, 2.1]} position={[4.3, fl2 + 0.005, -17.45]} rotation={[-Math.PI / 2, 0, 0]} material={{map: ST.carpet('#6a5a48')}} />
+          <Panel size={[6.25, 9]} position={[-1.875, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.carpet('#5a6a7a'), layer: 2}} />
+          <Panel size={[1.25, 9]} position={[3.125, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.carpet('#6a5a48'), layer: 2}} />
+          <Panel size={[0.15, 9]} position={[4.925, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} material={{map: ST.carpet('#6a5a48'), layer: 2}} />
+          <Panel size={[1.1, 2.1]} position={[4.3, fl2 + 0.005, -17.45]} rotation={[-Math.PI / 2, 0, 0]} material={{map: ST.carpet('#6a5a48'), layer: 2}} />
           <Panel size={[10, 9]} position={[0, top - 0.01, -14]} rotation={[Math.PI / 2, 0, 0]} material={{color: '#ddd4c2'}} />
           {/* upstairs hall railing over the stairwell */}
           <Block size={[0.06, 0.06, 5.4]} position={[3.75, fl2 + 0.9, -13.7]} material={{map: ST.wood('#4a2e1a')}} />
@@ -964,7 +964,7 @@ const Presents: React.FC<{slide: number; unwrap: number}> = ({slide, unwrap}) =>
             <Block size={[0.32, 0.22, 0.32]} position={[0, 0.11, 0]} material={{color: '#e8e0d0'}} />
             <Block size={[0.34, 0.05, 0.34]} position={[0.42, 0.03, 0.1]} rotation={[0, 0.5, 0.0]} material={{map: ST.paper(4)}} />
             {[0, 1, 2, 3].map((i) => (
-              <Block key={i} size={[0.22, 0.01, 0.16]} position={[-0.3 + hash(i * 3.1) * 0.7, 0.008, -0.2 + hash(i * 1.7) * 0.5]} rotation={[0, hash(i) * 3, 0]} material={{map: ST.paper(4)}} />
+              <Block key={i} size={[0.22, 0.01, 0.16]} position={[-0.3 + hash(i * 3.1) * 0.7, 0.045, -0.2 + hash(i * 1.7) * 0.5]} rotation={[0, hash(i) * 3, 0]} material={{map: ST.paper(4), layer: -2}} />
             ))}
           </>
         )}
@@ -985,7 +985,7 @@ const LivingFurniture: React.FC<{slide: number; sw: number; t: number}> = ({slid
   return (
     <group>
       {/* rug */}
-      <Panel size={[3.4, 2.6]} position={[-1.1 - S(0.15, 0.4), 0.012, -11.9]} rotation={[-Math.PI / 2, 0, S(0.03, 0.08)]} tile={[3.4, 2.6]} material={{map: ST.rug()}} />
+      <Panel size={[3.4, 2.6]} position={[-1.1 - S(0.15, 0.4), 0.035, -11.9]} rotation={[-Math.PI / 2, 0, S(0.03, 0.08)]} tile={[3.4, 2.6]} material={{map: ST.rug(), layer: -1}} />
       {/* couch against the back partition, facing +Z */}
       <group position={[cx - S(0.5, 2.3), 0, cz]} rotation={[0, S(0.04, 0.12), 0]}>
         <Block size={[2.3, 0.42, 0.85]} position={[0, 0.21, 0]} material={plaid} />
@@ -1075,7 +1075,7 @@ const Stairs: React.FC = () => {
         return (
           <group key={i}>
             <Block size={[S.x1 - S.x0, y, S.run]} position={[(S.x0 + S.x1) / 2, y / 2, z]} material={{map: ST.wood('#5a3a22')}} />
-            <Block size={[0.7, 0.012, S.run]} position={[(S.x0 + S.x1) / 2, y + 0.006, z]} material={{map: ST.carpet('#6a2a26')}} />
+            <Block size={[0.7, 0.012, S.run]} position={[(S.x0 + S.x1) / 2, y + 0.014, z]} material={{map: ST.carpet('#6a2a26'), layer: -1}} />
             <Block size={[0.03, 0.85, 0.03]} position={[S.x0 + 0.03, y + 0.42, z]} material={{color: '#e8e2d6'}} />
           </group>
         );
@@ -1119,7 +1119,7 @@ const Bedroom: React.FC<{curtains: number; slide: number; sw: number}> = ({curta
       {[-0.25, 0, 0.25].map((x, i) => (
         <Block key={i} size={[0.08, 0.2, 0.08]} position={[x, y + 2.02, B.z0 + 0.13]} material={{color: i === 1 ? '#d8b040' : '#a8a8a8', emissive: 0.1}} />
       ))}
-      <Panel size={[1.4, 1.0]} position={[0.75, y + 0.012, -11.4]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.4, 1]} material={{map: ST.rug()}} />
+      <Panel size={[1.4, 1.0]} position={[0.75, y + 0.03, -11.4]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.4, 1]} material={{map: ST.rug(), layer: -1}} />
       {/* curtains at the bedroom window */}
       <Curtain x={B.window - 0.75} y0={B.sill - 0.2} y1={B.top + 0.2} z={-9.66} open={curtains} side={-1} sw={sw} color="#3a4a6a" />
       <Curtain x={B.window + 0.75} y0={B.sill - 0.2} y1={B.top + 0.2} z={-9.66} open={curtains} side={1} sw={sw} color="#3a4a6a" />
@@ -1142,12 +1142,12 @@ const Ground: React.FC = () => {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
         <circleGeometry args={[R + 0.5, 64, 0, TAU]} />
-        <Mat o={{map: ST.snow(), repeat: [40, 40]}} />
+        <Mat o={{map: ST.snow(), repeat: [40, 40], layer: 8}} />
       </mesh>
-      <Panel size={[R * 2, 7]} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} tile={[8, 7]} density={0.5} material={{map: ST.road()}} />
+      <Panel size={[R * 2, 7]} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} tile={[8, 7]} density={0.5} material={{map: ST.road(), layer: 4}} />
       {[-1, 1].map((s) => (
         <group key={s}>
-          <Panel size={[R * 1.8, 1.6]} position={[0, 0.03, s * 4.6]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.6, 1.6]} density={0.5} material={{map: ST.sidewalk()}} />
+          <Panel size={[R * 1.8, 1.6]} position={[0, 0.06, s * 4.6]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.6, 1.6]} density={0.5} material={{map: ST.sidewalk(), layer: 2}} />
           <Block size={[R * 1.8, 0.14, 0.2]} position={[0, 0.07, s * 3.6]} material={{map: ST.snow('#b8c2d2')}} />
           {/* snowbanks along the kerb */}
           <Block size={[R * 1.8, 0.3, 0.5]} position={[0, 0.12, s * 3.95]} rotation={[0, 0, 0]} material={{map: ST.snow('#d0d8e4')}} />
@@ -1261,7 +1261,7 @@ const SkyDome: React.FC = () => {
     <group>
       {glass > 0 && (
         <mesh material={out}>
-          <sphereGeometry args={[260, 16, 8]} />
+          <sphereGeometry args={[130, 16, 8]} />
         </mesh>
       )}
       <mesh geometry={geo} material={m} renderOrder={-2} />
@@ -1316,49 +1316,69 @@ const onDome = (az: number, el: number, r: number): THREE.Vector3 => {
 
 const Fingers: React.FC = () => {
   const {p, frame, t} = useT();
-  const skin = usePS1Material({map: ST.giantSkin(), emissive: 0.9, fog: 0, repeat: [2, 3]});
-  skin.uniforms.uColor.value.set('#d6b4a6');
-  const crease = usePS1Material({emissive: 0.8, fog: 0});
-  crease.uniforms.uColor.value.set('#9a6450');
+  // Lit (not self-lit) skin, hazed by distance: the hand is far beyond the glass sky.
+  const skin = usePS1Material({map: ST.giantSkin(), emissive: 0.42, fog: 0.3, repeat: [2, 5]});
+  skin.uniforms.uColor.value.set('#e0ac94');
+  const crease = usePS1Material({emissive: 0.3, fog: 0.3});
+  crease.uniforms.uColor.value.set('#6e4436');
+  const pad = usePS1Material({map: ST.fingerprint(), emissive: 0.3, fog: 0.3, transparent: true, opacity: 0.55, depthWrite: false});
+  pad.uniforms.uColor.value.set('#e8b8a4');
   const geos = useMemo(() => {
-    const cyl = new THREE.CylinderGeometry(1, 1, 1, 12, 3, true);
-    const sph = new THREE.SphereGeometry(1, 12, 8);
-    return {cyl, sph};
+    const cyl = new THREE.CylinderGeometry(1, 1, 1, 14, 4, true);
+    const sph = new THREE.SphereGeometry(1, 14, 10);
+    const ring = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true);
+    return {cyl, sph, ring};
   }, []);
   if (frame < (p.fingers ?? 1e9)) return null;
   const R = SG.dome;
   return (
     <group>
       {FINGERS.map(([az, el, len, r], i) => {
-        // Slight living pressure/shift, different per finger.
-        const breathe = 0.25 * Math.sin(t * 0.8 + i * 1.3);
-        const out = R + r * 0.78 + breathe;
-        const pts = [0, 0.38, 0.7, 1].map((k) => onDome(az, el + len * k, out));
+        // Slow living pressure, different per finger (metres, on a 6 m finger).
+        const breathe = 0.12 * Math.sin(t * 0.6 + i * 1.3);
+        // The whole finger lies outside the glass; only the pad of the tip touches it.
+        const out = R + r * 1.3 + breathe;
+        const ks = [0, 0.36, 0.68, 1];
+        const pts = ks.map((k) => onDome(az, el + len * k, out + k * r * 0.35));
+        const rr = (k: number) => r * (1 - 0.1 * k);
         const segs = [0, 1, 2].map((k) => {
           const a = pts[k], b = pts[k + 1];
           const mid = a.clone().add(b).multiplyScalar(0.5);
           const dir = b.clone().sub(a);
           const L = dir.length();
           const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-          return {mid, L, q, a, b};
+          return {mid, L, q};
         });
-        const rr = (k: number) => r * (1 - k * 0.04);
+        // The pressed pad: flattened against the inside of the glass under the fingertip.
+        const tipIn = onDome(az, el + len * 0.05, R - 0.03);
+        const radial = tipIn.clone().normalize();
+        const along = pts[1].clone().sub(pts[0]).normalize();
+        const side = new THREE.Vector3().crossVectors(radial, along).normalize();
+        const fwd = new THREE.Vector3().crossVectors(side, radial).normalize();
+        const qPad = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, fwd, radial));
         return (
           <group key={i}>
             {segs.map((sg, k) => (
-              <mesh key={k} geometry={geos.cyl} material={skin} position={sg.mid.toArray() as Vec3} quaternion={sg.q} scale={[rr(k), sg.L, rr(k)]} />
+              <mesh key={k} geometry={geos.cyl} material={skin} position={sg.mid.toArray() as Vec3} quaternion={sg.q} scale={[rr(ks[k] + 0.15), sg.L, rr(ks[k] + 0.15)]} />
             ))}
-            {/* fingertip pad and knuckle joints */}
-            <mesh geometry={geos.sph} material={skin} position={pts[0].toArray() as Vec3} quaternion={segs[0].q} scale={[r * 0.98, r * 1.15, r * 0.98]} />
+            {/* knuckles: a slight bulge with deep creases either side */}
             {[1, 2].map((k) => (
-              <mesh key={k} geometry={geos.sph} material={crease} position={pts[k].toArray() as Vec3} quaternion={segs[k].q} scale={[rr(k) * 1.02, r * 0.18, rr(k) * 1.02]} />
+              <group key={k}>
+                <mesh geometry={geos.sph} material={skin} position={pts[k].toArray() as Vec3} quaternion={segs[k].q} scale={[rr(ks[k]) * 1.06, r * 0.5, rr(ks[k]) * 1.06]} />
+                {[-1, 1].map((s) => (
+                  <mesh key={s} geometry={geos.ring} material={crease} position={pts[k].clone().addScaledVector(pts[k + (s > 0 ? 1 : -1)].clone().sub(pts[k]).normalize(), r * 0.16).toArray() as Vec3} quaternion={segs[k].q} scale={[rr(ks[k]) * 1.065, r * 0.035, rr(ks[k]) * 1.065]} />
+                ))}
+              </group>
             ))}
-            <mesh geometry={geos.sph} material={skin} position={pts[3].toArray() as Vec3} scale={[r * 1.1, r * 1.1, r * 1.1]} />
+            {/* rounded fingertip and the base disappearing up over the sky */}
+            <mesh geometry={geos.sph} material={skin} position={pts[0].toArray() as Vec3} quaternion={segs[0].q} scale={[rr(0) * 0.98, r * 1.0, rr(0) * 0.98]} />
+            <mesh geometry={geos.sph} material={skin} position={pts[3].toArray() as Vec3} quaternion={segs[2].q} scale={[rr(1) * 1.04, r * 0.8, rr(1) * 1.04]} />
+            <mesh geometry={geos.sph} material={pad} position={tipIn.toArray() as Vec3} quaternion={qPad} scale={[r * 0.78, r * 1.2, 0.02]} renderOrder={5} />
           </group>
         );
       })}
-      {/* warm light from the giant's room, glowing around the hand */}
-      <Glow position={[10, 110, 80]} size={170} color="#ffb070" level={0.1} />
+      {/* warm light from the giant's room, far behind the hand */}
+      <Glow position={[10, 120, 90]} size={190} color="#ffb070" level={0.06} />
     </group>
   );
 };

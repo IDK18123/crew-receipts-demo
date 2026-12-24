@@ -150,7 +150,7 @@ const slide = (f: number) => (f < TILT0 ? 0 : 11 * easeIn(smooth(TILT0 + 10, Mat
 const swing = (f: number) => (f < TILT0 || f >= FREEZE ? (f >= FREEZE ? swingAtFreeze : 0) : 14 * Math.sin((f - TILT0) / 7) * smooth(TILT0, TILT0 + 30, f) * (1 - 0.6 * smooth(HUSH, HUSH + 40, f)));
 const swingAtFreeze = 14 * Math.sin((FREEZE - 1 - TILT0) / 7) * 0.4;
 const bell = (f: number) => (f < BELL0 ? 0 : f >= FREEZE ? 0 : 38 * Math.sin((f - BELL0) / 11) * smooth(BELL0, BELL0 + 20, f) * (1 - smooth(HUSH - 20, HUSH + 50, f)));
-const skyGlass = (f: number) => 0.15 + 0.35 * smooth(FINGERS, ph0('n10', 1), f) + 0.25 * smooth(HUSH, FREEZE, f);
+const skyGlass = (f: number) => 0.15 + 0.7 * smooth(FINGERS, ph0('n10', 1), f) + 0.1 * smooth(HUSH, FREEZE, f);
 
 // ---------------------------------------------------------------- places
 
@@ -240,7 +240,7 @@ const globePose = (f: number): Pose | null => {
     const t = Math.pow(clamp((f - DROP) / (LAND - DROP)), 1.35);
     return {position: [from[0] - t * 0.12, lerp(from[1], UP + GLOBE_LIFT, t), from[2] - t * 0.08], rotation: [t * 0.6, -1.85, t * 0.4]};
   }
-  const roll = Math.min(1.75, 0.22 * Math.max(0, slide(f) - slide(LAND)) + (f - LAND) * 0.004);
+  const roll = Math.min(1.3, 0.22 * Math.max(0, slide(f) - slide(LAND)) + (f - LAND) * 0.004);
   return {position: [from[0] - 0.12 - roll, UP + GLOBE_LIFT, from[2] - 0.08], rotation: [0.6, -1.85, 0.4 + roll / SG.globe.r]};
 };
 const agitation = (f: number) => {
@@ -384,7 +384,7 @@ const DANNY_BED: CharacterInstance = {
     {type: 'flinch', start: TILT0 + 70, end: TILT0 + 92, strength: 0.8},
     look(DROP + 20, ph0('n13', 0), [-1, UP + 0.4, -10.7], 14),
     look(ph0('n13', 0), END + 60, SKY_UP, 30),
-    fear(ph0('n13', 1), END + 60, 1.0, 20),
+    fear(ph0('n13', 1), END + 60, 0.8, 20),
     {type: 'eyes', start: FREEZE + 30, end: FREEZE + 33, closed: 1, blend: 2},
   ],
 };
@@ -456,8 +456,8 @@ const MINI_DAN: CharacterInstance = {
   actions: [
     {type: 'walk', start: ph0('n03', 0) - 30, end: ph0('n03', 2) - 8, to: [-0.4, -11.6], stride: 0.6},
     {type: 'turn', start: ph0('n03', 2) - 8, end: ph0('n03', 2) + 14, heading: 180},
-    look(ph0('n03', 2) - 2, STAIRS, [-0.4, 40, -6], 12),
-    fear(ph0('n03', 3), STAIRS, 0.3, 20),
+    look(ph0('n03', 2) - 2, STAIRS, [-0.55, 1.95, -9.0], 12),
+    fear(ph0('n03', 3), STAIRS, 0.15, 20),
   ],
 };
 
@@ -481,7 +481,7 @@ const RUN = TILT0 + 40;
 const NEIGHBOURS: CharacterInstance[] = [
   street('n1', 'sgTownA', [-3.4, -4.7], 20, [smile(0, TILT0, 0.6), look(0, TILT0, [-2.4, 1.6, -4.4]), {type: 'flinch', start: TILT0 + 8, end: TILT0 + 30, strength: 0.8}, {type: 'walk', start: RUN, end: RUN + 100, to: [-11.5, -4.3], run: true, stride: 1.0}, fear(TILT0, END, 1), look(FREEZE, END, [-11, 40, 30], 20)]),
   street('n2', 'sgTownB', [-2.4, -4.5], -60, [smile(0, TILT0, 0.7), look(0, TILT0, [-3.4, 1.7, -4.7]), {type: 'walk', start: RUN + 6, end: RUN + 110, to: [-10.4, -3.6], run: true, stride: 1.0}, fear(TILT0, END, 1), look(FREEZE, END, [-10, 40, 30], 20)]),
-  street('n3', 'sgTownC', [9.5, 4.6], 90, [{type: 'walk', start: 0, end: fn(9), to: [2.5, 4.6], stride: 0.7}, {type: 'walk', start: RUN + 3, end: RUN + 105, to: [-6.0, 3.2], run: true, stride: 1.0}, fear(TILT0, END, 1), look(FREEZE, END, [-6, 40, 30], 20)]),
+  street('n3', 'sgTownC', [9.5, 4.6], 90, [{type: 'walk', start: 0, end: fn(9), to: [2.5, 4.6], stride: 0.7}, {type: 'walk', start: RUN + 3, end: RUN + 105, to: [-6.0, 4.0], run: true, stride: 1.0}, fear(TILT0, END, 1), look(FREEZE, END, [-6, 40, 30], 20)]),
   street('n4', 'sgKid', [10.3, 5.1], 90, [{type: 'walk', start: 0, end: fn(9), to: [3.3, 5.1], stride: 0.55}, smile(0, TILT0, 1), {type: 'walk', start: RUN + 10, end: RUN + 110, to: [-5.2, 4.4], run: true, stride: 0.8}, fear(TILT0, END, 1), look(FREEZE, END, [-5, 40, 30], 20)]),
   street('n5', 'sgTownD', [16.5, -4.6], -90, [{type: 'walk', start: RUN - 10, end: RUN + 120, to: [7.5, -3.0], run: true, stride: 1.0}, fear(TILT0, END, 1), look(FREEZE, END, [7, 40, 30], 20)]),
   street('n6', 'sgTownE', [-14, 4.7], 160, [{type: 'walk', start: RUN - 4, end: RUN + 110, to: [-21, 2.2], run: true, stride: 1.0}, fear(TILT0, END, 1), look(FREEZE, END, [-21, 40, 30], 20)]),
@@ -503,6 +503,10 @@ const L = {
   lampPost: (p: Vec3, k = 1.0): LightSpec => ({id: `lp${p[0]}`, position: p, color: '#ffcf80', intensity: k, range: 12}),
   window: (p: Vec3, k = 0.8, c = '#ffc890'): LightSpec => ({id: `w${p[0]}_${p[2]}`, position: p, color: c, intensity: k, range: 7}),
   church: (k = 1.0): LightSpec => ({id: 'church', position: [44, 6, -2], color: '#ffd8a0', intensity: k, range: 18}),
+  /** Warm glow of the hand through the bedroom window, on his face. */
+  faceGlow: (k = 0.9): LightSpec => ({id: 'faceGlow', position: [0.85, UP + 1.9, -9.35], color: '#ffc0a4', intensity: k, range: 2.6, keys: [[-1e5, 0], [FINGERS, 0], [ph0('n10', 1), 1], [1e5, 1]]}),
+  /** A small key light on the globe for the macro shots (the room's light, gathered by the glass). */
+  globeKey: (p: Vec3, k = 0.9, range = 0.5): LightSpec => ({id: 'gkey', position: p, color: '#ffe0c0', intensity: k, range}),
 };
 
 // ---------------------------------------------------------------- shots
@@ -569,6 +573,12 @@ const shiftInst = (c: CharacterInstance, o: number): CharacterInstance => ({
   space: c.space ? (f: number) => c.space!(f + o) : undefined,
 });
 
+/** Depth precision: a near plane as far out as each shot allows (keys that set their own keep it). */
+const withNear = (c: CameraShot, near: number): CameraShot => {
+  if (c.type === 'fixed') return {...c, near: c.near ?? near};
+  if (c.type === 'move') return {...c, from: {...c.from, near: c.from.near ?? near}, to: {...c.to, near: c.to.near ?? near}};
+  return {...c, near: c.near ?? near};
+};
 const seg = (s: Seg): SceneSpec => {
   const o = s.a;
   const n = s.b - s.a;
@@ -591,9 +601,9 @@ const seg = (s: Seg): SceneSpec => {
       lights: s.kind === 'black' ? [] : s.lights,
     },
     characters: s.kind === 'black' ? [] : s.cast.map((c) => shiftInst(c, o)),
-    camera: {far: s.far ?? 420, handheld: s.handheld ?? (s.kind === 'macro' ? 0 : 0.002), shots: s.kind === 'black' ? [{type: 'fixed', start: 0, end: n, position: [0, -50, 0], lookAt: [0, -60, 0], fov: 50}] : s.shots.map((c) => ({...c, start: 0, end: n}))},
+    camera: {far: s.far ?? 150, handheld: s.handheld ?? 0, shots: s.kind === 'black' ? [{type: 'fixed', start: 0, end: n, position: [0, -50, 0], lookAt: [0, -60, 0], fov: 50}] : s.shots.map((c) => withNear({...c, start: 0, end: n} as CameraShot, s.kind === 'macro' ? 0.002 : 0.1))},
     dialogue: CAPTIONS.map((c) => ({...c, start: c.start - s.a, end: c.end - s.a})).filter((c) => c.end > 0 && c.start < n),
-    look: {pixelation: 4, fadeIn: 0, fadeOut: 0, captions: 'pixel', exposure: s.exposure ?? m.exposure, ...(s.kind === 'black' ? {cutToBlack: 0} : {})},
+    look: {pixelation: 4, vertexSnap: s.kind === 'macro' ? 3 : 1.0, affine: 0.4, fadeIn: 0, fadeOut: 0, captions: 'pixel', exposure: s.exposure ?? m.exposure, ...(s.kind === 'black' ? {cutToBlack: 0} : {})},
   };
 };
 
@@ -601,12 +611,12 @@ const seg = (s: Seg): SceneSpec => {
 const LIVING = [DANNY, SISTER, DAD_INST];
 const MINI = [MINI_DAN, ...TINY];
 const LR_LIGHTS = (k = 1) => [L.fire(1.4 * k), L.lamp(1.0 * k), L.tree(0.8 * k), L.ceil(0.55 * k), L.moon(0.7)];
-const BED_LIGHTS = (k = 1) => [L.bed(0.9 * k), L.desk(0.6 * k), L.hall(0.5), L.moon(0.7), L.giant(0.55)];
+const BED_LIGHTS = (k = 1) => [L.bed(0.9 * k), L.desk(0.6 * k), L.hall(0.5), L.moon(0.7), L.giant(0.55), L.faceGlow(0.9)];
 const EXT_LIGHTS = (extra: LightSpec[] = []) => [L.moon(0.9), L.lampPost([2, 4.6, 4.6], 1.0), L.window([0, 1.6, -8.6], 0.9), ...extra].slice(0, 6);
 
 // Macro cameras (computed from the held globe at the moment of the shot).
-const macro = (f: number, eye: Vec3, at: Vec3, fov = 46): CameraKey => ({...cam(inGlobe(poseAt(f), eye), inGlobe(poseAt(f), at), fov), near: 0.0006});
-const MACRO_FAR = 6;
+const macro = (f: number, eye: Vec3, at: Vec3, fov = 46): CameraKey => ({...cam(inGlobe(poseAt(f), eye), inGlobe(poseAt(f), at), fov), near: 0.002});
+const MACRO_FAR = 2.5;
 
 // Times of the cuts (episode frames).
 const C = {
@@ -657,6 +667,8 @@ const C = {
 };
 
 const HOLD_F = LIFT[1] + 30; // the globe is still in her hands for the macro shots
+/** Mini Danny's key: a soft light in the miniature living room (about 10 town-metres of reach). */
+const MINI_ME_LIGHTS = () => [...LR_LIGHTS(), L.globeKey(inGlobe(poseAt(LIFT[1] + 30), [-0.3, 2.4, -8.6]), 0.5, 12 * SG.globe.scale)];
 const G0 = poseAt(HOLD_F).position;
 const GD = poseAt(TURN[1] + 10).position;
 
@@ -679,13 +691,13 @@ const SEGS: Seg[] = [
   // ---- S2: something moving.
   {id: '08-notice', a: C.h, b: C.i, kind: 'int', cast: LIVING, lights: LR_LIGHTS(),
     shots: [mv(cam([0.75, 0.95, -12.2], [-0.5, 0.95, -11.6], 40), cam([0.6, 0.93, -12.05], [-0.5, 0.95, -11.6], 36))]},
-  {id: '09-mini-window', a: C.i, b: C.j, kind: 'macro', cast: MINI, lights: LR_LIGHTS(), far: MACRO_FAR,
+  {id: '09-mini-window', a: C.i, b: C.j, kind: 'macro', cast: MINI, lights: MINI_ME_LIGHTS(), far: MACRO_FAR,
     shots: [mv(macro(HOLD_F, [-1.3, 2.2, 6], [-1.3, 1.4, -10], 44), macro(HOLD_F, [-1.3, 1.6, -7.6], [-0.6, 1.2, -12], 44), 'easeInOut')]},
-  {id: '10-mini-me', a: C.j, b: C.k, kind: 'macro', cast: MINI, lights: LR_LIGHTS(), far: MACRO_FAR,
+  {id: '10-mini-me', a: C.j, b: C.k, kind: 'macro', cast: MINI, lights: MINI_ME_LIGHTS(), far: MACRO_FAR,
     shots: [mv(macro(HOLD_F, [-0.9, 1.5, -9.0], [-0.4, 1.4, -11.6], 40), macro(HOLD_F, [-0.7, 1.45, -9.7], [-0.4, 1.45, -11.6], 38), 'linear')]},
   {id: '11-sweater', a: C.k, b: C.l, kind: 'int', cast: LIVING, lights: LR_LIGHTS(),
     shots: [mv(cam([0.85, 1.05, -12.1], [-0.6, 0.85, -11.6], 50), cam([0.75, 1.0, -12.0], [-0.6, 0.8, -11.6], 46))]},
-  {id: '12-mini-looks', a: C.l, b: C.m, kind: 'macro', cast: MINI, lights: LR_LIGHTS(), far: MACRO_FAR,
+  {id: '12-mini-looks', a: C.l, b: C.m, kind: 'macro', cast: MINI, lights: MINI_ME_LIGHTS(), far: MACRO_FAR,
     shots: [mv(macro(HOLD_F, [-0.35, 0.95, -9.75], [-0.4, 1.55, -11.6], 44), macro(HOLD_F, [-0.37, 1.0, -10.0], [-0.4, 1.55, -11.6], 40), 'linear')]},
   {id: '13-shake', a: C.m, b: C.n, kind: 'int', cast: LIVING, lights: LR_LIGHTS(),
     shots: [mv(cam([0.75, 1.0, -12.75], [0.0, 0.6, -11.3], 50), cam([0.65, 0.95, -12.6], [0.0, 0.6, -11.3], 48))]},
@@ -743,13 +755,13 @@ const SEGS: Seg[] = [
   {id: '38-sky', a: C.al, b: C.am, kind: 'ext', cast: NEIGHBOURS, lights: EXT_LIGHTS([L.giant(0.9)]), globe: false,
     shots: [mv(cam([-3, 0.5, -3.5], [4, 34, 40], 86, {roll: 11}), cam([-3, 0.5, -3.5], [4, 38, 40], 84, {roll: 10}), 'linear')]},
   {id: '39-not-possible', a: C.am, b: C.an, kind: 'bed', cast: [DANNY_BED], lights: BED_LIGHTS(),
-    shots: [mv(cam([1.0, UP + 0.5, -9.62], [0.1, UP + 1.0, -10.45], 54, {roll: 10}), cam([0.97, UP + 0.52, -9.65], [0.1, UP + 1.02, -10.45], 50, {roll: 10}))]},
+    shots: [mv(cam([1.15, UP + 1.18, -9.5], [0.1, UP + 0.95, -10.45], 54, {roll: -10}), cam([1.1, UP + 1.2, -9.55], [0.1, UP + 0.97, -10.45], 50, {roll: -10}))]},
   {id: '40-stopped', a: C.an, b: C.ao, kind: 'ext', cast: NEIGHBOURS, lights: EXT_LIGHTS([L.giant(0.9), L.lampPost([-8, 4.6, -4.6], 1.0)]), globe: false,
     shots: [fix(cam([-15.5, 1.5, -0.6], [-8, 1.5, -3.6], 56, {roll: 10}))]},
   {id: '41-stare', a: C.ao, b: C.ap, kind: 'bed', cast: [DANNY_BED], lights: BED_LIGHTS(),
-    shots: [mv(cam([0.7, UP + 0.95, -9.85], [0.05, UP + 1.0, -10.55], 46, {roll: 10}), cam([0.45, UP + 0.98, -10.05], [0.05, UP + 1.02, -10.55], 34, {roll: 10}), 'easeInOut')]},
+    shots: [mv(cam([0.85, UP + 1.3, -9.7], [0.05, UP + 1.05, -10.55], 46, {roll: 10}), cam([0.6, UP + 1.32, -9.9], [0.05, UP + 1.08, -10.55], 36, {roll: 10}), 'easeInOut')]},
   {id: '42-eyes', a: C.ap, b: C.aq, kind: 'bed', cast: [DANNY_BED], lights: BED_LIGHTS(),
-    shots: [mv(cam([0.9, UP + 0.92, -9.72], [0.05, UP + 1.03, -10.55], 30, {roll: 10, near: 0.02}), cam([0.86, UP + 0.93, -9.76], [0.05, UP + 1.04, -10.55], 26, {roll: 10, near: 0.02}), 'linear')]},
+    shots: [mv(cam([0.62, UP + 1.42, -9.9], [0.15, UP + 1.1, -10.52], 30, {roll: 8, near: 0.02}), cam([0.56, UP + 1.38, -9.96], [0.15, UP + 1.11, -10.52], 25, {roll: 8, near: 0.02}), 'linear')]},
   {id: '43-black', a: C.aq, b: C.ar, kind: 'black', cast: [], lights: [], shots: []},
 ];
 

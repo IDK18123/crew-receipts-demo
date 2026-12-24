@@ -1,4 +1,19 @@
-import {makeTexture, texSpeckle} from './textures';
+import * as THREE from 'three';
+import {makeTexture as baseMake, texSpeckle} from './textures';
+
+/**
+ * Snow-town textures keep nearest-neighbour magnification (the PS1 look up close) but sample
+ * nearest-mipmap when minified, so distant snow, roads and wallpaper don't sparkle frame to frame.
+ */
+const makeTexture: typeof baseMake = (...args) => {
+  const t = baseMake(...args);
+  if (!t.generateMipmaps) {
+    t.generateMipmaps = true;
+    t.minFilter = THREE.NearestMipmapNearestFilter;
+    t.needsUpdate = true;
+  }
+  return t;
+};
 
 /**
  * Procedural low-res textures for 006 The Snow Globe (Christmas Eve, 1998).
@@ -486,6 +501,19 @@ export const ST = {
         g.stroke();
       }
       texSpeckle(g, r, 32, 32, 90, 0.1);
+    }),
+  /** A fingertip pressed flat against glass: pale, with whorled ridges. */
+  fingerprint: () =>
+    makeTexture('sg-print', 32, 32, (g, r) => {
+      g.fillStyle = '#ead0c2';
+      g.fillRect(0, 0, 32, 32);
+      for (let k = 3; k < 16; k += 2) {
+        g.strokeStyle = `rgba(170,120,104,${0.16 + r() * 0.08})`;
+        g.beginPath();
+        g.ellipse(16 + Math.sin(k) * 0.6, 17, k * 0.75, k, 0, 0, Math.PI * 2);
+        g.stroke();
+      }
+      texSpeckle(g, r, 32, 32, 40, 0.06);
     }),
   nail: () =>
     makeTexture('sg-nail', 16, 16, (g) => {

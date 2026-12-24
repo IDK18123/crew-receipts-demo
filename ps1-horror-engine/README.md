@@ -203,6 +203,9 @@ All are optional fields; specs that don't use them render exactly as before.
 - **Characters:** `space: (frame) => {position, rotation, scale}` places a whole character in a moving or scaled frame (the miniature people inside the snow globe; climbing stairs). `reach.follow: (frame) => Vec3` makes a hand track a moving object (holding the globe).
 - **Live specs:** `live: true` on a SceneSpec / EpisodeSpec means it holds functions (environment params, `space`, `follow`); Root renders the in-bundle object instead of Remotion's serialised props.
 - **Environment `snowTown`:** the town, hero house, globe with its 1/810 miniature, the sky dome and fingers (`src/engine/environments/SnowTown.tsx`, layout in `SG`).
+- **Material `layer`** (`PS1MaterialOptions.layer`): polygon offset for surfaces that lie on or near another (snow ground under roads and sidewalks, rugs on floors, roof snow on shingles, windows on walls). Positive pushes a surface back, negative pulls a decal forward. It fixes Z-fighting at its source; combine it with a few centimetres of real separation and sensible per-shot `near`/`far`.
+- **Per-film look:** `look.vertexSnap` / `look.affine` can be set per scene. 006 uses 1.0 / 0.4 (3.0 on macro shots) instead of the engine's 0.5 / 0.65, because the coarser default makes thin layered geometry swim.
+- **Snow-town textures** sample nearest-mipmap when minified (still nearest up close), so distant snow, roads and wallpaper don't sparkle. This applies only to `snowTextures.ts`.
 
 ### FFmpeg mastering (final mode)
 - H.264 High profile at level 4.1, CRF 17, yuv420p, 30 fps constant frame rate.
