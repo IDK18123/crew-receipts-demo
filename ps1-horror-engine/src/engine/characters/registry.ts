@@ -250,6 +250,20 @@ export const characters: Record<string, CharacterDef> = {
   kidC: {name: 'Child', height: 1.1, build: 0.78, skin: '#d0b098', hair: '#c8a060', hairStyle: 'short', shirt: '#4a8ac8', pants: '#3a3a4a', shoes: '#e8e4dc', slouch: 0, child: 1},
   // ---- 005: The Lighthouse
   /** The old lighthouse keeper (the father). */
+  /** 006 The Snow Globe: Danny, 17 — deep red cable-knit sweater, jeans, white sneakers (reads even in miniature). */
+  sgTeen: {name: 'Danny', height: 1.76, build: 0.96, skin: '#c8a088', hair: '#3a2416', hairStyle: 'short', shirt: '#9a2622', knit: true, pants: '#33415c', shoes: '#e4e0d8', slouch: 0.15},
+  /** His little sister (6): pale pink pyjamas, light brown hair. */
+  sgSister: {name: 'Sister', height: 1.12, build: 0.8, skin: '#d2ae96', hair: '#8a5a32', hairStyle: 'long', shirt: '#e8bcc8', pants: '#e8bcc8', shoes: '#f0ece4', slouch: 0, child: 1},
+  /** Dad: flannel shirt, beard, glasses. */
+  sgDad: {name: 'Dad', height: 1.83, build: 1.06, skin: '#c09a80', hair: '#4a3424', hairStyle: 'short', beard: '#4a3424', glasses: true, shirt: '#3a5a7a', knit: false, jacket: undefined, pants: '#4a463e', shoes: '#2a2018', slouch: 0.1, weathered: 0.25},
+  /** Townspeople in winter coats and knit caps. */
+  sgTownA: {name: 'Neighbour', height: 1.8, build: 1.04, skin: '#b08a70', hair: '#2a2018', hairStyle: 'short', cap: '#a8302a', shirt: '#7a7a72', jacket: '#2a3a5a', pants: '#2e2e34', shoes: '#1a1612', slouch: 0.1},
+  sgTownB: {name: 'Neighbour', height: 1.66, build: 0.88, skin: '#d0b098', hair: '#c8a060', hairStyle: 'long', cap: '#e8e4d8', shirt: '#c8b8a8', jacket: '#6a2a3a', pants: '#2e2e3a', shoes: '#1a1612', slouch: 0.05},
+  sgTownC: {name: 'Neighbour', height: 1.75, build: 1.0, skin: '#7a5a44', hair: '#141010', hairStyle: 'short', shirt: '#d8d0c0', jacket: '#4a5a3a', pants: '#5a4a3a', shoes: '#2a2018', slouch: 0.15},
+  sgTownD: {name: 'Neighbour', height: 1.62, build: 0.86, skin: '#c8a890', hair: '#5a3a22', hairStyle: 'long', cap: '#2a6a4a', shirt: '#e8d8c8', jacket: '#c87a3a', pants: '#3a3a4a', shoes: '#1a1612', slouch: 0.05},
+  sgTownE: {name: 'Neighbour', height: 1.84, build: 1.1, skin: '#c0a08a', hair: '#8a8478', hairStyle: 'short', beard: '#8a8478', shirt: '#a8a090', jacket: '#3a3a3e', pants: '#2e3440', shoes: '#1a1612', slouch: 0.25, weathered: 0.6},
+  sgKid: {name: 'Child', height: 1.2, build: 0.8, skin: '#c8a890', hair: '#2a2018', hairStyle: 'short', cap: '#3a6ac8', shirt: '#c8302a', jacket: '#e8c84a', pants: '#3a4a6a', shoes: '#2a2420', slouch: 0, child: 1},
+  sgGran: {name: 'Grandmother', height: 1.6, build: 0.9, skin: '#d0b098', hair: '#d8d4cc', hairStyle: 'long', shirt: '#7a2a3a', knit: true, pants: '#3a3a44', shoes: '#2a2420', slouch: 0.35, weathered: 0.8, glasses: true},
   keeper: {name: 'Keeper', height: 1.8, build: 1.06, skin: '#b4866c', hair: '#aeaca6', hairStyle: 'short', beard: '#b4b0a8', weathered: 1, cap: '#2c3a4e', shirt: '#c8bc9c', knit: true, pants: '#34363a', shoes: '#1e1a16', slouch: 0.15},
   /** The protagonist, 35: dark hair, tired, navy knit under an olive canvas work jacket. */
   keeperSon: {name: 'Son', height: 1.8, build: 0.98, skin: '#c29c86', hair: '#17120e', hairStyle: 'short', weathered: 0.45, shirt: '#2c384a', knit: true, jacket: '#4a5240', pants: '#383834', shoes: '#2a2018', slouch: 0.3},

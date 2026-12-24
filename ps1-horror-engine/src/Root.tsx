@@ -5,8 +5,11 @@ import {SceneRenderer} from './engine/SceneRenderer';
 import type {EpisodeSpec, SceneSpec} from './engine/types';
 import {episodes, scenes} from './scenes';
 
-const SceneComp: React.FC<{spec: SceneSpec}> = ({spec}) => <SceneRenderer spec={spec} />;
-const EpisodeComp: React.FC<{episode: EpisodeSpec}> = ({episode}) => <EpisodeRenderer episode={episode} />;
+// Specs flagged `live` carry functions, which do not survive Remotion's prop serialisation: use the bundle's own object.
+const liveScene = new Map(scenes.filter((s) => s.live).map((s) => [s.id, s]));
+const liveEpisode = new Map(episodes.filter((e) => e.live).map((e) => [e.id, e]));
+const SceneComp: React.FC<{spec: SceneSpec}> = ({spec}) => <SceneRenderer spec={liveScene.get(spec.id) ?? spec} />;
+const EpisodeComp: React.FC<{episode: EpisodeSpec}> = ({episode}) => <EpisodeRenderer episode={liveEpisode.get(episode.id) ?? episode} />;
 
 export const Root: React.FC = () => (
   <>

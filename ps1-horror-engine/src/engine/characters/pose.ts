@@ -93,7 +93,7 @@ interface Root {
 }
 
 /** Locomotion: integrate walk / turn actions up to `frame` (closed form, no stepping). */
-function evaluateRoot(inst: CharacterInstance, frame: number): Root {
+export function evaluateRoot(inst: CharacterInstance, frame: number): Root {
   let pos: Vec2 = [...inst.position];
   let heading = inst.heading * DEG;
   let stride = 0;
@@ -356,7 +356,7 @@ export function evaluatePose(
       sy,
       pose.position[2] - sx * Math.sin(root.heading),
     ];
-    let target = a.target;
+    let target = a.follow ? a.follow(frame) : a.target;
     if (a.local) {
       // Target in the character's own frame: x right, y up, z forward.
       const ch = Math.cos(root.heading), sh = Math.sin(root.heading);

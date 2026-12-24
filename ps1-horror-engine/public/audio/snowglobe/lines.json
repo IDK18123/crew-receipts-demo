@@ -1,0 +1,594 @@
+{
+ "lines": [
+  {
+   "id": "n01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[warm, nostalgic, conversational] On Christmas Eve, my little sister received a snow globe... with our entire town inside it. [pause] There was our church, the grocery store, even Dad's truck parked outside our house."
+  },
+  {
+   "id": "n01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[warm, nostalgic, conversational] On Christmas Eve, my little sister received a snow globe... with our entire town inside it. [pause] There was our church, the grocery store, even Dad's truck parked outside our house."
+  },
+  {
+   "id": "n02a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[softly amused, fond] I thought someone had made it especially for her."
+  },
+  {
+   "id": "n02b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[softly amused, fond] I thought someone had made it especially for her."
+  },
+  {
+   "id": "n03a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[curious, slowing down] Then I noticed something moving inside our living room. [long pause] [confused, quiet] It was me. [pause] [unsettled] Wearing the exact same clothes."
+  },
+  {
+   "id": "n03b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[curious, slowing down] Then I noticed something moving inside our living room. [long pause] [confused, quiet] It was me. [pause] [unsettled] Wearing the exact same clothes."
+  },
+  {
+   "id": "s01a",
+   "voice": "MkTSSXNgnBULS6ek4pon",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[giggling, excited] Look! It's snowing!"
+  },
+  {
+   "id": "s01b",
+   "voice": "MkTSSXNgnBULS6ek4pon",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[giggling, excited] Look! It's snowing!"
+  },
+  {
+   "id": "n04a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[concerned] She shook the globe. [pause] [unsettled] Outside, the snow suddenly became so heavy that we couldn't see across the street."
+  },
+  {
+   "id": "n04b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[concerned] She shook the globe. [pause] [unsettled] Outside, the snow suddenly became so heavy that we couldn't see across the street."
+  },
+  {
+   "id": "n05a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[urgent] I grabbed it from her hands. [pause] [quiet, uneasy] The snowfall stopped."
+  },
+  {
+   "id": "n05b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[urgent] I grabbed it from her hands. [pause] [quiet, uneasy] The snowfall stopped."
+  },
+  {
+   "id": "n06a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[uneasy, slow] I turned the globe around. [pause] Every house had tiny people inside... celebrating Christmas with their families."
+  },
+  {
+   "id": "n06b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[uneasy, slow] I turned the globe around. [pause] Every house had tiny people inside... celebrating Christmas with their families."
+  },
+  {
+   "id": "n07a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[nervous, hurried] I ran upstairs to look outside."
+  },
+  {
+   "id": "n07b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[nervous, hurried] I ran upstairs to look outside."
+  },
+  {
+   "id": "n08a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[frightened, hesitant] Then something tapped against my bedroom window. [pause] [whispering] We lived on the second floor."
+  },
+  {
+   "id": "n08b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[frightened, hesitant] Then something tapped against my bedroom window. [pause] [whispering] We lived on the second floor."
+  },
+  {
+   "id": "n09a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[barely breathing, scared] I looked outside."
+  },
+  {
+   "id": "n09b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[barely breathing, scared] I looked outside."
+  },
+  {
+   "id": "n10a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[shocked, disbelief, trembling voice] Beyond the clouds... there were five enormous fingers... resting against the sky."
+  },
+  {
+   "id": "n10b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[shocked, disbelief, trembling voice] Beyond the clouds... there were five enormous fingers... resting against the sky."
+  },
+  {
+   "id": "n11a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[panicked] I dropped the snow globe. [pause] But before it hit the floor... our entire house began to tilt."
+  },
+  {
+   "id": "n11b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[panicked] I dropped the snow globe. [pause] But before it hit the floor... our entire house began to tilt."
+  },
+  {
+   "id": "n12a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[genuine panic, out of breath] People screamed. Cars slid down the street. The church bell started ringing."
+  },
+  {
+   "id": "n12b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[genuine panic, out of breath] People screamed. Cars slid down the street. The church bell started ringing."
+  },
+  {
+   "id": "n13a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[quieter, terrified] And then I heard a little girl's voice... coming from somewhere above us."
+  },
+  {
+   "id": "n13b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[quieter, terrified] And then I heard a little girl's voice... coming from somewhere above us."
+  },
+  {
+   "id": "g01a",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[curious, excited, playful] Mommy! Look! They're moving!"
+  },
+  {
+   "id": "g01b",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[curious, excited, playful] Mommy! Look! They're moving!"
+  },
+  {
+   "id": "w01a",
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[calm, casual, dismissive, not looking up] That's not possible, sweetheart."
+  },
+  {
+   "id": "w01b",
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[calm, casual, dismissive, not looking up] That's not possible, sweetheart."
+  },
+  {
+   "id": "n14a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[quiet, emotionally shaken] For a moment... everything stopped. [long pause] [whispering, terrified] Then the girl spoke again."
+  },
+  {
+   "id": "n14b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[quiet, emotionally shaken] For a moment... everything stopped. [long pause] [whispering, terrified] Then the girl spoke again."
+  },
+  {
+   "id": "g02a",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 11,
+   "text": "[quiet, uneasy whisper] One of them is looking at me."
+  },
+  {
+   "id": "g02b",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   },
+   "seed": 23,
+   "text": "[quiet, uneasy whisper] One of them is looking at me."
+  }
+ ],
+ "sfx": [
+  {
+   "id": "x-wind",
+   "prompt": "Gentle winter night wind blowing softly through a quiet snowy street, calm and peaceful, no music",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-fire",
+   "prompt": "Cozy fireplace crackling softly in a quiet living room, gentle pops of burning logs, close and warm",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-paper",
+   "prompt": "A child excitedly tearing wrapping paper off a Christmas present, crinkling paper",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-globe",
+   "prompt": "Lifting a heavy glass snow globe, water sloshing softly inside, then setting its wooden base down on a wooden table",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-shake",
+   "prompt": "Shaking a glass snow globe vigorously, water sloshing and swirling inside the glass, small glitter rattle",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-blizzard",
+   "prompt": "Sudden intense blizzard outside a window, howling wind and heavy snow battering the glass, building up fast",
+   "seconds": 7,
+   "influence": 0.6
+  },
+  {
+   "id": "x-stairs",
+   "prompt": "A teenager running up carpeted wooden stairs inside a house, fast heavy footsteps",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-steps",
+   "prompt": "Slow hesitant footsteps on carpet in a quiet bedroom, a floorboard creaks",
+   "seconds": 4,
+   "influence": 0.6
+  },
+  {
+   "id": "x-tap",
+   "prompt": "Three slow tapping knocks of a fingertip on window glass, close and resonant, with a deep low hollow resonance, eerie",
+   "seconds": 3,
+   "influence": 0.7
+  },
+  {
+   "id": "x-groan",
+   "prompt": "Deep structural groaning of a wooden house frame straining under stress, creaking timbers and a low rumble",
+   "seconds": 8,
+   "influence": 0.6
+  },
+  {
+   "id": "x-slide",
+   "prompt": "Heavy furniture sliding and scraping across a wooden floor, a lamp falling over, small objects rolling",
+   "seconds": 5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-cars",
+   "prompt": "Several cars sliding sideways on an icy snowy street, tires skidding on snow, a soft metal crunch, distant car alarm",
+   "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "x-screams",
+   "prompt": "Distant frightened people screaming and shouting outside in a snowy neighborhood at night, far away",
+   "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "x-bell",
+   "prompt": "Large church bell ringing urgently and repeatedly in a bell tower, heavy bronze tolling heard from the street at night",
+   "seconds": 8,
+   "influence": 0.6
+  },
+  {
+   "id": "x-roll",
+   "prompt": "A heavy glass snow globe tumbling and rolling across a wooden floor and bumping into a wall",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-thud",
+   "prompt": "A heavy glass snow globe hitting a carpeted floor with a dull thud",
+   "seconds": 2,
+   "influence": 0.7
+  },
+  {
+   "id": "x-ornaments",
+   "prompt": "Christmas tree ornaments swinging and clinking together, small glass baubles jingling",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-hum",
+   "prompt": "Deep low unsettling ambient drone, very subtle pressure, almost silent, no melody",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-family",
+   "prompt": "Muffled family laughter and cheerful Christmas Eve chatter heard through the walls of a neighboring house",
+   "seconds": 6,
+   "influence": 0.5
+  },
+  {
+   "id": "x-gust",
+   "prompt": "A single soft whoosh of winter wind with snow, fading out",
+   "seconds": 3,
+   "influence": 0.6
+  }
+ ]
+}

@@ -1,3 +1,4 @@
+import {SnowTown} from './SnowTown';
 import React from 'react';
 import {Exterior} from './Exterior';
 import {Factory} from './Factory';
@@ -27,5 +28,6 @@ export const environments: Record<string, React.FC<{params?: any}>> = {
   sanctuary: Sanctuary,
   coast: Coast,
   sky: Sky,
+  snowTown: SnowTown,
   skyEye: SkyEye,
 };

@@ -1,0 +1,314 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/snowglobe-timing.ts",
+ "clips": [
+  {
+   "id": "n01",
+   "src": "n01b.mp3",
+   "phrases": [
+    "On Christmas Eve, my little sister received a snow globe",
+    "with our entire town inside it.",
+    "There was our church, the grocery store,",
+    "even Dad's truck parked outside our house."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n02",
+   "src": "n02b.mp3",
+   "phrases": [
+    "I thought someone had made it especially for her."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n03",
+   "src": "n03a.mp3",
+   "phrases": [
+    "Then I noticed something moving",
+    "inside our living room.",
+    "It was me.",
+    "Wearing the exact same clothes."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 1.4,
+    "keep_gap": 1.05,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n04",
+   "src": "n04b.mp3",
+   "phrases": [
+    "She shook the globe.",
+    "Outside, the snow suddenly became so heavy",
+    "that we couldn't see across the street."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n05",
+   "src": "n05a.mp3",
+   "phrases": [
+    "I grabbed it from her hands.",
+    "The snowfall stopped."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n06",
+   "src": "n06a.mp3",
+   "phrases": [
+    "I turned the globe around.",
+    "Every house had tiny people inside,",
+    "celebrating Christmas with their families."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n07",
+   "src": "n07a.mp3",
+   "phrases": [
+    "I ran upstairs to look outside."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n08",
+   "src": "n08b.mp3",
+   "phrases": [
+    "Then something tapped against my bedroom window.",
+    "We lived on the second floor."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n09",
+   "src": "n09b.mp3",
+   "phrases": [
+    "I looked outside."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n10",
+   "src": "n10a.mp3",
+   "phrases": [
+    "Beyond the clouds,",
+    "there were five enormous fingers",
+    "resting against the sky."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 1.4,
+    "keep_gap": 1.05,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n11",
+   "src": "n11a.mp3",
+   "phrases": [
+    "I dropped the snow globe.",
+    "But before it hit the floor,",
+    "our entire house began to tilt."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n12",
+   "src": "n12b.mp3",
+   "phrases": [
+    "People screamed.",
+    "Cars slid down the street.",
+    "The church bell started ringing."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n13",
+   "src": "n13a.mp3",
+   "phrases": [
+    "And then I heard a little girl's voice",
+    "coming from somewhere above us."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "n14",
+   "src": "n14a.mp3",
+   "phrases": [
+    "For a moment, everything stopped.",
+    "Then the girl spoke again."
+   ],
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 1.4,
+    "keep_gap": 1.05,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "s01",
+   "src": "s01a.mp3",
+   "phrases": [
+    "Look! It's snowing!"
+   ],
+   "gain_to": -21,
+   "fx": "highpass=f=90,aecho=0.9:0.25:23|41:0.12|0.07",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.3,
+    "max_gap": 3,
+    "keep_gap": 3,
+    "thresh": -45
+   }
+  },
+  {
+   "id": "g01",
+   "src": "g01a.mp3",
+   "phrases": [
+    "Mommy! Look! They're moving!"
+   ],
+   "gain_to": -20,
+   "fx": "apad=pad_dur=2.2,highpass=f=60,lowshelf=f=220:g=4,aecho=0.85:0.75:70|131|197|263|347|431|541|653|787:0.42|0.36|0.3|0.25|0.2|0.16|0.12|0.09|0.06,lowpass=f=7000",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.3,
+    "max_gap": 3,
+    "keep_gap": 3,
+    "thresh": -45
+   }
+  },
+  {
+   "id": "w01",
+   "src": "w01a.mp3",
+   "phrases": [
+    "That's not possible, sweetheart."
+   ],
+   "gain_to": -20,
+   "fx": "apad=pad_dur=2.2,highpass=f=60,lowshelf=f=220:g=4,aecho=0.85:0.75:70|131|197|263|347|431|541|653|787:0.42|0.36|0.3|0.25|0.2|0.16|0.12|0.09|0.06,lowpass=f=7000",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.3,
+    "max_gap": 3,
+    "keep_gap": 3,
+    "thresh": -45
+   }
+  },
+  {
+   "id": "g02",
+   "src": "g02a.mp3",
+   "phrases": [
+    "One of them is looking at me."
+   ],
+   "gain_to": -20,
+   "fx": "apad=pad_dur=1.6,highpass=f=70,lowshelf=f=220:g=3,aecho=0.9:0.45:90|170|260|380:0.22|0.15|0.1|0.06,lowpass=f=8000",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.3,
+    "max_gap": 3,
+    "keep_gap": 3,
+    "thresh": -45
+   }
+  }
+ ]
+}

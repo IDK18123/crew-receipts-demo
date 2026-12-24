@@ -161,7 +161,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
         >
           <SceneContext.Provider value={runtime}>
             <color attach="background" args={[background]} />
-            <CameraRig state={camera} far={env.fog.far + 2} />
+            <CameraRig state={camera} far={spec.camera.far ?? env.fog.far + 2} />
             <Env params={env.params} />
             {env.extras?.map((x, i) => {
               const X = environments[x.type];
@@ -172,15 +172,25 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
                 </group>
               );
             })}
-            {posed.map(({inst, def, pose}) =>
-              inst.elevation ? (
+            {posed.map(({inst, def, pose}) => {
+              if (inst.space) {
+                const sp = inst.space(frame);
+                return (
+                  <group key={inst.id} position={sp.position} rotation={sp.rotation} scale={sp.scale}>
+                    <group position={[0, inst.elevation ?? 0, 0]}>
+                      <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
+                    </group>
+                  </group>
+                );
+              }
+              return inst.elevation ? (
                 <group key={inst.id} position={[0, inst.elevation, 0]}>
                   <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
                 </group>
               ) : (
                 <Character key={inst.id} def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
-              ),
-            )}
+              );
+            })}
             {!spec.look?.debug && <FogSheets fog={env.fog} />}
             {spec.look?.debug && <DebugView mode={spec.look.debug} frame={frame} />}
           </SceneContext.Provider>

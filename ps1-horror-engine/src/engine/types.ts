@@ -89,7 +89,7 @@ export type CharacterAction =
   /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
   | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number}
   /** Aim an arm at a world point (reaching for an object). `amount` 0..1 = how far it extends. */
-  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number; local?: boolean; tremble?: number; ik?: boolean}
+  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number; local?: boolean; tremble?: number; ik?: boolean; follow?: (frame: number) => Vec3}
   /** Startle jolt: sharp attack at `start`, settles over `decay` frames. */
   | {type: 'flinch'; start: number; end: number; strength?: number; decay?: number}
   /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
@@ -121,6 +121,8 @@ export interface CharacterInstance {
   visible?: [number, number][];
   /** Height of the floor the character stands on (e.g. an upper storey). Default 0. */
   elevation?: number;
+  /** Opt-in: per-frame transform of the whole character (e.g. a miniature figure inside a moving object). Euler XYZ radians. */
+  space?: (frame: number) => {position: Vec3; rotation: Vec3; scale: number};
   /** Uncanny distortion: stretched body, crooked head, nervous twitching. */
   distort?: {stretch?: number; tilt?: number; twitch?: number};
 }
@@ -169,6 +171,10 @@ export interface CameraKey {
   position: Vec3;
   lookAt: Vec3;
   fov?: number;
+  /** Opt-in: near clip plane in metres (default 0.05); small for macro shots. */
+  near?: number;
+  /** Opt-in: roll around the view axis in degrees (positive = image rotates clockwise). */
+  roll?: number;
 }
 
 export type CameraShot =
@@ -177,12 +183,14 @@ export type CameraShot =
   /** Slow cinematic move between two keys. */
   | {type: 'move'; start: number; end: number; from: CameraKey; to: CameraKey; ease?: Easing}
   /** Keep a fixed position but track a character's head. */
-  | {type: 'track'; start: number; end: number; position: Vec3; target: string; fov?: number; offset?: Vec3};
+  | {type: 'track'; start: number; end: number; position: Vec3; target: string; fov?: number; offset?: Vec3; near?: number; roll?: number};
 
 export interface CameraSpec {
   shots: CameraShot[];
   /** Subtle handheld drift, in metres. 0 = locked off. */
   handheld?: number;
+  /** Opt-in: far clip plane (default fog.far + 2). */
+  far?: number;
 }
 
 // ---------------------------------------------------------------- audio
@@ -244,6 +252,8 @@ export interface LookSpec {
 /** Several scenes played back to back as one continuous video, with an optional score/bed spanning all of them. */
 export interface EpisodeSpec {
   id: string;
+  /** Opt-in: the spec holds functions (per-frame params), so render the in-bundle object, not Remotion's JSON copy of the props. */
+  live?: boolean;
   title?: string;
   fps: number;
   width?: number;
@@ -254,6 +264,8 @@ export interface EpisodeSpec {
 
 export interface SceneSpec {
   id: string;
+  /** Opt-in: the spec holds functions (per-frame params), so render the in-bundle object, not Remotion's JSON copy of the props. */
+  live?: boolean;
   title?: string;
   fps: number;
   durationInFrames: number;

@@ -7,9 +7,12 @@ export const CameraRig: React.FC<{state: CameraState; far: number}> = ({state, f
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   camera.position.set(...state.position);
   camera.lookAt(...state.lookAt);
-  if (camera.fov !== state.fov || camera.far !== far) {
+  // Opt-in roll around the view axis (macro / tilting-world shots).
+  if (state.roll) camera.rotateZ((-state.roll * Math.PI) / 180);
+  const near = state.near ?? 0.05;
+  if (camera.fov !== state.fov || camera.far !== far || camera.near !== near) {
     camera.fov = state.fov;
-    camera.near = 0.05;
+    camera.near = near;
     camera.far = far;
     camera.updateProjectionMatrix();
   }
