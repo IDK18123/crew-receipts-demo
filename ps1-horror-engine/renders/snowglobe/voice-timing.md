@@ -28,3 +28,11 @@ Voices from beyond the sky (g01, w01, g02) are the same dry takes through a long
 Film length 99.7 s (2990 frames at 30 fps). Cut to black 0.2 s after the whisper ends; 1.2 s of black.
 
 Final-mix check: Whisper (small.en) on the full mix transcribes every line correctly; voice sits a median 17.8 dB above the effects (10th percentile 4.5 dB, at the edges of lines). No music track.
+
+## v2 final polish (006-TheSnowGlobe-Final-v2-1080x1920)
+- The voice, cue timing and mix are unchanged; no new ElevenLabs generations. The audio was re-mastered from the same lossless mix: -14.1 LUFS integrated, -1.4 dBFS peak, voice over bed median 17.7 dB.
+- Fixed Z-fighting and flicker at the source: polygon-offset layers, real separation between coplanar surfaces, per-shot near/far, finer vertex snap, no handheld jitter, nearest-mipmap minification on snow-town textures. Alternating-pixel flicker in the final is down 50-60% on the town and blizzard shots; what remains is falling snow and twinkling lights.
+- Giant fingers: lit and hazed instead of glowing, knuckle creases, fingertip pads pressed against the glass.
+- Miniature Danny: a key light in the miniature room and tighter framing, so the face, hair and red sweater read clearly.
+- Close-ups 39, 41 and 42 re-framed from above eye level, with a warm face glow from the window.
+- The v1 render is kept as 006-TheSnowGlobe-Final-1080x1920-repo.mp4.
