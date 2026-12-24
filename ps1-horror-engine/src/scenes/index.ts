@@ -6,6 +6,7 @@ import {theBunker, theBunkerScenes} from './the-bunker';
 import {theLighthouse, theLighthouseScenes} from './the-lighthouse';
 import {lighthouseBTS} from './lighthouse-bts';
 import {snowGlobeLookdev} from './snowglobe-lookdev';
+import {theSnowGlobe, theSnowGlobeScenes} from './the-snow-globe';
 import {hallwayTest} from './hallway-test';
 import {nightShiftPart1} from './night-shift-part1';
 import {nightShiftPart2} from './night-shift-part2';
@@ -13,7 +14,7 @@ import {nightShiftPart3} from './night-shift-part3';
 import {nightShiftPart4} from './night-shift-part4';
 
 /** Every scene listed here becomes a Remotion composition (id = scene.id). */
-export const scenes: SceneSpec[] = [hallwayTest, nightShiftPart1, nightShiftPart2, nightShiftPart3, nightShiftPart4, ...emergencyBroadcastScenes, ...stayAsleepScenes, ...theFactoryScenes, ...theBunkerScenes, ...theLighthouseScenes, ...lighthouseBTS, snowGlobeLookdev];
+export const scenes: SceneSpec[] = [hallwayTest, nightShiftPart1, nightShiftPart2, nightShiftPart3, nightShiftPart4, ...emergencyBroadcastScenes, ...stayAsleepScenes, ...theFactoryScenes, ...theBunkerScenes, ...theLighthouseScenes, ...lighthouseBTS, snowGlobeLookdev, ...theSnowGlobeScenes];
 
 /** Multi-scene films, each rendered as one continuous composition. */
-export const episodes: EpisodeSpec[] = [emergencyBroadcast, stayAsleep, theFactory, theBunker, theLighthouse];
+export const episodes: EpisodeSpec[] = [emergencyBroadcast, stayAsleep, theFactory, theBunker, theLighthouse, theSnowGlobe];

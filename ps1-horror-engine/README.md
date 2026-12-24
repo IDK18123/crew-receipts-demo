@@ -197,6 +197,13 @@ scripts/
 - **New action:** add a variant to `CharacterAction` in `types.ts` and a layer in `evaluatePose`.
 - **New flicker pattern:** add it in `timeline.ts → flicker()`.
 
+### Opt-in additions (006 The Snow Globe)
+All are optional fields; specs that don't use them render exactly as before.
+- **Camera:** `near`, `roll` (degrees, Dutch tilt) on fixed/move keys and track shots; `camera.far` on the scene.
+- **Characters:** `space: (frame) => {position, rotation, scale}` places a whole character in a moving or scaled frame (the miniature people inside the snow globe; climbing stairs). `reach.follow: (frame) => Vec3` makes a hand track a moving object (holding the globe).
+- **Live specs:** `live: true` on a SceneSpec / EpisodeSpec means it holds functions (environment params, `space`, `follow`); Root renders the in-bundle object instead of Remotion's serialised props.
+- **Environment `snowTown`:** the town, hero house, globe with its 1/810 miniature, the sky dome and fingers (`src/engine/environments/SnowTown.tsx`, layout in `SG`).
+
 ### FFmpeg mastering (final mode)
 - H.264 High profile at level 4.1, CRF 17, yuv420p, 30 fps constant frame rate.
 - Loudness normalised to −14 LUFS / −1.5 dBTP.

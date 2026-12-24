@@ -35,7 +35,7 @@ export const SG = {
   armchair: [-3.9, 0, -10.6] as Vec3,
   tv: [1.85, 0, -13.85] as Vec3,
   truck: [7.6, 0, -7.2] as Vec3,
-  present: [-0.25, 0, -11.2] as Vec3,
+  present: [0.12, 0, -11.62] as Vec3,
   church: {x: 44, z: -10, bell: [44, 17.85, -8.4] as Vec3},
   grocery: {x: -40, z: 12},
   /** Snow globe geometry: glass radius, ground plane below the centre, miniature scale. */
@@ -431,9 +431,9 @@ const Prints: React.FC<{a: [number, number]; b: [number, number]}> = ({a, b}) =>
 // ---------------------------------------------------------------- vehicles (1990s)
 
 type CarKind = 'truck' | 'sedan' | 'wagon' | 'van';
-const Car: React.FC<{x: number; z: number; rot: number; kind: CarKind; color: string; slideK?: number; lights?: boolean}> = ({x, z, rot, kind, color, slideK = 1, lights}) => {
+const Car: React.FC<{x: number; z: number; rot: number; kind: CarKind; color: string; slideK?: number; lights?: boolean; cap?: number}> = ({x, z, rot, kind, color, slideK = 1, lights, cap = 1e9}) => {
   const {p, frame} = useT();
-  const sl = (p.slide?.(frame) ?? 0) * slideK;
+  const sl = Math.min((p.slide?.(frame) ?? 0) * slideK, cap);
   const spin = sl * 0.05 * (slideK > 1 ? 1 : -1);
   const L = kind === 'truck' ? 5.2 : kind === 'van' ? 4.9 : kind === 'wagon' ? 4.9 : 4.7;
   const W = kind === 'van' ? 1.9 : 1.8;
@@ -1234,13 +1234,13 @@ const Town: React.FC = () => {
           <Church />
           <Grocery />
           <Forest />
-          <Car x={SG.truck[0]} z={SG.truck[2]} rot={Math.PI / 2} kind="truck" color="#6a1e1e" slideK={0.9} />
+          <Car x={SG.truck[0]} z={SG.truck[2]} rot={Math.PI / 2} kind="truck" color="#6a1e1e" slideK={0.9} cap={1.6} />
           <Car x={-18} z={-2.4} rot={0} kind="sedan" color="#2a3a5a" slideK={1.15} />
           <Car x={22} z={2.5} rot={Math.PI} kind="wagon" color="#8a7a5a" slideK={1.05} />
           <Car x={-33} z={2.6} rot={Math.PI} kind="van" color="#5a6a5a" slideK={0.8} />
           <Car x={36} z={-2.4} rot={0} kind="sedan" color="#7a2a3a" slideK={1.25} />
           <Car x={12} z={2.4} rot={Math.PI} kind="sedan" color="#3a5a4a" slideK={1.1} />
-          <Car x={-44} z={7.5} rot={Math.PI / 2} kind="sedan" color="#c8c0a8" slideK={0.7} />
+          <Car x={-44} z={7.5} rot={Math.PI / 2} kind="sedan" color="#c8c0a8" slideK={0.7} cap={2} />
         </>
       )}
     </group>
@@ -1461,8 +1461,11 @@ const Whiteout: React.FC = () => {
 
 // ---------------------------------------------------------------- the snow globe prop
 
-const GlobeSnow: React.FC<{ag: number}> = ({ag}) => {
+const GlobeSnow: React.FC<{ag: number; pose: GlobePose}> = ({ag, pose}) => {
   const {t} = useT();
+  const {camera} = useScene();
+  // The camera in the globe's own frame: flakes near a macro lens shrink away instead of filling the frame.
+  const lc = new THREE.Vector3(camera.position[0] - pose.position[0], camera.position[1] - pose.position[1], camera.position[2] - pose.position[2]).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...pose.rotation)).invert());
   const N = 260;
   const m = usePS1Material({map: ST.flake(), transparent: true, emissive: 1, flat: true, fog: 0, depthWrite: false, side: THREE.DoubleSide});
   m.uniforms.uColor.value.set('#f4f8ff');
@@ -1486,7 +1489,8 @@ const GlobeSnow: React.FC<{ag: number}> = ({ag}) => {
     const y = gy + 0.003 + (R + SG.globe.ground - 0.01) * h * (0.08 + 0.92 * ag) + Math.sin(t * 1.3 + i) * 0.004 * ag;
     const rr = Math.min(r0, Math.sqrt(Math.max(0, R * R - y * y)) - 0.004);
     const x = Math.cos(swirl) * rr, z = Math.sin(swirl) * rr;
-    const s = 0.0016 + hash(i * 9.3) * 0.0012;
+    const dc = Math.hypot(x - lc.x, y - lc.y, z - lc.z);
+    const s = (0.0016 + hash(i * 9.3) * 0.0012) * Math.min(1, Math.max(0, (dc - 0.006) / 0.05));
     const q = [
       [x - s, y - s, z],
       [x + s, y - s, z],
@@ -1524,7 +1528,7 @@ const SnowGlobe: React.FC<{pose: GlobePose; ag: number}> = ({pose, ag}) => {
           <Town />
         </Ctx.Provider>
       </group>
-      <GlobeSnow ag={ag} />
+      <GlobeSnow ag={ag} pose={pose} />
       {/* base: turned wood with a brass ring */}
       <mesh geometry={baseGeo} material={base} position={[0, -G.ground - 0.035, 0]} />
       <mesh position={[0, -G.ground - 0.002, 0]} material={brass}>
