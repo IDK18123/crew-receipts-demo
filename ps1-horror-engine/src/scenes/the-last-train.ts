@@ -405,10 +405,10 @@ const manS1: CharacterInstance = {
     // He feels them: looks up, slowly, from one face to the next.
     {type: 'lookAt', start: F(CUT.s1f + 0.3), end: F(CUT.s1g + 0.6), target: [0.4, 1.2, -2.5], blend: 12},
     {type: 'lookAt', start: F(CUT.s1g + 0.4), end: F(CUT.s1g + 1.25), target: [1.0, 1.2, 1.0], blend: 10},
-    {type: 'lookAt', start: F(CUT.s1g + 1.15), end: F(CUT.s2a + 0.3), target: [0.2, 1.2, -1.4], blend: 10},
+    {type: 'lookAt', start: F(CUT.s1g + 1.15), end: F(CUT.s2a + 0.3), target: [0.6, 1.2, 1.3], blend: 10},
     {type: 'gaze', start: F(CUT.s1g), end: F(CUT.s1g + 0.6), target: [1.08, 1.2, 1.3], blend: 3},
     {type: 'gaze', start: F(CUT.s1g + 0.6), end: F(CUT.s1g + 1.2), target: [-1.08, 1.2, -1.7], blend: 3},
-    {type: 'gaze', start: F(CUT.s1g + 1.2), end: F(CUT.s2a), target: [1.08, 1.2, -1.45], blend: 3},
+    {type: 'gaze', start: F(CUT.s1g + 1.2), end: F(CUT.s2a), target: [0.0, 1.2, 1.55], blend: 3},
     {type: 'tremor', start: F(CUT.s1f), end: F(CUT.s2b), amount: 0.45, blend: 10},
     {type: 'still', start: F(CUT.s1g), end: F(CUT.s2a), amount: 0.8, blend: 8},
     // S2 opening: he checks the phone (no signal; the photo on his lock screen).
@@ -436,7 +436,7 @@ const s1Cast = (): CharacterInstance[] => [
 // ---------------------------------------------------------------- S2 — the carriage
 
 const S2_STAND = F(CUT.s2b + 0.25);
-const DOOR_SPOT: Vec2 = [-0.98, 0.15];
+const DOOR_SPOT: Vec2 = [-0.98, 0.32];
 const ELDER_SPOT: Vec2 = [0.28, 1.05];
 const manS2Path = {
   walk0: F(CUT.s2c - 0.2),
@@ -467,8 +467,8 @@ const manS2: CharacterInstance = {
     {type: 'walk', start: manS2Path.walk1, end: F(CUT.s2d + 0.95), to: DOOR_SPOT, stride: 0.4, ease: 'easeInOut'},
     {type: 'turn', start: F(CUT.s2d + 0.8), end: F(CUT.s2d + 1.3), heading: 90},
     {type: 'lean', start: F(CUT.s2d + 1.0), end: manS2Path.turn, amount: 0.35, blend: 14},
-    {type: 'lookAt', start: F(CUT.s2d + 0.9), end: manS2Path.turn, target: [-6, 1.35, 0.4], blend: 12},
-    {type: 'reach', start: F(CUT.s2d + 1.1), end: manS2Path.turn, side: 'left', target: [-1.34, 1.45, -0.25], ik: true, blend: 10},
+    {type: 'lookAt', start: F(CUT.s2d + 0.9), end: manS2Path.turn, target: [-6, 1.4, 0.32], blend: 12},
+    {type: 'reach', start: F(CUT.s2d + 1.1), end: manS2Path.turn, side: 'left', target: [-1.36, 1.42, 0.12], ik: true, blend: 10},
     // He turns to the old man.
     {type: 'turn', start: manS2Path.turn, end: manS2Path.turn + 14, heading: -30},
     {type: 'walk', start: manS2Path.turn + 6, end: manS2Path.toElder1, to: ELDER_SPOT, stride: 0.45, ease: 'easeInOut'},
@@ -781,7 +781,7 @@ const SHOTS: Shot[] = [
   {id: '2c2', a: C.s2c2, b: C.s2d, set: 'car', cast: s2Cast(), lights: s1Lights(C.s2c2, C.s2d),
     cam: ride(fix({position: [0.48, 1.21, -1.52], lookAt: [1.03, 1.13, -1.45], fov: 32}))},
   {id: '2d', a: C.s2d, b: C.s2e, set: 'car', cast: [...s2Cast(), reflect(manS2, L, {delay: 7})], setExtra: {figure: {z: 26, side: -1}}, lights: s1Lights(C.s2d, C.s2e),
-    cam: ride(glide({position: [-0.3, 1.56, -0.62], lookAt: [-1.4, 1.42, -0.12], fov: 46}, {position: [-0.34, 1.55, -0.55], lookAt: [-1.4, 1.42, -0.12], fov: 42}, F(C.s2d), F(C.s2e)))},
+    cam: ride(glide({position: [-0.3, 1.56, -0.38], lookAt: [-1.4, 1.45, 0.2], fov: 46}, {position: [-0.33, 1.55, -0.33], lookAt: [-1.4, 1.45, 0.2], fov: 42}, F(C.s2d), F(C.s2e)))},
   {id: '2e', a: C.s2e, b: C.s2f, set: 'car', cast: s2Cast(), lights: s1Lights(C.s2e, C.s2f),
     cam: ride(fix({position: [-0.2, 1.5, 0.05], lookAt: [1.0, 1.0, 1.45], fov: 46}))},
   {id: '2f', a: C.s2f, b: C.s2g, set: 'car', cast: s2Cast(), lights: s1Lights(C.s2f, C.s2g),
@@ -819,11 +819,11 @@ const SHOTS: Shot[] = [
   {id: '4d', a: C.s4d, b: C.s4e, set: 'cab', cast: [manS4], setExtra: {front: () => 1}, lights: [...strips(F(C.s4d), F(C.s4e)), cabLight(0.9), {id: 'paper', position: [0.5, 1.45, SUB.CAB1 + 0.9], color: '#c8dcb4', intensity: 0.5, range: 1.2}], pix: 2,
     cam: ride(glide({position: [0.48, 1.42, SUB.CAB1 + 0.78], lookAt: [0.5, 1.03, SUB.CAB1 + 0.56], fov: 38, near: 0.02}, {position: [0.43, 1.3, SUB.CAB1 + 0.72], lookAt: [0.48, 1.03, SUB.CAB1 + 0.66], fov: 30, near: 0.02}, F(C.s4d + 0.5), F(C.s4e - 0.2), 0.8))},
   {id: '4e', a: C.s4e, b: C.s4f, set: 'cab', cast: [manS4], setExtra: {front: () => 1}, lights: [...strips(F(C.s4e), F(C.s4f)), cabLight(1.0)],
-    cam: ride(glide({position: [0.22, 1.48, -11.32], lookAt: [0.3, 1.5, -10.55], fov: 36}, {position: [0.24, 1.49, -11.25], lookAt: [0.3, 1.51, -10.55], fov: 32}, F(C.s4e), F(C.s4f)))},
+    cam: ride(glide({position: [0.24, 1.22, -11.22], lookAt: [0.3, 1.56, -10.55], fov: 38}, {position: [0.25, 1.24, -11.15], lookAt: [0.3, 1.57, -10.55], fov: 34}, F(C.s4e), F(C.s4f)))},
   {id: '4f', a: C.s4f, b: C.s4g, set: 'cab', cast: [manS4], setExtra: {front: () => 1}, lights: [...strips(F(C.s4f), F(C.s4g)), cabLight(0.9)],
     cam: ride(hand(fix({position: [-0.35, 1.6, -8.7], lookAt: [0.25, 1.25, -11.5], fov: 50}), 0.7, 6), 1.4)},
   {id: '4g', a: C.s4g, b: C.s5a, set: 'cab', cast: [manS4], setExtra: {front: () => 1}, lights: [...strips(F(C.s4g), F(C.s5a)), cabLight(0.8)],
-    cam: ride(glide({position: [0.02, 1.5, -11.35], lookAt: [0.3, 1.52, -10.45], fov: 40}, {position: [0.05, 1.5, -11.3], lookAt: [0.3, 1.53, -10.45], fov: 36}, F(C.s4g), F(C.s5a)))},
+    cam: ride(glide({position: [-0.35, 1.72, -8.55], lookAt: [0.25, 1.46, -11.8], fov: 56}, {position: [-0.3, 1.7, -8.85], lookAt: [0.25, 1.46, -11.8], fov: 52}, F(C.s4g), F(C.s5a)))},
 
   // ===== S5 — the station.
   {id: '5a', a: C.s5a, b: C.s5b, set: 'station', cast: [...passengers(['elder', 'suit', 'nurse', 'worker', 'teen', 'student', 'widow', 'mother']), girlS5], lights: stationLights(C.s5a, C.s5b), fog: {near: 3, far: 26, color: '#141a16'},
@@ -897,7 +897,7 @@ const sceneOf = (s: Shot): SceneSpec => {
     characters: s.cast.map((c) => shiftInst(c, a)),
     camera: {far: 90, shots: Array.from({length: n}, (_, i) => ({type: 'fixed', start: i, end: i + 1, ...s.cam(i + a), near: s.cam(i + a).near ?? 0.05}) as CameraShot)},
     dialogue: caps,
-    look: {pixelation: s.pix ?? 4, vertexSnap: 1.0, affine: 0.4, fadeIn: 0, fadeOut: 0, captions: 'pixel', exposure: s.exposure ?? 1.12, saturation: s.sat ?? 0.82, tint: '#e6f2dc', vignette: 0.55},
+    look: {pixelation: s.pix ?? 4, vertexSnap: 1.0, affine: 0.4, fadeIn: 0, fadeOut: 0, captions: 'pixel', exposure: s.exposure ?? 1.5, saturation: s.sat ?? 0.7, tint: '#ecf2e6', vignette: 0.5},
   };
 };
 

@@ -1,0 +1,155 @@
+{
+ "lines": [],
+ "sfx": [
+  {
+   "id": "x-car",
+   "prompt": "Interior of a subway carriage travelling fast through a tunnel at night: steady low rumble, wheels on steel rails, rhythmic clack of rail joints, deep body vibration, continuous, no voices",
+   "seconds": 22,
+   "influence": 0.6
+  },
+  {
+   "id": "x-wind",
+   "prompt": "Air roaring past the outside of a fast underground train in a narrow tunnel, hollow airy rush, continuous, no voices",
+   "seconds": 15,
+   "influence": 0.5
+  },
+  {
+   "id": "x-hum",
+   "prompt": "Fluorescent light tubes humming and buzzing inside a train carriage, electrical mains hum, close and steady",
+   "seconds": 10,
+   "influence": 0.6
+  },
+  {
+   "id": "x-rattle",
+   "prompt": "Loose metal grab handles, window frames and hanging straps rattling inside a moving train carriage, light metallic jingle and knock",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-cab",
+   "prompt": "Train driver's cab interior while moving: electric traction motor whine, relay clicks, rails rushing underneath, wind on the windscreen",
+   "seconds": 12,
+   "influence": 0.5
+  },
+  {
+   "id": "x-station",
+   "prompt": "Empty abandoned underground station: distant water dripping, low electrical hum, vast cold reverberant space, faint far-off rumble, no voices",
+   "seconds": 15,
+   "influence": 0.5
+  },
+  {
+   "id": "x-impact",
+   "prompt": "A single deep heavy boom and metal shudder as a train jolts violently, low frequency impact, short",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-flicker",
+   "prompt": "Fluorescent light tubes flickering on and off with electrical crackle and buzz stutter",
+   "seconds": 2.5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-chime",
+   "prompt": "Old train public address system: a short soft two-tone chime followed by the click of a microphone switching on",
+   "seconds": 2.5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-door",
+   "prompt": "A heavy metal train gangway door handle pulled, latch clunks, the door swings open and the roar of the tracks gets louder",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-stuck",
+   "prompt": "Straining to pull a stuck heavy metal door, latch rattling against the frame twice, then it gives with a loud clunk",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-brake",
+   "prompt": "Subway train emergency braking: long high metal screech of wheels, hiss of air brakes, grinding slowly to a complete halt",
+   "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "x-pneu",
+   "prompt": "Subway train doors opening: pneumatic hiss and the thud of sliding doors",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-run",
+   "prompt": "Footsteps of a man running in leather shoes on the rubber floor of a train carriage, six fast steps",
+   "seconds": 2.5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-walk",
+   "prompt": "Slow hesitant footsteps of one man in leather shoes on a rubber train floor",
+   "seconds": 5,
+   "influence": 0.6
+  },
+  {
+   "id": "x-leave",
+   "prompt": "Several people slowly walking away across a concrete platform, footsteps fading into a reverberant empty underground station",
+   "seconds": 7,
+   "influence": 0.5
+  },
+  {
+   "id": "x-buzz",
+   "prompt": "A smartphone vibrating twice on silent mode, held in a hand, short buzz buzz",
+   "seconds": 2,
+   "influence": 0.6
+  },
+  {
+   "id": "x-cloth",
+   "prompt": "Clothing rustle of a man standing up from a train seat, fabric movement and a creak of the seat",
+   "seconds": 2,
+   "influence": 0.6
+  },
+  {
+   "id": "x-paper",
+   "prompt": "Hands picking up a folded newspaper, paper rustling, close",
+   "seconds": 2,
+   "influence": 0.6
+  },
+  {
+   "id": "x-whisper",
+   "prompt": "Many quiet indistinct whispers layered together, eerie breathy unintelligible voices, close and moving",
+   "seconds": 8,
+   "influence": 0.45
+  },
+  {
+   "id": "x-breath",
+   "prompt": "Shaky frightened breathing of a man trying to stay calm, close microphone, no words",
+   "seconds": 6,
+   "influence": 0.6
+  },
+  {
+   "id": "x-pass",
+   "prompt": "Another train passing very close in the opposite direction inside a tunnel, loud sudden whoosh and roar that fades quickly",
+   "seconds": 3,
+   "influence": 0.6
+  },
+  {
+   "id": "x-relay",
+   "prompt": "Electrical relay clicks and switches inside a control panel, a few sharp clicks",
+   "seconds": 2,
+   "influence": 0.6
+  },
+  {
+   "id": "x-lever",
+   "prompt": "A heavy train control lever moving by itself with a mechanical clunk and ratchet",
+   "seconds": 2,
+   "influence": 0.6
+  },
+  {
+   "id": "x-sit",
+   "prompt": "A man slowly sinking down onto a padded train bench seat, cushion creak and fabric",
+   "seconds": 2,
+   "influence": 0.6
+  }
+ ]
+}

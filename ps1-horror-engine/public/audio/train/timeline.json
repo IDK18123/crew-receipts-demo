@@ -1,0 +1,410 @@
+{
+ "fps": 30,
+ "VO": {
+  "w1": 0.12,
+  "p1": 3.25,
+  "w2": 4.85,
+  "i1": 11.3,
+  "n1": 18.55,
+  "p2": 27.4,
+  "e1": 29.75,
+  "n2": 37.6,
+  "i2": 45.7,
+  "p3": 61,
+  "i3": 66.6,
+  "p4": 78,
+  "g1": 80.05,
+  "g2": 90.6
+ },
+ "CUT": {
+  "s1a": 0,
+  "s1b": 3.15,
+  "s1c": 4.75,
+  "s1d": 7.25,
+  "s1e": 9.85,
+  "s1f": 10.75,
+  "s1g": 14.35,
+  "s2a": 16.6,
+  "s2b": 18.35,
+  "s2c": 21.55,
+  "s2c2": 23.25,
+  "s2d": 24.55,
+  "s2e": 27.25,
+  "s2f": 28.75,
+  "s2g": 33.6,
+  "s2h": 34.7,
+  "s3a": 35.7,
+  "s3b": 37.75,
+  "s3c": 40.55,
+  "s3d": 42.75,
+  "s3d2": 44.35,
+  "s3e": 45.55,
+  "s3f": 48.05,
+  "s3g": 51.35,
+  "s4a": 53.6,
+  "s4b": 55.75,
+  "s4c": 57.05,
+  "s4d": 58.7,
+  "s4e": 60.85,
+  "s4f": 64.75,
+  "s4g": 66.45,
+  "s5a": 69.65,
+  "s5b": 71.5,
+  "s5c": 76.25,
+  "s5d": 77.85,
+  "s5e": 79.85,
+  "s5f": 82.35,
+  "s6a": 83.55,
+  "s6b": 88.6,
+  "s6c": 89.8,
+  "s6d": 91.55,
+  "black": 94.6,
+  "title": 95.6,
+  "end": 100.6
+ },
+ "SILENCE": 89,
+ "IMPACT": 9.95,
+ "BRAKE": 64.85,
+ "STOP": 69.4,
+ "DOORS_OPEN": 71,
+ "BUZZ": 82.55,
+ "EXITS": [
+  [
+   "teen",
+   71.6,
+   0,
+   -1
+  ],
+  [
+   "worker",
+   71.9,
+   0,
+   -1
+  ],
+  [
+   "nurse",
+   72.2,
+   5.6,
+   1
+  ],
+  [
+   "suit",
+   72.5,
+   5.6,
+   1
+  ],
+  [
+   "student",
+   72.75,
+   -5.6,
+   -1
+  ],
+  [
+   "widow",
+   73.1,
+   -5.6,
+   -1
+  ],
+  [
+   "mother",
+   73.4,
+   5.6,
+   1
+  ],
+  [
+   "elder",
+   74,
+   0,
+   1
+  ]
+ ],
+ "total": 100.6,
+ "s3": {
+  "S3_ENTER": 1136,
+  "S3_FRONT": 1326,
+  "S3_ENTER2": 1331,
+  "S3_STOP": 1377,
+  "TURN0": 1452,
+  "BACK0": 1545,
+  "BACK1": 1572,
+  "RUN0": 1575
+ },
+ "s2": {
+  "S2_STAND": 558,
+  "walk0": 641,
+  "walk1": 743,
+  "turn": 813,
+  "toElder1": 843,
+  "ELDER_UP": 866
+ },
+ "s4": {
+  "CAB_DOOR": 1644
+ },
+ "s5": {
+  "MAN_SIT_S5": 2282,
+  "GIRL_UP": 2698
+ },
+ "clips": {
+  "w1": {
+   "duration": 3.07,
+   "speech": [
+    0,
+    2.51
+   ],
+   "phrases": [
+    {
+     "text": "Please stop calling me.",
+     "start": 0.739,
+     "end": 2.51
+    }
+   ]
+  },
+  "p1": {
+   "duration": 1.61,
+   "speech": [
+    0.016,
+    1.2
+   ],
+   "phrases": [
+    {
+     "text": "What? Why?",
+     "start": 0.224,
+     "end": 1.2
+    }
+   ]
+  },
+  "w2": {
+   "duration": 4.75,
+   "speech": [
+    0,
+    4.59
+   ],
+   "phrases": [
+    {
+     "text": "I watched them bury you",
+     "start": 0.59,
+     "end": 2.11
+    },
+    {
+     "text": "three days ago.",
+     "start": 3.377,
+     "end": 4.59
+    }
+   ]
+  },
+  "i1": {
+   "duration": 3.72,
+   "speech": [
+    0.003,
+    3.5
+   ],
+   "phrases": [
+    {
+     "text": "Passengers are reminded",
+     "start": 0.122,
+     "end": 1.1
+    },
+    {
+     "text": "not to contact the living.",
+     "start": 2.12,
+     "end": 3.5
+    }
+   ]
+  },
+  "n1": {
+   "duration": 7.85,
+   "speech": [
+    0,
+    7.77
+   ],
+   "phrases": [
+    {
+     "text": "I'd been on that train for three days.",
+     "start": 0.024,
+     "end": 2.11
+    },
+    {
+     "text": "Nobody had eaten.",
+     "start": 2.361,
+     "end": 3.95
+    },
+    {
+     "text": "Nobody had slept.",
+     "start": 4.281,
+     "end": 5.64
+    },
+    {
+     "text": "And nobody had gotten off.",
+     "start": 6.06,
+     "end": 7.77
+    }
+   ]
+  },
+  "p2": {
+   "duration": 1.3,
+   "speech": [
+    0,
+    0.86
+   ],
+   "phrases": [
+    {
+     "text": "Where are we going?",
+     "start": 0.118,
+     "end": 0.86
+    }
+   ]
+  },
+  "e1": {
+   "duration": 3.93,
+   "speech": [
+    0,
+    3.85
+   ],
+   "phrases": [
+    {
+     "text": "Somewhere",
+     "start": 0.05,
+     "end": 0.95
+    },
+    {
+     "text": "you don't come back from.",
+     "start": 1.59,
+     "end": 3.85
+    }
+   ]
+  },
+  "n2": {
+   "duration": 7.39,
+   "speech": [
+    0,
+    7.31
+   ],
+   "phrases": [
+    {
+     "text": "Every carriage was the same.",
+     "start": 0.237,
+     "end": 1.63
+    },
+    {
+     "text": "The same people.",
+     "start": 1.98,
+     "end": 3.07
+    },
+    {
+     "text": "The same seats.",
+     "start": 3.25,
+     "end": 4.43
+    },
+    {
+     "text": "Like the entire train",
+     "start": 4.654,
+     "end": 6.19
+    },
+    {
+     "text": "was repeating itself.",
+     "start": 6.25,
+     "end": 7.31
+    }
+   ]
+  },
+  "i2": {
+   "duration": 2.44,
+   "speech": [
+    0.003,
+    2.22
+   ],
+   "phrases": [
+    {
+     "text": "One passenger has not yet",
+     "start": 0.123,
+     "end": 1.02
+    },
+    {
+     "text": "accepted their arrival.",
+     "start": 1.082,
+     "end": 2.22
+    }
+   ]
+  },
+  "p3": {
+   "duration": 4.03,
+   "speech": [
+    0.04,
+    3.51
+   ],
+   "phrases": [
+    {
+     "text": "No.",
+     "start": 0.33,
+     "end": 0.36
+    },
+    {
+     "text": "No, this isn't real.",
+     "start": 0.967,
+     "end": 3.51
+    }
+   ]
+  },
+  "i3": {
+   "duration": 2.65,
+   "speech": [
+    0,
+    2.51
+   ],
+   "phrases": [
+    {
+     "text": "We have arrived",
+     "start": 0.095,
+     "end": 0.67
+    },
+    {
+     "text": "at your final destination.",
+     "start": 0.723,
+     "end": 2.51
+    }
+   ]
+  },
+  "p4": {
+   "duration": 1.3,
+   "speech": [
+    0,
+    0.92
+   ],
+   "phrases": [
+    {
+     "text": "Aren't you getting off?",
+     "start": 0.102,
+     "end": 0.92
+    }
+   ]
+  },
+  "g1": {
+   "duration": 1.78,
+   "speech": [
+    0,
+    1.36
+   ],
+   "phrases": [
+    {
+     "text": "I'm waiting for my daddy.",
+     "start": 0.073,
+     "end": 1.36
+    }
+   ]
+  },
+  "g2": {
+   "duration": 1.38,
+   "speech": [
+    0.034,
+    0.72
+   ],
+   "phrases": [
+    {
+     "text": "Hi, Daddy.",
+     "start": 0.217,
+     "end": 0.72
+    }
+   ]
+  }
+ }
+}
