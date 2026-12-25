@@ -50,6 +50,8 @@ export interface SubwayParams {
   neighbours?: boolean;
   /** Newspaper on the cab desk. */
   paper?: boolean;
+  /** Platform z offset at frame f (slides it past while the train comes to a stop). */
+  platformZ?: (f: number) => number;
   /** Strap sway amplitude (radians). */
   sway?: number;
 }
@@ -313,8 +315,20 @@ const AdCard: React.FC<{funeral: boolean; i: number; position: Vec3; rotation: V
 const SideDoors: React.FC<{open: number}> = ({open}) => {
   const {HW, DOOR_W, DOOR_H} = SUB;
   const leaf = usePS1Material({map: TT.doorLeaf()});
-  const glass = usePS1Material({color: '#0c1210', transparent: true, opacity: 0.55});
-  const g = useMemo(() => ({leaf: new THREE.BoxGeometry(0.04, DOOR_H, DOOR_W / 2), win: new THREE.PlaneGeometry(DOOR_W / 2 - 0.16, 0.7)}), [DOOR_H, DOOR_W]);
+  const glass = usePS1Material({color: '#080b0a', transparent: true, opacity: 0.45, depthWrite: false, fog: 0});
+  // Each leaf is a frame around a real glazed opening (0.7 m tall, from y = 0.98).
+  const g = useMemo(() => {
+    const lw = DOOR_W / 2, ww = lw - 0.16, w0 = 0.98, w1 = 1.68;
+    const piece = (h: number, w: number, y: number, z: number) => {
+      const b = new THREE.BoxGeometry(0.04, h, w);
+      b.translate(0, y - DOOR_H / 2, z);
+      return b;
+    };
+    return {
+      parts: [piece(w0, lw, w0 / 2, 0), piece(DOOR_H - w1, lw, (w1 + DOOR_H) / 2, 0), piece(w1 - w0, 0.08, (w0 + w1) / 2, -(ww + 0.08) / 2), piece(w1 - w0, 0.08, (w0 + w1) / 2, (ww + 0.08) / 2)],
+      win: new THREE.PlaneGeometry(ww, w1 - w0),
+    };
+  }, [DOOR_H, DOOR_W]);
   const out: React.ReactNode[] = [];
   for (const d of SUB.DOORS)
     for (const s of [-1, 1]) {
@@ -323,8 +337,10 @@ const SideDoors: React.FC<{open: number}> = ({open}) => {
         const z = d + e * (DOOR_W / 4 + o * (DOOR_W / 2 - 0.02));
         out.push(
           <group key={`${d}${s}${e}`} position={[s * (HW - 0.03), DOOR_H / 2, z]}>
-            <mesh geometry={g.leaf} material={leaf} />
-            <mesh geometry={g.win} material={glass} position={[-s * 0.022, 0.35, 0]} rotation={sideRot(s)} />
+            {g.parts.map((pg, i) => (
+              <mesh key={i} geometry={pg} material={leaf} />
+            ))}
+            <mesh geometry={g.win} material={glass} position={[0, 0.355, 0]} rotation={sideRot(s)} renderOrder={5} />
           </group>,
         );
       }
@@ -599,8 +615,10 @@ export const Subway: React.FC<{params?: SubwayParams}> = ({params = {}}) => {
       <Tunnel dist={dist} skip={station ? 1 : undefined} figure={p.figure} />
       {station && (
         <>
-          <Platform />
-          <PlatformLamps />
+          <group position={[0, 0, p.platformZ?.(frame) ?? 0]}>
+            <Platform />
+            <PlatformLamps />
+          </group>
         </>
       )}
       {(p.neighbours ?? true) && (

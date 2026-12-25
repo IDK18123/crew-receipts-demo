@@ -89,7 +89,7 @@ export type CharacterAction =
   /** Lean the upper body forward (0..1), arms come forward; optional head tilt in degrees. */
   | {type: 'lean'; start: number; end: number; amount?: number; tilt?: number; blend?: number}
   /** Aim an arm at a world point (reaching for an object). `amount` 0..1 = how far it extends. */
-  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number; local?: boolean; tremble?: number; ik?: boolean; follow?: (frame: number) => Vec3}
+  | {type: 'reach'; start: number; end: number; side: 'left' | 'right'; target: Vec3; amount?: number; blend?: number; elbow?: number; local?: boolean; tremble?: number; ik?: boolean; follow?: (frame: number) => Vec3; twist?: number}
   /** Startle jolt: sharp attack at `start`, settles over `decay` frames. */
   | {type: 'flinch'; start: number; end: number; strength?: number; decay?: number}
   /** Facial / body emotion layer. fear: mouth falls open, no blinking, shallow breaths, tremble. */
@@ -110,6 +110,8 @@ export type CharacterAction =
   | {type: 'tremor'; start: number; end: number; amount?: number; blend?: number}
   /** Opt-in: unnaturally still: idle breathing, sway, micro head motion and blinking scaled down (amount 0..1). */
   | {type: 'still'; start: number; end: number; amount?: number; blend?: number}
+  /** Opt-in: explicit arm pose (shoulder Euler YXZ in the chest frame, elbow bend), e.g. a phone held to the ear. */
+  | {type: 'arm'; start: number; end: number; side: 'left' | 'right'; shoulder: Vec3; elbow: number; blend?: number}
   /** Lie on the back: `at` = where the feet rest (y = mattress + ~0.11), head toward `heading` (deg, head direction). */
   | {type: 'lie'; start: number; end: number; at: Vec3; heading: number; transition?: number; still?: boolean}
   /** A wide, closed-lip grin (0..1). */
@@ -157,6 +159,8 @@ export interface CharacterProp {
   notify?: {at: number; lines: string[] | null}[];
   /** Opt-in: custom screen content per frame (a canvas texture); null = screen off. Overrides notify/frontCamera. */
   screen?: (frame: number) => import('three').Texture | null;
+  /** Opt-in: per-frame placement in the hand (overrides tilt / offset). */
+  place?: (frame: number) => {tilt?: Vec3; offset?: Vec3};
 }
 
 // ---------------------------------------------------------------- dialogue

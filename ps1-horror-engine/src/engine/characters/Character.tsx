@@ -256,9 +256,10 @@ const HandPhone: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
     gl.setRenderTarget(prev);
     screenRef.current.visible = true;
   });
-  const tilt = prop.tilt ?? [0, 0, 0];
+  const placed = prop.place?.(frame);
+  const tilt = placed?.tilt ?? prop.tilt ?? [0, 0, 0];
   return (
-    <group position={prop.offset ?? [0, -0.04 * H, 0]} rotation={tilt}>
+    <group position={placed?.offset ?? prop.offset ?? [0, -0.04 * H, 0]} rotation={tilt}>
       <mesh geometry={g.body} material={m.body} />
       <mesh ref={screenRef} geometry={g.screen} material={(prop.screen ? !!custom : on) ? m.screen : m.glass} position={[0, 0, -0.0052]} rotation={[0, Math.PI, 0]} />
       {/* Front camera: top of the screen, looking out of it (-Z). */}

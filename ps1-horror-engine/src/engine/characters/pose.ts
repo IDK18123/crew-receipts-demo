@@ -400,13 +400,26 @@ export function evaluatePose(
       elbow = Math.PI - gamma;
     }
     const cur = side < 0 ? pose.shoulderL : pose.shoulderR;
-    const next: Vec3 = [lerp(cur[0], ax, w), lerp(cur[1], 0, w), lerp(cur[2], c, w)];
+    const next: Vec3 = [lerp(cur[0], ax, w), lerp(cur[1], a.twist ?? 0, w), lerp(cur[2], c, w)];
     if (side < 0) {
       pose.shoulderL = next;
       pose.elbowL = lerp(pose.elbowL, elbow, w);
     } else {
       pose.shoulderR = next;
       pose.elbowR = lerp(pose.elbowR, elbow, w);
+    }
+  }
+
+  // ---- explicit arm poses (opt-in)
+  for (const a of active(inst, 'arm', frame)) {
+    const w = windowBlend(frame, a.start, a.end, a.blend ?? 12);
+    if (w <= 0) continue;
+    if (a.side === 'left') {
+      pose.shoulderL = [lerp(pose.shoulderL[0], a.shoulder[0], w), lerp(pose.shoulderL[1], a.shoulder[1], w), lerp(pose.shoulderL[2], a.shoulder[2], w)];
+      pose.elbowL = lerp(pose.elbowL, a.elbow, w);
+    } else {
+      pose.shoulderR = [lerp(pose.shoulderR[0], a.shoulder[0], w), lerp(pose.shoulderR[1], a.shoulder[1], w), lerp(pose.shoulderR[2], a.shoulder[2], w)];
+      pose.elbowR = lerp(pose.elbowR, a.elbow, w);
     }
   }
 
