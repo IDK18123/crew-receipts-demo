@@ -207,6 +207,13 @@ All are optional fields; specs that don't use them render exactly as before.
 - **Per-film look:** `look.vertexSnap` / `look.affine` can be set per scene. 006 uses 1.0 / 0.4 (3.0 on macro shots) instead of the engine's 0.5 / 0.65, because the coarser default makes thin layered geometry swim.
 - **Snow-town textures** sample nearest-mipmap when minified (still nearest up close), so distant snow, roads and wallpaper don't sparkle. This applies only to `snowTextures.ts`.
 
+### Opt-in additions (007 The Man on the Roof)
+All are optional; 006, the Christmas vlog and every earlier film render byte-identical (checked frame by frame).
+- **`snowTown` params:** `lightsOn(f, id)` (houses 0..10, hero exterior 100, hero interior 101, street-lamp dim 200), `livingCurtains(f, side)`, `frontDoor(f)`, `quake(f)` (photos and stockings shake), `fire(f)`, `extra` (a component rendered inside the town's context).
+- **Characters:** `CharacterDef.flannel` (plaid shirt); new cast `roofMan`, `roofManIn`, `roofDad`, `roofDadYoung`, `roofBoy`.
+- **`Creature.tsx`:** a procedural world-posed creature (variants `santa`, `him`) with IK limbs that reach exact contacts, three-joint fingers that grip edges, a hanging beard and coat, and `noHead` for first person. Poses, crawl gait and roofs are in `src/scenes/roof-creature.ts`; the basement, last present, flue hands and suburbs are in `src/scenes/roof-world.tsx`.
+- **Film:** `src/scenes/the-man-on-the-roof.ts` (61 shots, episode `TheManOnTheRoof`, 2:54, no music). Repo copy: `renders/roof/TheManOnTheRoof-1080x1920-repo.mp4`.
+
 ### FFmpeg mastering (final mode)
 - H.264 High profile at level 4.1, CRF 17, yuv420p, 30 fps constant frame rate.
 - Loudness normalised to −14 LUFS / −1.5 dBTP.

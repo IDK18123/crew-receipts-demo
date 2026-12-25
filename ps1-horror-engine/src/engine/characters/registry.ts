@@ -41,6 +41,8 @@ export interface CharacterDef {
   chestPrint?: string;
   /** Opt-in: short sleeves (forearms bare). */
   shortSleeves?: boolean;
+  /** Opt-in: flannel shirt, plaid with this line colour over `shirt`. */
+  flannel?: string;
 }
 
 export const characters: Record<string, CharacterDef> = {
@@ -281,4 +283,15 @@ export const characters: Record<string, CharacterDef> = {
   keeperGirl: {name: 'Daughter', height: 1.24, build: 0.8, skin: '#c8a08a', hair: '#3a2416', hairStyle: 'long', shirt: '#d8ccb0', jacket: '#a8342a', pants: '#3a4a6a', shoes: '#2a2420', slouch: 0, child: 1},
   fisherA: {name: 'Fisherman', height: 1.76, build: 1.08, skin: '#b08068', hair: '#5a4a3a', hairStyle: 'short', beard: '#5a4a3a', weathered: 0.6, cap: '#7a2a22', shirt: '#3a3a3e', jacket: '#c8a02a', pants: '#3a3a3e', shoes: '#1a1a1a', slouch: 0.25},
   fisherB: {name: 'Fisherman', height: 1.72, build: 1.0, skin: '#a87a62', hair: '#2a221a', hairStyle: 'short', weathered: 0.5, cap: '#2a3a3a', shirt: '#5a5446', knit: true, jacket: '#2e4a5a', pants: '#2e2e30', shoes: '#1a1a1a', slouch: 0.3},
+  // ---- 007 The Man on the Roof
+  /** The son at 30, home after twelve years: winter jacket over a red flannel shirt. */
+  roofMan: {name: 'Son', height: 1.8, build: 0.97, skin: '#c49c84', hair: '#2e1f14', hairStyle: 'short', beard: '#3a2a1e', weathered: 0.12, shirt: '#8a2c24', flannel: '#1c1a20', jacket: '#3c4a44', pants: '#343a46', shoes: '#2a2018', slouch: 0.12},
+  /** The son indoors: flannel only. */
+  roofManIn: {name: 'Son', height: 1.8, build: 0.97, skin: '#c49c84', hair: '#2e1f14', hairStyle: 'short', beard: '#3a2a1e', weathered: 0.12, shirt: '#8a2c24', flannel: '#1c1a20', pants: '#343a46', shoes: '#2a2018', slouch: 0.12},
+  /** His father now (about 60): grey, tired, a worn cardigan. */
+  roofDad: {name: 'Father', height: 1.78, build: 1.02, skin: '#c0a08a', hair: '#a6a29a', hairStyle: 'short', beard: '#b0aca4', weathered: 0.85, shirt: '#6a5a48', knit: true, pants: '#3a3a36', shoes: '#241e18', slouch: 0.42},
+  /** His father 24 years earlier. */
+  roofDadYoung: {name: 'Father', height: 1.8, build: 1.04, skin: '#c4a08a', hair: '#3e2e20', hairStyle: 'short', beard: '#3e2e20', weathered: 0.25, shirt: '#3e5a46', flannel: '#1a1e1a', pants: '#3a3a40', shoes: '#241e18', slouch: 0.1},
+  /** The son at six: blue pyjama top, same dark hair. */
+  roofBoy: {name: 'Boy', height: 1.16, build: 0.8, skin: '#caa48c', hair: '#2e1f14', hairStyle: 'short', shirt: '#4a6a9a', knit: true, pants: '#3a4a6a', shoes: '#d8d0c4', slouch: 0, child: 1},
 };

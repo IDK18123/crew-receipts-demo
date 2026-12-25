@@ -1,0 +1,445 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/roof-timing.ts",
+ "tighten": {
+  "lead": 0.06,
+  "tail": 0.25,
+  "max_gap": 1.0,
+  "keep_gap": 0.75,
+  "thresh": -42
+ },
+ "clips": [
+  {
+   "id": "n01",
+   "src": "n01a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Most kids spent Christmas Eve",
+    "hoping Santa would come.",
+    "In my hometown,",
+    "we prayed he wouldn't."
+   ]
+  },
+  {
+   "id": "n02",
+   "src": "n02b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Every December, my father would hang Christmas lights,",
+    "decorate the tree, and buy presents.",
+    "We celebrated just like everyone else."
+   ]
+  },
+  {
+   "id": "n03",
+   "src": "n03b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "But on Christmas Eve,",
+    "everything changed."
+   ]
+  },
+  {
+   "id": "n04",
+   "src": "n04b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "At sundown, we turned off the lights,",
+    "covered the windows,",
+    "and kept the fireplace burning until morning."
+   ]
+  },
+  {
+   "id": "n05",
+   "src": "n05b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father never told me why."
+   ]
+  },
+  {
+   "id": "n06",
+   "src": "n06a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I left that town when I was eighteen.",
+    "Twelve years later,",
+    "I finally returned home for Christmas."
+   ]
+  },
+  {
+   "id": "n07",
+   "src": "n07c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father had called me the week before.",
+    "He said he wasn't feeling well",
+    "and wanted me home."
+   ]
+  },
+  {
+   "id": "n08",
+   "src": "n08b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "But when I arrived,",
+    "he looked terrified."
+   ]
+  },
+  {
+   "id": "f01",
+   "src": "f01b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "What are you doing here?"
+   ]
+  },
+  {
+   "id": "p01",
+   "src": "p01b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "Dad, you called me."
+   ]
+  },
+  {
+   "id": "f02",
+   "src": "f02a.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "I haven't called you in months."
+   ]
+  },
+  {
+   "id": "n09",
+   "src": "n09d.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "That evening,",
+    "every house on the street went dark."
+   ]
+  },
+  {
+   "id": "n10",
+   "src": "n10a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Then came the footsteps."
+   ]
+  },
+  {
+   "id": "n11",
+   "src": "n11d.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "They were heavy enough",
+    "to make the pictures on our walls shake."
+   ]
+  },
+  {
+   "id": "n12",
+   "src": "n12c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I pulled back the curtain."
+   ]
+  },
+  {
+   "id": "n13",
+   "src": "n13d.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Something wearing a red coat",
+    "was crawling across the neighbor's roof."
+   ]
+  },
+  {
+   "id": "n14",
+   "src": "n14b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Its limbs were impossibly long.",
+    "Its fingers wrapped around the chimney.",
+    "A filthy white beard hung",
+    "from its nearly featureless face."
+   ]
+  },
+  {
+   "id": "n15",
+   "src": "n15c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father dragged me away from the window."
+   ]
+  },
+  {
+   "id": "f03",
+   "src": "f03b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "Please tell me it didn't see you."
+   ]
+  },
+  {
+   "id": "n16",
+   "src": "n16c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Before I could answer,",
+    "the footsteps stopped directly above us."
+   ]
+  },
+  {
+   "id": "n17",
+   "src": "n17b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "A voice echoed down the chimney."
+   ]
+  },
+  {
+   "id": "s01",
+   "src": "s01b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=110,lowpass=f=4200,aecho=0.8:0.75:38|76|130:0.32|0.2|0.12",
+   "phrases": [
+    "You've grown."
+   ]
+  },
+  {
+   "id": "n18",
+   "src": "n18b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father began to cry."
+   ]
+  },
+  {
+   "id": "p02",
+   "src": "p02b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "Dad...",
+    "how does it know me?"
+   ]
+  },
+  {
+   "id": "f04",
+   "src": "f04b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "When you were six,",
+    "you opened a present it left outside.",
+    "You don't remember, do you?"
+   ]
+  },
+  {
+   "id": "n19",
+   "src": "n19c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "He led me into the basement."
+   ]
+  },
+  {
+   "id": "n20",
+   "src": "n20a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Inside were dozens of boxes,",
+    "each marked with a different year."
+   ]
+  },
+  {
+   "id": "n21",
+   "src": "n21b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "He opened one.",
+    "Inside was a child's red coat."
+   ]
+  },
+  {
+   "id": "n22",
+   "src": "n22a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Then another.",
+    "Slightly larger."
+   ]
+  },
+  {
+   "id": "n23",
+   "src": "n23b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Every year,",
+    "the coats had grown with me."
+   ]
+  },
+  {
+   "id": "f05",
+   "src": "f05b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "Even after you left,",
+    "the presents kept coming."
+   ]
+  },
+  {
+   "id": "n24",
+   "src": "n24b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Upstairs,",
+    "the fireplace suddenly went out."
+   ]
+  },
+  {
+   "id": "n25",
+   "src": "n25d.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Something dropped down the chimney."
+   ]
+  },
+  {
+   "id": "n26",
+   "src": "n26b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "A final present."
+   ]
+  },
+  {
+   "id": "n27",
+   "src": "n27d.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My name was written",
+    "on the wrapping paper."
+   ]
+  },
+  {
+   "id": "n28",
+   "src": "n28b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My father fell to his knees."
+   ]
+  },
+  {
+   "id": "f06",
+   "src": "f06a.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,aecho=0.85:0.55:28|47:0.16|0.1",
+   "phrases": [
+    "Please.",
+    "He's my only son."
+   ]
+  },
+  {
+   "id": "s02",
+   "src": "s02b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=110,lowpass=f=4200,aecho=0.8:0.75:38|76|130:0.32|0.2|0.12",
+   "phrases": [
+    "And I've waited long enough."
+   ]
+  },
+  {
+   "id": "n29",
+   "src": "n29c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I don't remember",
+    "opening that last present."
+   ]
+  },
+  {
+   "id": "n30",
+   "src": "n30a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I only remember",
+    "waking up on a rooftop."
+   ]
+  },
+  {
+   "id": "n31",
+   "src": "n31b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "My fingers were impossibly long.",
+    "A heavy red coat hung from my shoulders."
+   ]
+  },
+  {
+   "id": "n32",
+   "src": "n32b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Below me,",
+    "hundreds of houses stood in darkness."
+   ]
+  },
+  {
+   "id": "n33",
+   "src": "n33b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "And somehow..."
+   ]
+  },
+  {
+   "id": "n34",
+   "src": "n34c.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I knew exactly",
+    "which children were still awake."
+   ]
+  }
+ ]
+}

@@ -83,6 +83,18 @@ export interface SnowTownParams {
   curtains?: (f: number) => number;
   /** Light ids for interior glows. */
   fireLight?: string;
+  /** Opt-in (007): decorative lights per owner, 0 = off. ids: house index 0..10, 100 hero house exterior, 101 hero interior (tree, mantel), 200 street lamps (dim factor). */
+  lightsOn?: (f: number, id: number) => number;
+  /** Opt-in (007): living-room curtains per side (-1 left, 1 right): 1 open as before, -1.06 fully drawn. */
+  livingCurtains?: (f: number, side: -1 | 1) => number;
+  /** Opt-in (007): hero front door swing 0 closed .. 1 open (inward). */
+  frontDoor?: (f: number) => number;
+  /** Opt-in (007): tremor 0..1 (heavy steps above): wall photos, stockings and mantel things rattle. */
+  quake?: (f: number) => number;
+  /** Opt-in (007): hero fireplace fire level 0..1 (0 = out). */
+  fire?: (f: number) => number;
+  /** Opt-in (007): extra scene content rendered inside the town (props, creature, basement). */
+  extra?: React.ComponentType;
   treeLight?: string;
 }
 
@@ -252,8 +264,9 @@ const Roof: React.FC<{cx: number; cz: number; w: number; d: number; base: number
 };
 
 /** Sagging string of Christmas bulbs between points (twinkling). */
-const LightString: React.FC<{pts: Vec3[]; sag?: number; palette?: 'multi' | 'warm' | 'blue'; seed?: number; width?: number}> = ({pts, sag = 0.18, palette = 'multi', seed = 0, width = 0.14}) => {
+const LightString: React.FC<{pts: Vec3[]; sag?: number; palette?: 'multi' | 'warm' | 'blue'; seed?: number; width?: number; lid?: number}> = ({pts, sag = 0.18, palette = 'multi', seed = 0, width = 0.14, lid}) => {
   const {t, frame, p} = useT();
+  const on = lid !== undefined && p.lightsOn ? p.lightsOn(frame, lid) : 1;
   const sw = (p.swing?.(frame) ?? 0) * D2R;
   const geo = useMemo(() => {
     const pos: number[] = [], uv: number[] = [];
@@ -281,14 +294,15 @@ const LightString: React.FC<{pts: Vec3[]; sag?: number; palette?: 'multi' | 'war
   }, [JSON.stringify(pts), sag, width]);
   const m = usePS1Material({map: ST.bulbs(palette), transparent: true, additive: true, emissive: 1, flat: true, fog: 0.3, side: THREE.DoubleSide, depthWrite: false}, [palette]);
   const tw = 0.75 + 0.25 * Math.sin(t * 2.1 + seed * 1.7) * Math.sin(t * 0.7 + seed);
-  m.uniforms.uColor.value.setScalar(1.25 * tw);
+  m.uniforms.uColor.value.setScalar(1.25 * tw * on);
+  if (on <= 0.01) return null;
   // Strings swing slightly with the tilt (hung things follow gravity).
   return <mesh geometry={geo} material={m} renderOrder={5} rotation={[0, 0, sw * 0.05]} />;
 };
 
 // ---------------------------------------------------------------- small props
 
-const Pine: React.FC<{x: number; z: number; s?: number; snow?: boolean; lights?: boolean; seed?: number}> = ({x, z, s = 1, snow = true, lights, seed = 0}) => {
+const Pine: React.FC<{x: number; z: number; s?: number; snow?: boolean; lights?: boolean; seed?: number; lid?: number}> = ({x, z, s = 1, snow = true, lights, seed = 0, lid}) => {
   const m = usePS1Material({map: ST.pine(), repeat: [2, 1]});
   const sm = usePS1Material({map: ST.snow('#dfe6f0')});
   const tm = usePS1Material({color: '#3a2a1e'});
@@ -315,7 +329,7 @@ const Pine: React.FC<{x: number; z: number; s?: number; snow?: boolean; lights?:
           )}
         </group>
       ))}
-      {lights && <LightString pts={[[-1.6, 1.3, 0.6], [0, 2.4, 1.3], [1.3, 3.2, 0.4], [0.2, 4.0, -0.8], [-0.7, 4.6, 0.3]]} sag={0} palette="multi" seed={seed} width={0.22} />}
+      {lights && <LightString pts={[[-1.6, 1.3, 0.6], [0, 2.4, 1.3], [1.3, 3.2, 0.4], [0.2, 4.0, -0.8], [-0.7, 4.6, 0.3]]} sag={0} palette="multi" seed={seed} width={0.22} lid={lid} />}
     </group>
   );
 };
@@ -383,15 +397,19 @@ const Wreath: React.FC<{position: Vec3; rot?: number; s?: number}> = ({position,
   </group>
 );
 
-const StreetLamp: React.FC<{x: number; z: number; side: 1 | -1}> = ({x, z, side}) => (
+const StreetLamp: React.FC<{x: number; z: number; side: 1 | -1}> = ({x, z, side}) => {
+  const {p, frame} = useT();
+  const dim = p.lightsOn ? p.lightsOn(frame, 200) : 1;
+  return (
   <group position={[x, 0, z]}>
     <Block size={[0.16, 6, 0.16]} position={[0, 3, 0]} material={{color: '#3a3c40'}} />
     <Block size={[0.1, 0.1, 1.6]} position={[0, 5.9, -side * 0.8]} material={{color: '#3a3c40'}} />
-    <Block size={[0.4, 0.18, 0.7]} position={[0, 5.82, -side * 1.5]} material={{color: '#ffd89a', emissive: 1}} />
-    <Glow position={[0, 5.5, -side * 1.5]} size={4} color="#ffc070" level={0.5} />
-    <Glow position={[0, 5.6, -side * 1.5]} size={1.4} color="#fff0c0" level={0.8} />
+    <Block size={[0.4, 0.18, 0.7]} position={[0, 5.82, -side * 1.5]} material={{color: dim >= 0.999 ? '#ffd89a' : '#' + new THREE.Color('#ffd89a').multiplyScalar(Math.round(dim * 20) / 20).getHexString(), emissive: 1}} />
+    <Glow position={[0, 5.5, -side * 1.5]} size={4} color="#ffc070" level={0.5 * dim} />
+    <Glow position={[0, 5.6, -side * 1.5]} size={1.4} color="#fff0c0" level={0.8 * dim} />
   </group>
-);
+  );
+};
 
 const PowerPole: React.FC<{x: number; z: number}> = ({x, z}) => (
   <group position={[x, 0, z]}>
@@ -431,7 +449,7 @@ const Prints: React.FC<{a: [number, number]; b: [number, number]}> = ({a, b}) =>
 // ---------------------------------------------------------------- vehicles (1990s)
 
 type CarKind = 'truck' | 'sedan' | 'wagon' | 'van';
-const Car: React.FC<{x: number; z: number; rot: number; kind: CarKind; color: string; slideK?: number; lights?: boolean; cap?: number}> = ({x, z, rot, kind, color, slideK = 1, lights, cap = 1e9}) => {
+export const Car: React.FC<{x: number; z: number; rot: number; kind: CarKind; color: string; slideK?: number; lights?: boolean; cap?: number}> = ({x, z, rot, kind, color, slideK = 1, lights, cap = 1e9}) => {
   const {p, frame} = useT();
   const sl = Math.min((p.slide?.(frame) ?? 0) * slideK, cap);
   const spin = sl * 0.05 * (slideK > 1 ? 1 : -1);
@@ -529,9 +547,10 @@ const WindowLit: React.FC<{position: Vec3; rot: number; w: number; h: number; se
 };
 
 /** A shallow lit room behind a real window opening (so tiny townspeople can be seen inside). */
-const DioramaRoom: React.FC<{x: number; z: number; facing: 1 | -1; seed: number}> = ({x, z, facing, seed}) => {
+const DioramaRoom: React.FC<{x: number; z: number; facing: 1 | -1; seed: number; on?: number}> = ({x, z, facing, seed, on = 1}) => {
   const depth = 3.2;
-  const wallM = {map: ST.wallpaper(['#d8c098', '#c8a888', '#b8c0a0', '#d8b8a0'][seed % 4], '#8a4a3a'), emissive: 0.55};
+  const e = (v: number) => (on >= 1 ? v : v * 0.08);
+  const wallM = {map: ST.wallpaper(['#d8c098', '#c8a888', '#b8c0a0', '#d8b8a0'][seed % 4], '#8a4a3a'), emissive: e(0.55)};
   const fz = z - facing * 0.15;
   const back = z - facing * depth;
   const cz = (fz + back) / 2;
@@ -540,24 +559,25 @@ const DioramaRoom: React.FC<{x: number; z: number; facing: 1 | -1; seed: number}
       <Panel size={[3.6, 2.5]} position={[x, 1.25, back]} rotation={[0, facing > 0 ? 0 : Math.PI, 0]} tile={[1.5, 1.5]} material={wallM} />
       <Panel size={[depth, 2.5]} position={[x - 1.8, 1.25, cz]} rotation={[0, Math.PI / 2, 0]} tile={[1.5, 1.5]} material={wallM} />
       <Panel size={[depth, 2.5]} position={[x + 1.8, 1.25, cz]} rotation={[0, -Math.PI / 2, 0]} tile={[1.5, 1.5]} material={wallM} />
-      <Panel size={[3.6, depth]} position={[x, 0.01, cz]} rotation={[-Math.PI / 2, 0, 0]} tile={[1, 1]} material={{map: ST.wood('#6a4a30'), emissive: 0.4}} />
-      <Panel size={[3.6, depth]} position={[x, 2.5, cz]} rotation={[Math.PI / 2, 0, 0]} material={{color: '#e8dcc0', emissive: 0.6}} />
+      <Panel size={[3.6, depth]} position={[x, 0.01, cz]} rotation={[-Math.PI / 2, 0, 0]} tile={[1, 1]} material={{map: ST.wood('#6a4a30'), emissive: e(0.4)}} />
+      <Panel size={[3.6, depth]} position={[x, 2.5, cz]} rotation={[Math.PI / 2, 0, 0]} material={{color: '#e8dcc0', emissive: e(0.6)}} />
       {/* small tree and table */}
       <group position={[x + 1.1, 0, back + facing * 0.7]}>
         <mesh position={[0, 0.95, 0]}>
           <coneGeometry args={[0.55, 1.6, 7]} />
-          <Mat o={{map: ST.xmasTree(), emissive: 0.6}} />
+          <Mat o={{map: ST.xmasTree(), emissive: e(0.6)}} />
         </mesh>
       </group>
-      <Block size={[1.2, 0.08, 0.8]} position={[x - 0.6, 0.72, cz]} material={{color: '#5a3a24', emissive: 0.3}} />
-      <Block size={[1.0, 0.03, 0.6]} position={[x - 0.6, 0.77, cz]} material={{color: '#e8e0d0', emissive: 0.5}} />
-      <Panel size={[0.5, 0.4]} position={[x - 0.6, 1.6, back + facing * 0.02]} rotation={[0, facing > 0 ? 0 : Math.PI, 0]} tile={[0.5, 0.4]} material={{map: ST.photo(seed + 3), emissive: 0.5}} />
+      <Block size={[1.2, 0.08, 0.8]} position={[x - 0.6, 0.72, cz]} material={{color: '#5a3a24', emissive: e(0.3)}} />
+      <Block size={[1.0, 0.03, 0.6]} position={[x - 0.6, 0.77, cz]} material={{color: '#e8e0d0', emissive: e(0.5)}} />
+      <Panel size={[0.5, 0.4]} position={[x - 0.6, 1.6, back + facing * 0.02]} rotation={[0, facing > 0 ? 0 : Math.PI, 0]} tile={[0.5, 0.4]} material={{map: ST.photo(seed + 3), emissive: e(0.5)}} />
     </group>
   );
 };
 
 const House: React.FC<{h: HouseDef; seed: number}> = ({h, seed}) => {
-  const {mini} = useT();
+  const {mini, p, frame} = useT();
+  const on = p.lightsOn ? p.lightsOn(frame, seed) : 1;
   const H = h.storeys === 2 ? 5.6 : 3.0;
   const rise = h.storeys === 2 ? 2.8 : 2.4;
   const cz = h.z - (h.facing * h.d) / 2;
@@ -581,7 +601,7 @@ const House: React.FC<{h: HouseDef; seed: number}> = ({h, seed}) => {
       <Panel size={[h.d, H]} position={[h.x - h.w / 2, H / 2, cz]} rotation={[0, -Math.PI / 2, 0]} tile={[2, 2]} material={mat} />
       <Panel size={[h.d, H]} position={[h.x + h.w / 2, H / 2, cz]} rotation={[0, Math.PI / 2, 0]} tile={[2, 2]} material={mat} />
       <Roof cx={h.x} cz={cz} w={h.w} d={h.d} base={H} rise={rise} along="x" gable={h.brick ? '#d8d4c4' : h.siding} />
-      {dio && <DioramaRoom x={h.x} z={h.z} facing={h.facing} seed={seed} />}
+      {dio && <DioramaRoom key={on >= 1 ? 'on' : 'off'} x={h.x} z={h.z} facing={h.facing} seed={seed} on={on} />}
       {dio && <Panel size={[2.6, 1.35]} position={[h.x, 1.475, h.z + h.facing * 0.02]} rotation={[0, rot, 0]} material={{color: '#a8c0e0', transparent: true, opacity: 0.12, emissive: 0.4, depthWrite: false}} />}
       {/* door */}
       <group position={[doorX, 0, front]} rotation={[0, rot, 0]}>
@@ -589,8 +609,8 @@ const House: React.FC<{h: HouseDef; seed: number}> = ({h, seed}) => {
         <Block size={[1.2, 0.12, 0.14]} position={[0, 2.16, 0.05]} material={{color: '#e8e4da'}} />
         <Wreath position={[0, 1.55, 0.12]} />
         <Block size={[1.6, 0.25, 1.0]} position={[0, 0.12, 0.55]} material={{map: ST.snow('#d0d8e4')}} />
-        <Block size={[0.14, 0.2, 0.14]} position={[0.75, 1.9, 0.1]} material={{color: '#fff0c0', emissive: 1}} />
-        {!mini && <Glow position={[0.75, 1.9, 0.3]} size={1.4} color="#ffd890" level={0.5} />}
+        <Block size={[0.14, 0.2, 0.14]} position={[0.75, 1.9, 0.1]} material={{color: on > 0.5 ? '#fff0c0' : '#5a5448', emissive: on > 0.5 ? 1 : 0.1}} />
+        {!mini && on > 0.01 && <Glow position={[0.75, 1.9, 0.3]} size={1.4} color="#ffd890" level={0.5 * on} />}
       </group>
       {/* windows */}
       {winRows.map((y, r) =>
@@ -599,7 +619,7 @@ const House: React.FC<{h: HouseDef; seed: number}> = ({h, seed}) => {
           // Ground floor of a diorama house: the right-hand window gives way to the door.
           if (dio && r === 0 && k === 1) return null;
           // Single-storey houses with a centred door keep both windows clear of it.
-          return <WindowLit key={`${r}${wx}`} position={[h.x + wx * h.facing, y, front + h.facing * 0.01]} rot={rot} w={1.3} h={1.4} seed={seed * 4 + i} lit={h.lit?.includes(i) ?? false} shutters={h.shutters} />;
+          return <WindowLit key={`${r}${wx}`} position={[h.x + wx * h.facing, y, front + h.facing * 0.01]} rot={rot} w={1.3} h={1.4} seed={seed * 4 + i} lit={(h.lit?.includes(i) ?? false) && on > 0.5} shutters={h.shutters} />;
         }),
       )}
       {/* eave lights */}
@@ -612,13 +632,14 @@ const House: React.FC<{h: HouseDef; seed: number}> = ({h, seed}) => {
           sag={0.12}
           palette={h.lights}
           seed={seed}
+          lid={seed}
         />
       )}
       {h.chimney && <Block size={[0.9, 3, 0.9]} position={[h.x + h.w / 2 - 1.5, H + rise * 0.6, cz - h.facing * 1]} material={{map: ST.brick('#7a3a2c')}} />}
       {/* front walk */}
       <Panel size={[1.2, Math.abs(h.z) - 5.5]} position={[doorX, 0.025, (h.z + Math.sign(h.z) * 5.5) / 2]} rotation={[-Math.PI / 2, 0, 0]} tile={[1, 1]} material={{map: ST.sidewalk()}} />
       <Mailbox x={h.x - h.w / 2 + 0.6} z={Math.sign(h.z) * 5.9} rot={h.facing > 0 ? 0 : Math.PI} color={['#2a3a5a', '#1e1e1e', '#6a2a22', '#3a5a3a'][seed % 4]} />
-      <Pine x={h.x - h.w / 2 - 1.6} z={h.z + h.facing * 1.6} s={0.75 + hash(seed) * 0.35} seed={seed} lights={seed % 3 === 0} />
+      <Pine x={h.x - h.w / 2 - 1.6} z={h.z + h.facing * 1.6} s={0.75 + hash(seed) * 0.35} seed={seed} lights={seed % 3 === 0} lid={seed} />
       {seed % 4 === 1 && <Snowman x={h.x + h.w / 2 - 1.5} z={h.z + h.facing * 2.8} rot={h.facing > 0 ? 0.3 : Math.PI + 0.3} />}
       {seed % 4 === 2 && (
         <>
@@ -749,6 +770,7 @@ const HeroHouse: React.FC = () => {
   ];
   // Fire flicker frames.
   const fseed = Math.floor(t * 9) % 4;
+  const heroOn = p.lightsOn ? p.lightsOn(frame, 100) : 1;
   return (
     <group>
       {/* exterior shell (always: also seen from inside as the outer walls' inner faces) */}
@@ -765,19 +787,29 @@ const HeroHouse: React.FC = () => {
           {[[LW.x - LW.w / 2 - 0.3, 1.48, 1.5], [LW.x + LW.w / 2 + 0.3, 1.48, 1.5], [BW.window - 0.95, 4.37, 1.3], [BW.window + 0.95, 4.37, 1.3], [-3.9, 4.37, 1.3], [-2.1, 4.37, 1.3]].map(([sx, sy, sh], i) => (
             <Block key={i} size={[0.34, sh, 0.05]} position={[sx, sy, z1 + 0.13]} material={{color: '#24402e'}} />
           ))}
-          <Block size={[1.0, 2.1, 0.06]} position={[SG.door.x, 1.05, z1 + 0.06]} material={{color: '#8a1e1a'}} />
-          <Wreath position={[SG.door.x, 1.55, z1 + 0.14]} />
+          {p.frontDoor && p.frontDoor(frame) > 0.001 ? (
+            <group position={[SG.door.x - SG.door.w / 2 + 0.03, 0, z1 + 0.06]} rotation={[0, p.frontDoor(frame) * 1.45, 0]}>
+              <Block size={[1.0, 2.1, 0.06]} position={[0.5, 1.05, 0]} material={{color: '#8a1e1a'}} />
+              <Wreath position={[0.5, 1.55, 0.08]} />
+              <Block size={[0.06, 0.06, 0.08]} position={[0.88, 1.0, -0.06]} material={{color: '#b8a060'}} />
+            </group>
+          ) : (
+            <>
+              <Block size={[1.0, 2.1, 0.06]} position={[SG.door.x, 1.05, z1 + 0.06]} material={{color: '#8a1e1a'}} />
+              <Wreath position={[SG.door.x, 1.55, z1 + 0.14]} />
+            </>
+          )}
           <Block size={[2.0, 0.3, 1.4]} position={[SG.door.x, 0.15, z1 + 0.8]} material={{map: ST.snow('#d0d8e4')}} />
           <Block size={[2.4, 0.12, 1.6]} position={[SG.door.x, 2.65, z1 + 0.8]} material={{color: '#e8e4da'}} />
-          <Block size={[0.14, 0.2, 0.14]} position={[SG.door.x + 0.8, 1.95, z1 + 0.12]} material={{color: '#fff0c0', emissive: 1}} />
-          {!mini && <Glow position={[SG.door.x + 0.8, 1.95, z1 + 0.35]} size={1.6} color="#ffd890" level={0.55} />}
-          <LightString pts={[[x0 - 0.45, top - 0.05, z1 + 0.5], [x1 + 0.45, top - 0.05, z1 + 0.5]]} sag={0.1} palette="multi" seed={1} />
-          <LightString pts={[[x0 - 0.3, 0.4, z1 + 0.6], [-2.8, 0.55, z1 + 0.7], [-0.2, 0.4, z1 + 0.6]]} sag={0.05} palette="multi" seed={2} />
+          <Block size={[0.14, 0.2, 0.14]} position={[SG.door.x + 0.8, 1.95, z1 + 0.12]} material={{color: heroOn > 0.5 ? '#fff0c0' : '#5a5448', emissive: heroOn > 0.5 ? 1 : 0.1}} />
+          {!mini && heroOn > 0.01 && <Glow position={[SG.door.x + 0.8, 1.95, z1 + 0.35]} size={1.6} color="#ffd890" level={0.55 * heroOn} />}
+          <LightString pts={[[x0 - 0.45, top - 0.05, z1 + 0.5], [x1 + 0.45, top - 0.05, z1 + 0.5]]} sag={0.1} palette="multi" seed={1} lid={100} />
+          <LightString pts={[[x0 - 0.3, 0.4, z1 + 0.6], [-2.8, 0.55, z1 + 0.7], [-0.2, 0.4, z1 + 0.6]]} sag={0.05} palette="multi" seed={2} lid={100} />
           {/* front walk, driveway */}
           <Panel size={[1.2, 3.9]} position={[SG.door.x, 0.025, -7.5]} rotation={[-Math.PI / 2, 0, 0]} tile={[1, 1]} material={{map: ST.sidewalk()}} />
           <Panel size={[3.4, 5.9]} position={[7.6, 0.02, -6.5]} rotation={[-Math.PI / 2, 0, 0]} tile={[3, 3]} material={{map: ST.road()}} />
           <Mailbox x={5.6} z={-5.9} color="#24402e" />
-          <Pine x={-6.8} z={-8.2} s={0.95} seed={3} lights />
+          <Pine x={-6.8} z={-8.2} s={0.95} seed={3} lights lid={100} />
           <Prints a={[SG.door.x, -9.0]} b={[6.6, -7.0]} />
         </>
       )}
@@ -789,9 +821,9 @@ const HeroHouse: React.FC = () => {
       <Panel size={[1.3, BW.top - BW.sill]} position={[BW.window, (BW.sill + BW.top) / 2, z1]} material={{color: '#a8c0e0', transparent: true, opacity: 0.08, emissive: 0.5, depthWrite: false}} />
       <Panel size={[1.3, BW.top - BW.sill]} position={[BW.window, (BW.sill + BW.top) / 2, z1 - 0.04]} rotation={[0, Math.PI, 0]} tile={[1.3, BW.top - BW.sill]} material={{map: ST.frost(), transparent: true, emissive: 0.3, depthWrite: false}} />
       {/* sister's room window: lit warm (no interior) */}
-      <Panel size={[1.2, 1.25]} position={[-3, 4.375, z1 - 0.05]} tile={[1.2, 1.25]} material={{map: ST.windowLit(9), emissive: 0.9}} />
+      <Panel size={[1.2, 1.25]} position={[-3, 4.375, z1 - 0.05]} tile={[1.2, 1.25]} material={heroOn > 0.5 ? {map: ST.windowLit(9), emissive: 0.9} : {map: ST.windowDark(), emissive: 0.15}} />
       {/* kitchen window at the back: lit */}
-      <Panel size={[1.2, 1.0]} position={[-1.9, 1.5, z0 + 0.05]} rotation={[0, Math.PI, 0]} tile={[1.2, 1]} material={{map: ST.windowLit(6), emissive: 0.8}} />
+      <Panel size={[1.2, 1.0]} position={[-1.9, 1.5, z0 + 0.05]} rotation={[0, Math.PI, 0]} tile={[1.2, 1]} material={heroOn > 0.5 ? {map: ST.windowLit(6), emissive: 0.8} : {map: ST.windowDark(), emissive: 0.15}} />
       {int && (
         <group>
           {/* ---- ground floor ---- */}
@@ -815,8 +847,8 @@ const HeroHouse: React.FC = () => {
           <ChristmasTree slide={sl} tilt={tilt} />
           <Presents slide={sl} unwrap={p.unwrap?.(frame) ?? 0} />
           <LivingFurniture slide={sl} sw={sw} t={t} />
-          <Curtain x={LW.x - LW.w / 2 - 0.1} y0={LW.y0 - 0.2} y1={LW.y1 + 0.3} z={z1 - 0.15} open={1} side={-1} sw={sw} />
-          <Curtain x={LW.x + LW.w / 2 + 0.1} y0={LW.y0 - 0.2} y1={LW.y1 + 0.3} z={z1 - 0.15} open={1} side={1} sw={sw} />
+          <Curtain x={LW.x - LW.w / 2 - 0.1} y0={LW.y0 - 0.2} y1={LW.y1 + 0.3} z={z1 - 0.15} open={p.livingCurtains?.(frame, -1) ?? 1} side={-1} sw={sw} />
+          <Curtain x={LW.x + LW.w / 2 + 0.1} y0={LW.y0 - 0.2} y1={LW.y1 + 0.3} z={z1 - 0.15} open={p.livingCurtains?.(frame, 1) ?? 1} side={1} sw={sw} />
           <Stairs />
           {/* ---- upper floor ---- */}
           <Panel size={[6.25, 9]} position={[-1.875, fl2 + 0.005, -14]} rotation={[-Math.PI / 2, 0, 0]} tile={[1.2, 1.2]} material={{map: ST.carpet('#5a6a7a'), layer: 2}} />
@@ -857,8 +889,12 @@ const Baseboards: React.FC = () => (
 const Fireplace: React.FC<{fseed: number; sw: number}> = ({fseed, sw}) => {
   const [fx, , fz] = SG.fireplace;
   const {t} = useT();
+  const {p, frame} = useT();
+  const qk = p.quake ? p.quake(frame) : 0;
+  const jit = (k: number) => (qk > 0 ? qk * 0.012 * Math.sin(frame * 2.7 + k * 1.9) : 0);
   const fm = usePS1Material({map: ST.fire(fseed), transparent: true, additive: true, emissive: 1, flat: true, side: THREE.DoubleSide, depthWrite: false}, [fseed]);
-  const fl = 0.85 + 0.15 * noise1(t * 7);
+  const lvl = p.fire ? p.fire(frame) : 1;
+  const fl = (0.85 + 0.15 * noise1(t * 7)) * lvl;
   fm.uniforms.uColor.value.setScalar(fl);
   return (
     <group>
@@ -879,31 +915,32 @@ const Fireplace: React.FC<{fseed: number; sw: number}> = ({fseed, sw}) => {
       <Glow position={[fx + 0.9, 0.5, fz]} size={1.8} color="#ff9a40" level={0.45 * fl} />
       {/* garland with bulbs on the mantel */}
       <Block size={[0.14, 0.1, 2.3]} position={[fx + 0.82, 1.38, fz]} material={{map: ST.needles()}} />
-      <LightString pts={[[fx + 0.9, 1.36, fz - 1.1], [fx + 0.9, 1.36, fz + 1.1]]} sag={0.25} palette="multi" seed={11} width={0.08} />
+      <LightString pts={[[fx + 0.9, 1.36, fz - 1.1], [fx + 0.9, 1.36, fz + 1.1]]} sag={0.25} palette="multi" seed={11} width={0.08} lid={101} />
       {/* stockings (swing with the tilt) */}
       {[-0.75, -0.25, 0.25, 0.75].map((dz, i) => (
-        <group key={i} position={[fx + 0.88, 1.3, fz + dz]} rotation={[0, 0, sw * (1 + i * 0.1)]}>
+        <group key={i} position={[fx + 0.88, 1.3, fz + dz]} rotation={[jit(i + 7) * 6, 0, sw * (1 + i * 0.1) + jit(i) * 4]}>
           <Block size={[0.06, 0.36, 0.17]} position={[0, -0.24, 0]} material={{color: ['#b82a26', '#2a6a3a', '#b82a26', '#2a4a8a'][i]}} />
           <Block size={[0.07, 0.1, 0.19]} position={[0, -0.05, 0]} material={{color: '#f0ece4'}} />
           <Block size={[0.06, 0.12, 0.22]} position={[0, -0.44, 0.06]} material={{color: ['#b82a26', '#2a6a3a', '#b82a26', '#2a4a8a'][i]}} />
         </group>
       ))}
       {/* mantel decor: photos, candles, clock */}
-      <Panel size={[0.3, 0.24]} position={[fx + 0.62, 1.48, fz - 0.7]} rotation={[0, Math.PI / 2, 0]} tile={[0.3, 0.24]} material={{map: ST.photo(1)}} />
-      <Panel size={[0.26, 0.2]} position={[fx + 0.62, 1.46, fz + 0.75]} rotation={[0, Math.PI / 2, 0]} tile={[0.26, 0.2]} material={{map: ST.photo(2)}} />
+      <Panel size={[0.3, 0.24]} position={[fx + 0.62, 1.48 + Math.abs(jit(3)), fz - 0.7]} rotation={[0, Math.PI / 2, jit(4) * 3]} tile={[0.3, 0.24]} material={{map: ST.photo(1)}} />
+      <Panel size={[0.26, 0.2]} position={[fx + 0.62, 1.46 + Math.abs(jit(5)), fz + 0.75]} rotation={[0, Math.PI / 2, jit(6) * 3]} tile={[0.26, 0.2]} material={{map: ST.photo(2)}} />
       <Block size={[0.12, 0.3, 0.2]} position={[fx + 0.62, 1.5, fz]} material={{color: '#5a3a22'}} />
       <Block size={[0.04, 0.16, 0.04]} position={[fx + 0.66, 1.43, fz - 0.4]} material={{color: '#e8e0c8', emissive: 0.6}} />
       <Block size={[0.04, 0.16, 0.04]} position={[fx + 0.66, 1.43, fz + 0.4]} material={{color: '#e8e0c8', emissive: 0.6}} />
       {/* family photos on the wall */}
       {[[-10.35, 1.8, 0], [-10.35, 1.35, 1], [-13.55, 2.1, 3]].map(([z, y, s]) => (
-        <Panel key={`${z}${y}`} size={[0.4, 0.3]} position={[fx + 0.11, y, z]} rotation={[0, Math.PI / 2, 0]} tile={[0.4, 0.3]} material={{map: ST.photo(s + 4)}} />
+        <Panel key={`${z}${y}`} size={[0.4, 0.3]} position={[fx + 0.11, y + jit(z + y) * 0.5, z]} rotation={[0, Math.PI / 2, jit(z * 3 + y) * 5]} tile={[0.4, 0.3]} material={{map: ST.photo(s + 4)}} />
       ))}
     </group>
   );
 };
 
 const ChristmasTree: React.FC<{slide: number; tilt: number}> = ({slide, tilt}) => {
-  const {t} = useT();
+  const {t, p, frame} = useT();
+  const on = p.lightsOn ? p.lightsOn(frame, 101) : 1;
   const [tx, , tz] = SG.tree;
   const m = usePS1Material({map: ST.xmasTree(), repeat: [2, 1]});
   const tw = 0.7 + 0.3 * Math.sin(t * 1.7);
@@ -926,13 +963,13 @@ const ChristmasTree: React.FC<{slide: number; tilt: number}> = ({slide, tilt}) =
           <coneGeometry args={[r, h, 9]} />
         </mesh>
       ))}
-      <LightString pts={[[-0.8, 0.5, 0.35], [0.2, 0.75, 0.8], [0.75, 1.0, 0.1], [0.1, 1.25, -0.6], [-0.6, 1.5, 0.2], [0.1, 1.75, 0.55], [0.45, 2.0, -0.1], [-0.1, 2.25, -0.3], [0, 2.45, 0.2]]} sag={0} palette="multi" seed={4} width={0.1} />
+      <LightString pts={[[-0.8, 0.5, 0.35], [0.2, 0.75, 0.8], [0.75, 1.0, 0.1], [0.1, 1.25, -0.6], [-0.6, 1.5, 0.2], [0.1, 1.75, 0.55], [0.45, 2.0, -0.1], [-0.1, 2.25, -0.3], [0, 2.45, 0.2]]} sag={0} palette="multi" seed={4} width={0.1} lid={101} />
       <mesh position={[0, 2.62, 0]}>
         <octahedronGeometry args={[0.13, 0]} />
-        <Mat o={{color: '#ffe07a', emissive: 1}} />
+        <Mat o={{color: on > 0.5 ? '#ffe07a' : '#8a7a40', emissive: on > 0.5 ? 1 : 0.15}} />
       </mesh>
-      <Glow position={[0, 2.62, 0.1]} size={0.8 * tw + 0.3} color="#ffe08a" level={0.6} />
-      <Glow position={[0, 1.2, 0.4]} size={2.6} color="#ffb070" level={0.22 * tw} />
+      {on > 0.01 && <Glow position={[0, 2.62, 0.1]} size={0.8 * tw + 0.3} color="#ffe08a" level={0.6 * on} />}
+      {on > 0.01 && <Glow position={[0, 1.2, 0.4]} size={2.6} color="#ffb070" level={0.22 * tw * on} />}
     </group>
   );
 };
@@ -982,6 +1019,9 @@ const LivingFurniture: React.FC<{slide: number; sw: number; t: number}> = ({slid
   const [vx, , vz] = SG.tv;
   const plaid = {map: ST.plaid('#6a4a3a', '#2e3e34')};
   const tvSeed = Math.floor(t * 6) % 3;
+  const {p: prm, frame: fr} = useT();
+  const qk = prm.quake ? prm.quake(fr) : 0;
+  const jq = (k: number) => (qk > 0 ? qk * 0.012 * Math.sin(fr * 2.3 + k * 2.1) : 0);
   return (
     <group>
       {/* rug */}
@@ -996,9 +1036,9 @@ const LivingFurniture: React.FC<{slide: number; sw: number; t: number}> = ({slid
         <Block size={[0.9, 0.04, 0.6]} position={[0.5, 0.44, 0.05]} rotation={[0, 0.2, 0]} material={{map: ST.plaid('#2a4a2a', '#a83a30')}} />
       </group>
       {/* family photos above the couch */}
-      <Panel size={[0.5, 0.38]} position={[-1.9, 1.75, -14.4]} tile={[0.5, 0.38]} material={{map: ST.photo(7)}} />
-      <Panel size={[0.36, 0.48]} position={[-1.2, 1.8, -14.4]} tile={[0.36, 0.48]} material={{map: ST.photo(8)}} />
-      <Panel size={[0.5, 0.38]} position={[-0.5, 1.75, -14.4]} tile={[0.5, 0.38]} material={{map: ST.photo(9)}} />
+      <Panel size={[0.5, 0.38]} position={[-1.9, 1.75 + jq(1) * 0.5, -14.4]} rotation={[0, 0, jq(2) * 5]} tile={[0.5, 0.38]} material={{map: ST.photo(7)}} />
+      <Panel size={[0.36, 0.48]} position={[-1.2, 1.8 + jq(3) * 0.5, -14.4]} rotation={[0, 0, jq(4) * 5]} tile={[0.36, 0.48]} material={{map: ST.photo(8)}} />
+      <Panel size={[0.5, 0.38]} position={[-0.5, 1.75 + jq(5) * 0.5, -14.4]} rotation={[0, 0, jq(6) * 5]} tile={[0.5, 0.38]} material={{map: ST.photo(9)}} />
       {/* armchair (Dad) by the window, angled toward the room */}
       <group position={[ax - S(0.7, 0.45), 0, az]} rotation={[0, 2.5 + S(0.05, 0.2), 0]}>
         <Block size={[0.9, 0.42, 0.85]} position={[0, 0.21, 0]} material={{color: '#5a4a3a'}} />
@@ -1602,6 +1642,7 @@ export const SnowTown: React.FC<{params?: SnowTownParams}> = ({params = {}}) => 
       {show.includes('snow') && <Snowfall />}
       <Whiteout />
       {pose && <SnowGlobe pose={pose} ag={params.globe!.agitation(frame)} />}
+      {params.extra && <params.extra />}
     </Ctx.Provider>
   );
 };

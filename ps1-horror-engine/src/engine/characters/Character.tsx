@@ -6,6 +6,7 @@ import {useScene} from '../context';
 import {createPS1Material} from '../ps1/material';
 import {textures} from '../ps1/textures';
 import {PRINTS} from './prints';
+import {ST} from '../ps1/snowTextures';
 import type {CharacterProp, Vec3} from '../types';
 import type {Pose} from './pose';
 import {proportions} from './pose';
@@ -272,7 +273,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
   const parts = useMemo(() => {
     const mat = (map: THREE.Texture, color = '#ffffff') => createPS1Material(shared, {map, color});
     const skin = mat(textures.skin(def.skin));
-    const shirt = mat(def.knit ? textures.knit(def.shirt) : textures.cloth(def.shirt));
+    const shirt = mat(def.flannel ? ST.plaid(def.shirt, def.flannel) : def.knit ? textures.knit(def.shirt) : textures.cloth(def.shirt));
     const jacket = def.jacket ? mat(textures.cloth(def.jacket)) : shirt;
     const chestMat = def.chestPrint && PRINTS[def.chestPrint] ? mat(chestPrint(def.chestPrint, def.shirt)) : jacket;
     const pants = mat(textures.cloth(def.pants));

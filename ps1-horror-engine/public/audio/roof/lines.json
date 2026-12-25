@@ -1,0 +1,1560 @@
+{
+ "lines": [
+  {
+   "id": "n01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[warmly] Most kids spent Christmas Eve hoping Santa would come. In my hometown, we prayed he wouldn't.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[warmly] Most kids spent Christmas Eve hoping Santa would come. In my hometown, we prayed he wouldn't.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n02a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Every December, my father would hang Christmas lights, decorate the tree, and buy presents. We celebrated just like everyone else.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n02b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Every December, my father would hang Christmas lights, decorate the tree, and buy presents. We celebrated just like everyone else.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n03a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "But on Christmas Eve, everything changed.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n03b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "But on Christmas Eve, everything changed.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n04a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "At sundown, we turned off the lights, covered the windows, and kept the fireplace burning until morning.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n04b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "At sundown, we turned off the lights, covered the windows, and kept the fireplace burning until morning.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n05a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly] My father never told me why.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n05b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly] My father never told me why.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n06a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I left that town when I was eighteen. Twelve years later, I finally returned home for Christmas.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n06b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I left that town when I was eighteen. Twelve years later, I finally returned home for Christmas.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n07a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father had called me the week before. He said he wasn't feeling well and wanted me home.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n07b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father had called me the week before. He said he wasn't feeling well and wanted me home.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n08a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "But when I arrived, he looked terrified.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n08b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "But when I arrived, he looked terrified.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f01a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[confused] What are you doing here?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f01b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[confused] What are you doing here?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[confused] Dad, you called me.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[confused] Dad, you called me.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f02a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[quietly, frightened] I haven't called you in months.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f02b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[quietly, frightened] I haven't called you in months.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n09a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "That evening, every house on the street went dark.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n09b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "That evening, every house on the street went dark.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n10a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Then came the footsteps.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n10b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Then came the footsteps.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n11a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "They were heavy enough to make the pictures on our walls shake.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n11b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "They were heavy enough to make the pictures on our walls shake.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n12a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I pulled back the curtain.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n12b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I pulled back the curtain.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n13a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[nervously] Something wearing a red coat was crawling across the neighbor's roof.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n13b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[nervously] Something wearing a red coat was crawling across the neighbor's roof.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n14a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Its limbs were impossibly long. Its fingers wrapped around the chimney. A filthy white beard hung from its nearly featureless face.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n14b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Its limbs were impossibly long. Its fingers wrapped around the chimney. A filthy white beard hung from its nearly featureless face.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n15a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father dragged me away from the window.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n15b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father dragged me away from the window.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f03a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[whispers] Please tell me it didn't see you.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f03b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[whispers] Please tell me it didn't see you.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n16a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Before I could answer, the footsteps stopped directly above us.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n16b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Before I could answer, the footsteps stopped directly above us.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n17a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "A voice echoed down the chimney.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n17b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "A voice echoed down the chimney.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s01a",
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "model": "eleven_v3",
+   "text": "[softly] You've grown.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s01b",
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "model": "eleven_v3",
+   "text": "[softly] You've grown.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n18a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father began to cry.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n18b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father began to cry.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p02a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[scared] Dad... how does it know me?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p02b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[scared] Dad... how does it know me?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f04a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[sadly] When you were six, you opened a present it left outside. You don't remember, do you?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f04b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[sadly] When you were six, you opened a present it left outside. You don't remember, do you?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n19a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "He led me into the basement.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n19b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "He led me into the basement.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n20a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Inside were dozens of boxes, each marked with a different year.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n20b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Inside were dozens of boxes, each marked with a different year.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n21a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "He opened one. Inside was a child's red coat.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n21b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "He opened one. Inside was a child's red coat.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n22a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Then another. Slightly larger.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n22b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Then another. Slightly larger.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n23a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Every year, the coats had grown with me.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n23b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Every year, the coats had grown with me.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f05a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[sadly] Even after you left, the presents kept coming.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f05b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[sadly] Even after you left, the presents kept coming.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n24a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Upstairs, the fireplace suddenly went out.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n24b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Upstairs, the fireplace suddenly went out.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n25a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Something dropped down the chimney.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n25b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Something dropped down the chimney.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n26a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "A final present.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n26b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "A final present.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n27a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My name was written on the wrapping paper.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n27b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My name was written on the wrapping paper.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n28a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father fell to his knees.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n28b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My father fell to his knees.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f06a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[crying] Please. He's my only son.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "f06b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[crying] Please. He's my only son.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s02a",
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "model": "eleven_v3",
+   "text": "[calmly] And I've waited long enough.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s02b",
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "model": "eleven_v3",
+   "text": "[calmly] And I've waited long enough.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n29a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly] I don't remember opening that last present.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n29b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly] I don't remember opening that last present.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n30a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I only remember waking up on a rooftop.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n30b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I only remember waking up on a rooftop.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n31a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My fingers were impossibly long. A heavy red coat hung from my shoulders.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n31b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "My fingers were impossibly long. A heavy red coat hung from my shoulders.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n32a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Below me, hundreds of houses stood in darkness.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n32b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Below me, hundreds of houses stood in darkness.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n33a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "And somehow...",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n33b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "And somehow...",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n34a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I knew exactly which children were still awake.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n34b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I knew exactly which children were still awake.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n07c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] My father had called me the week before. He said he wasn't feeling well... and wanted me home.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n07d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] My father had called me the week before. He said he wasn't feeling well... and wanted me home.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n09c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] That evening... every house on the street went dark.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n09d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] That evening... every house on the street went dark.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n11c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] They were heavy enough... to make the pictures on our walls shake.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n11d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] They were heavy enough... to make the pictures on our walls shake.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n12c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] I pulled back... the curtain.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n12d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] I pulled back... the curtain.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n13c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[nervously, slowly] Something wearing a red coat... was crawling across the neighbor's roof.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n13d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[nervously, slowly] Something wearing a red coat... was crawling across the neighbor's roof.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n15c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] My father dragged me away from the window.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n15d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] My father dragged me away from the window.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n16c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] Before I could answer... the footsteps stopped. Directly above us.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n16d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] Before I could answer... the footsteps stopped. Directly above us.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n17c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] A voice echoed down the chimney.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n17d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] A voice echoed down the chimney.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n19c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] He led me into the basement.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n19d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] He led me into the basement.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n25c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] Something dropped... down the chimney.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n25d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] Something dropped... down the chimney.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n27c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] My name... was written on the wrapping paper.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n27d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[slowly] My name... was written on the wrapping paper.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n29c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[distant, slowly] I don't remember opening that last present.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n29d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[distant, slowly] I don't remember opening that last present.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n34c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly, slowly] I knew exactly which children... were still awake.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "n34d",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly, slowly] I knew exactly which children... were still awake.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "id": "x-crunch",
+   "prompt": "A few slow footsteps crunching in fresh snow, quiet winter night, close",
+   "seconds": 3,
+   "influence": 0.5
+  },
+  {
+   "id": "x-curtain",
+   "prompt": "Heavy fabric curtain drawn closed along a metal rail with rings, indoors, close",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-log",
+   "prompt": "A log placed onto a burning fireplace, wood knock and crackle, indoors",
+   "seconds": 2.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-creak",
+   "prompt": "A single slow creak of an old wooden ceiling beam above, quiet house at night",
+   "seconds": 2.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-car",
+   "prompt": "An old sedan driving slowly along a snowy residential street at night, tires on packed snow, slowing down and coming to a stop, engine idling then switched off",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-cardoor",
+   "prompt": "Car door opening and closing on a cold winter night, outdoors",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-steps-snow",
+   "prompt": "Steady walking footsteps on packed snow, outdoors, winter night, close",
+   "seconds": 6,
+   "influence": 0.5
+  },
+  {
+   "id": "x-door",
+   "prompt": "Old wooden front door slowly unlocked and opened, hinge creak, winter wind outside",
+   "seconds": 2.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-clunk",
+   "prompt": "Distant muffled click of a light switch and an electric hum cutting out, heard from outside",
+   "seconds": 1,
+   "influence": 0.5
+  },
+  {
+   "id": "x-room-night",
+   "prompt": "Quiet room tone in a dark house at night, faint low hum, distant winter wind outside, very subtle",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-step-a",
+   "prompt": "One enormous heavy footstep on a roof directly above, deep muffled thud through the ceiling, timber creaks under the weight",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-step-b",
+   "prompt": "A single huge heavy thud of something walking on the roof above a house, wood frame strains, muffled through the ceiling",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-rattle",
+   "prompt": "Picture frames and glass ornaments briefly rattling against a wall from a heavy vibration",
+   "seconds": 1.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-groan",
+   "prompt": "Old wooden house frame groaning under an immense weight on the roof, long slow structural creak",
+   "seconds": 4,
+   "influence": 0.5
+  },
+  {
+   "id": "x-floor",
+   "prompt": "Old floorboard creaking under a slow footstep, indoors",
+   "seconds": 1.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-roof-far",
+   "prompt": "Distant heavy thump on a snow covered roof across the street, heard muffled through a window",
+   "seconds": 1.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-grip",
+   "prompt": "Bricks scraping and snow sliding off as something heavy grabs a brick chimney",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-chimney-air",
+   "prompt": "Low hollow wind moaning softly through a chimney flue, dark and close",
+   "seconds": 8,
+   "influence": 0.5
+  },
+  {
+   "id": "x-stairs-wood",
+   "prompt": "Two people slowly walking down old creaking wooden basement stairs",
+   "seconds": 4,
+   "influence": 0.5
+  },
+  {
+   "id": "x-basement",
+   "prompt": "Basement ambience, low furnace hum, faint pipe tick, distant water drip",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-bulb",
+   "prompt": "Faint electrical buzz of a single bare incandescent light bulb in a quiet room",
+   "seconds": 5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-cardboard",
+   "prompt": "Old cardboard box flaps being opened slowly, close",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-fabric",
+   "prompt": "A heavy wool coat lifted out of a cardboard box, fabric rustle, close",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-fire-out",
+   "prompt": "A fireplace fire suddenly snuffed out by a downdraft, short whoosh then hissing embers",
+   "seconds": 2.5,
+   "influence": 0.5
+  },
+  {
+   "id": "x-soot",
+   "prompt": "Soot and small debris rattling down inside a brick chimney",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-drop",
+   "prompt": "A wrapped box falls down a chimney and lands in a fireplace with a heavy thud and a puff of ash",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-knees",
+   "prompt": "A person dropping heavily to their knees on a wooden floor",
+   "seconds": 1.2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-scrape",
+   "prompt": "Long fingernails slowly scraping across brick, close, dry",
+   "seconds": 3,
+   "influence": 0.5
+  },
+  {
+   "id": "x-ribbon",
+   "prompt": "A ribbon being untied and wrapping paper rustling, close, quiet",
+   "seconds": 2,
+   "influence": 0.5
+  },
+  {
+   "id": "x-wind-high",
+   "prompt": "Cold steady wind high on a rooftop at night, light snow, open and lonely",
+   "seconds": 10,
+   "influence": 0.5
+  },
+  {
+   "id": "x-coat",
+   "prompt": "Heavy coat fabric shifting on someone's shoulders, close",
+   "seconds": 2,
+   "influence": 0.5
+  }
+ ]
+}
