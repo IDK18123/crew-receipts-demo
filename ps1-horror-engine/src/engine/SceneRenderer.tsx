@@ -124,6 +124,8 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
   shared.uDepth.value = look.colorDepth;
   shared.uExposure.value = look.exposure;
   shared.uGamma.value = look.gamma;
+  shared.uSat.value = spec.look?.saturation ?? 1;
+  shared.uTint.value.set(spec.look?.tint ?? '#ffffff');
   shared.uTime.value = frame % 97;
 
   const runtime: SceneRuntime = {

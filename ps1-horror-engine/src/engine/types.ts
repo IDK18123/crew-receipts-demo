@@ -234,6 +234,10 @@ export interface LookSpec {
   gamma?: number;
   vignette?: number;
   grain?: number;
+  /** Opt-in grade: 1 = untouched, 0 = greyscale. */
+  saturation?: number;
+  /** Opt-in multiplicative tint (CSS colour), applied after saturation. */
+  tint?: string;
   /** Fade from / to black, frames. */
   fadeIn?: number;
   fadeOut?: number;

@@ -63,6 +63,11 @@ export interface SnowTownParams {
   whiteout?: (f: number) => number;
   /** Snow clock in seconds (lets the scene freeze the flakes in mid-air). Default frame / fps. */
   snowTime?: (f: number) => number;
+  /** Opt-in (007 v2): flake size multiplier, and no flakes within this distance of the camera. */
+  snowSize?: number;
+  snowNear?: number;
+  /** Opt-in (007 v2): the quiet sky texture. */
+  quietSky?: boolean;
   /** Town tilt in degrees (+ = downhill toward -X): flakes drift, hanging things swing. */
   tilt?: (f: number) => number;
   /** Loose objects slide downhill (metres along -X), scaled per object. */
@@ -127,6 +132,22 @@ const skyTex = () =>
       const y = Math.floor(r() * 90);
       g.fillStyle = `rgba(230,236,255,${0.35 + r() * 0.6})`;
       g.fillRect(Math.floor(r() * 64), y, 1, 1);
+    }
+  });
+
+/** Opt-in (007 v2): a colder, greyer sky with small, sparse stars (the 64 px sky stretches each star into a bar). */
+const skyTexQuiet = () =>
+  makeTexture('sg-sky-quiet', 512, 512, (g, r) => {
+    const gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#07090e');
+    gr.addColorStop(0.55, '#151922');
+    gr.addColorStop(0.85, '#262b36');
+    gr.addColorStop(1, '#353a46');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 220; i++) {
+      g.fillStyle = `rgba(220,224,232,${0.25 + r() * 0.45})`;
+      g.fillRect(Math.floor(r() * 512), Math.floor(r() * 330), 1, 1);
     }
   });
 
@@ -1292,7 +1313,7 @@ const Town: React.FC = () => {
 const SkyDome: React.FC = () => {
   const {p, frame} = useT();
   const glass = p.skyGlass?.(frame) ?? 0;
-  const m = usePS1Material({map: skyTex(), emissive: 1, fog: 0, side: THREE.BackSide, transparent: true, depthWrite: false});
+  const m = usePS1Material({map: p.quietSky ? skyTexQuiet() : skyTex(), emissive: 1, fog: 0, side: THREE.BackSide, transparent: true, depthWrite: false}, [p.quietSky]);
   m.uniforms.uOpacity.value = 1 - 0.72 * glass;
   const out = usePS1Material({emissive: 1, fog: 0, side: THREE.BackSide});
   out.uniforms.uColor.value.set('#120c0a');
@@ -1472,7 +1493,12 @@ const Snowfall: React.FC = () => {
       arr.fill(0, o, o + 18);
       continue;
     }
-    const s = 0.035 + hash(i * 5.9) * 0.04 + heavy * 0.02;
+    if (p.snowNear !== undefined && Math.hypot(x - cx, y - cy, z - cz) < p.snowNear) {
+      arr.fill(0, o, o + 18);
+      continue;
+    }
+    let s = 0.035 + hash(i * 5.9) * 0.04 + heavy * 0.02;
+    if (p.snowSize !== undefined) s *= p.snowSize;
     const ax = rx * s, az = rz * s;
     const q = [
       [x - ax, y - s, z - az],

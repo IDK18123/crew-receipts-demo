@@ -29,6 +29,9 @@ export interface PS1Shared {
   uTime: {value: number};
   uExposure: {value: number};
   uGamma: {value: number};
+  /** Opt-in grade (007 v2): saturation and a multiplicative tint; 1 / white leave colours untouched. */
+  uSat: {value: number};
+  uTint: {value: THREE.Color};
 }
 
 export const createShared = (): PS1Shared => ({
@@ -45,6 +48,8 @@ export const createShared = (): PS1Shared => ({
   uTime: {value: 0},
   uExposure: {value: 1},
   uGamma: {value: 1},
+  uSat: {value: 1},
+  uTint: {value: new THREE.Color(1, 1, 1)},
 });
 
 const vertexShader = /* glsl */ `
@@ -112,6 +117,8 @@ uniform float uFogAmount;
 uniform float uTime;
 uniform float uExposure;
 uniform float uGamma;
+uniform float uSat;
+uniform vec3 uTint;
 
 varying vec3 vLight;
 varying float vFog;
@@ -133,6 +140,7 @@ void main() {
   vec3 c = tex.rgb * uColor * vLight;
   c = mix(c, uFogColor, vFog * uFogAmount);
   c = pow(max(c * uExposure, 0.0), vec3(uGamma));
+  if (uSat != 1.0 || uTint != vec3(1.0)) c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, uSat) * uTint;
 
   // Ordered dither + quantise. A tiny per-frame jitter doubles as film grain.
   float g = fract(sin(dot(gl_FragCoord.xy + uTime * 61.0, vec2(12.9898, 78.233))) * 43758.5453);

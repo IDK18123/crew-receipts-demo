@@ -214,14 +214,11 @@ All are optional; 006, the Christmas vlog and every earlier film render byte-ide
 - **`Creature.tsx`:** a procedural world-posed creature (variants `santa`, `him`) with IK limbs that reach exact contacts, three-joint fingers that grip edges, a hanging beard and coat, and `noHead` for first person. Poses, crawl gait and roofs are in `src/scenes/roof-creature.ts`; the basement, last present, flue hands and suburbs are in `src/scenes/roof-world.tsx`.
 - **Film:** `src/scenes/the-man-on-the-roof.ts` (61 shots, episode `TheManOnTheRoof`, 2:54, no music). Repo copy: `renders/roof/TheManOnTheRoof-1080x1920-repo.mp4`.
 
-### FFmpeg mastering (final mode)
-- H.264 High profile at level 4.1, CRF 17, yuv420p, 30 fps constant frame rate.
-- Loudness normalised to −14 LUFS / −1.5 dBTP.
-- AAC 192k at 48 kHz.
-- `+faststart`.
+### 007 v2 — final production revision (opt-in, v1 untouched)
 
-These match Instagram's recommended upload settings.
-
-### Rendering environment
-- `REMOTION_GL`: `swangle` (default, CPU) or `angle` (GPU).
-- `REMOTION_BROWSER`: path to Chrome or chrome-headless-shell. If unset, `render.mjs` auto-detects a Playwright headless shell, else Remotion downloads one.
+- **Film:** `src/scenes/the-man-on-the-roof-v2.ts` (episode `TheManOnTheRoofV2`, scene ids `MR2-*`, about 2:59). Repo copy: `renders/roof/TheManOnTheRoof-v2-1080x1920-repo.mp4`.
+- New hook voice line `h01`. New opening: a long skeletal hand gripping the eave, then close childhood memories (lights, presents, the boy, the window, lights off, curtains, the fire, the father peeking out, an empty street).
+- Traffic: the car keeps the centre lane and pulls in at the end (`world.car.y` lifts the wheels off the road), with a leading camera kept clear of parked cars and props.
+- Grade: `look.saturation` / `look.tint` (shader opt-ins, default off), cooler and greyer ambient light and moon, `snowSize` / `snowNear`, `quietSky`, ground fog via `fogV`.
+- Creature: `variant: 'ancient'` (paler, sunken eyes, darker weathered coat, longer fingers); `world.ancient` applies it to the flue hands.
+- Export note: the first 4 frames are covered with black at encode time, because the video renderer is briefly brighter than steady state at frame 0.

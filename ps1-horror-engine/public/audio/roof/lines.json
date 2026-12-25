@@ -1367,6 +1367,42 @@
     "style": 0.0,
     "use_speaker_boost": true
    }
+  },
+  {
+   "id": "h01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly] I was six years old when Santa Claus left me my first present. It took twenty-four years to find out what he wanted in return.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "h01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly, haunted] I was six years old when Santa Claus left me my first present. It took twenty-four years to find out what he wanted in return.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "h01c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[softly, unsettled] I was six years old when Santa Claus left me my first present. It took twenty-four years to find out what he wanted in return.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
   }
  ],
  "sfx": [

@@ -21,7 +21,9 @@ export interface World {
   o: number;
   creature?: (f: number) => {pose: CreaturePose; variant?: CreatureVariant; scale?: number; noHead?: boolean} | null;
   prints?: (f: number) => {pos: Vec3; hand: boolean}[];
-  car?: (f: number) => {x: number; z: number; rot: number; lights: boolean} | null;
+  car?: (f: number) => {x: number; z: number; rot: number; lights: boolean; y?: number} | null;
+  /** v2: the flue hands use the 'ancient' look. */
+  ancient?: boolean;
   basement?: boolean;
   /** Box lid opened 0..1 by index (basement). */
   boxes?: (f: number) => {open: number[]; held?: {pos: Vec3; rot: Vec3}[]};
@@ -456,7 +458,7 @@ const SootFall: React.FC<{k: number}> = ({k}) => {
 };
 
 /** Fingers out of the black firebox, wrapping both jambs of the opening (palms hidden inside it). */
-const FlueHands: React.FC<{k: number; t: number}> = ({k, t}) => {
+const FlueHands: React.FC<{k: number; t: number; variant?: CreatureVariant}> = ({k, t, variant}) => {
   const s = 1.05;
   const reach = gripReach(s);
   const front = -4.35; // face of the firebox opening
@@ -473,8 +475,8 @@ const FlueHands: React.FC<{k: number; t: number}> = ({k, t}) => {
   if (k <= 0) return null;
   return (
     <group>
-      <LooseHand h={hand(-11.5 + 0.004, 1, 0.56)} side={1} scale={s} />
-      <LooseHand h={hand(-12.5 - 0.004, -1, 0.62)} side={-1} scale={s} />
+      <LooseHand h={hand(-11.5 + 0.004, 1, 0.56)} side={1} scale={s} variant={variant} />
+      <LooseHand h={hand(-12.5 - 0.004, -1, 0.62)} side={-1} scale={s} variant={variant} />
     </group>
   );
 };
@@ -545,14 +547,14 @@ export const makeWorld = (w: World): React.FC => {
           const k = w.sootFall?.(f);
           return k !== undefined && k !== null && k > 0 && k < 1 ? <SootFall k={k} /> : null;
         })()}
-        {w.flueHand && <FlueHands k={w.flueHand(f)} t={t} />}
+        {w.flueHand && <FlueHands k={w.flueHand(f)} t={t} variant={w.ancient ? 'ancient' : undefined} />}
         {w.suburbs && <Suburbs awake={w.awake?.(f) ?? 0} t={t} />}
         {(() => {
           const g = w.doorstepGift?.(f);
           return g ? <DoorstepGift pos={g.pos} /> : null;
         })()}
         {cr && <Creature pose={cr.pose} variant={cr.variant} scale={cr.scale} t={t} noHead={cr.noHead} />}
-        {car && <Car x={car.x} z={car.z} rot={car.rot} kind="sedan" color="#4a525a" lights={car.lights} />}
+        {car && (car.y ? <group position={[0, car.y, 0]}><Car x={car.x} z={car.z} rot={car.rot} kind="sedan" color="#4a525a" lights={car.lights} /></group> : <Car x={car.x} z={car.z} rot={car.rot} kind="sedan" color="#4a525a" lights={car.lights} />)}
         {arms && (
           <>
             <CreatureArm elbow={arms.elbowL} hand={arms.handL} side={-1} />

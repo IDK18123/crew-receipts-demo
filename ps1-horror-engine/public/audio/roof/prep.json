@@ -10,6 +10,18 @@
  },
  "clips": [
   {
+   "id": "h01",
+   "src": "h01a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I was six years old",
+    "when Santa Claus left me my first present.",
+    "It took twenty-four years",
+    "to find out what he wanted in return."
+   ]
+  },
+  {
    "id": "n01",
    "src": "n01a.mp3",
    "gain_to": -19,

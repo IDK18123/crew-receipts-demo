@@ -67,7 +67,8 @@ export interface CreaturePose {
   wind?: number;
 }
 
-export type CreatureVariant = 'santa' | 'him';
+/** 'ancient' (007 v2): the santa body, paler, deeper eyes, dirtier beard, faded coat, longer finger bones. */
+export type CreatureVariant = 'santa' | 'him' | 'ancient';
 
 // ---------------------------------------------------------------- vector helpers
 
@@ -197,9 +198,22 @@ const CT = {
         g.fill();
         g.restore();
       };
-      if (variant === 'santa') {
-        sock(cx - 4.6, 14.2, 3.6, 2.6, 0.95);
-        sock(cx + 4.2, 15.0, 3.2, 2.4, 0.92);
+      if (variant === 'ancient') {
+        // Deeper, wider, lopsided hollows; the brow and cheekbones stand out.
+        sock(cx - 4.8, 14.6, 4.6, 3.4, 1.0);
+        sock(cx + 4.5, 15.6, 4.1, 3.1, 1.0);
+        sock(cx - 4.8, 14.8, 2.0, 1.4, 1.0);
+        sock(cx + 4.5, 15.8, 1.8, 1.3, 1.0);
+        g.fillStyle = 'rgba(255,250,236,0.12)';
+        g.fillRect(cx - 9, 10, 18, 1);
+        g.fillRect(cx - 9, 18, 4, 1);
+        g.fillRect(cx + 5, 19, 4, 1);
+      }
+      if (variant === 'santa' || variant === 'ancient') {
+        if (variant === 'santa') {
+          sock(cx - 4.6, 14.2, 3.6, 2.6, 0.95);
+          sock(cx + 4.2, 15.0, 3.2, 2.4, 0.92);
+        }
         // Long nose shadow, hollow cheeks.
         g.fillStyle = 'rgba(40,34,36,0.22)';
         g.fillRect(cx - 1, 15, 1, 6);
@@ -280,9 +294,10 @@ const useMats = (variant: CreatureVariant): Mats => {
   return useMemo(() => {
     const m = (o: Parameters<typeof createPS1Material>[1]) => createPS1Material(shared, o);
     const him = variant === 'him';
-    const skin = him ? '#98847a' : '#8c877e';
-    const beardC = '#6e685c';
-    const hair = him ? '#22180f' : '#847c6c';
+    const anc = variant === 'ancient';
+    const skin = him ? '#98847a' : anc ? '#a6a094' : '#8c877e';
+    const beardC = anc ? '#8e887a' : '#6e685c';
+    const hair = him ? '#22180f' : anc ? '#8a8474' : '#847c6c';
     const glow = makeTexture('cr-blob', 16, 16, (g) => {
       const gr = g.createRadialGradient(8, 8, 0, 8, 8, 8);
       gr.addColorStop(0, 'rgba(255,255,255,1)');
@@ -291,8 +306,8 @@ const useMats = (variant: CreatureVariant): Mats => {
       g.fillRect(0, 0, 16, 16);
     }, false);
     return {
-      coat: m({map: CT.coat(him ? '#5e1814' : '#3a1211', 'c')}),
-      pants: m({map: CT.coat(him ? '#481410' : '#2c0f0e', 'p')}),
+      coat: m({map: CT.coat(him ? '#5e1814' : anc ? '#4a1816' : '#3a1211', 'c')}),
+      pants: m({map: CT.coat(him ? '#481410' : anc ? '#30120f' : '#2c0f0e', 'p')}),
       fur: m({map: CT.fur()}),
       boot: m({map: CT.boot()}),
       skin: m({map: CT.skin(skin, variant)}),
@@ -325,7 +340,7 @@ const Bar: React.FC<{a: V; y: V; len: number; w: number; t: number; side: V; m: 
 };
 
 /** A long skeletal hand (palm + four three-joint fingers + thumb) on its contact plane. */
-export const CreatureHand: React.FC<{h: CHand; side: -1 | 1; s: number; mats: Pick<Mats, 'skin' | 'nail'>; key?: string}> = ({h, side, s, mats}) => {
+export const CreatureHand: React.FC<{h: CHand; side: -1 | 1; s: number; mats: Pick<Mats, 'skin' | 'nail'>; key?: string; long?: boolean}> = ({h, side, s, mats, long}) => {
   const p = v3(h.p), dir = v3(h.dir).normalize();
   const n = v3(h.n).sub(dir.clone().multiplyScalar(v3(h.n).dot(dir))).normalize();
   const lat = new THREE.Vector3().crossVectors(dir, n).normalize(); // thumb side: right hand +lat, left hand -lat
@@ -340,7 +355,7 @@ export const CreatureHand: React.FC<{h: CHand; side: -1 | 1; s: number; mats: Pi
   const base = h.joints ?? [curl * 0.45, curl * 1.5, curl * 1.15];
   for (let i = 0; i < 4; i++) {
     const L = lens[i] * s;
-    const segs = [L * 0.42, L * 0.33, L * 0.25];
+    const segs = long ? [L * 0.42, L * 0.33 * 1.45, L * 0.25 * 1.25] : [L * 0.42, L * 0.33, L * 0.25];
     const off = (i - 1.5) * 0.048 * s * (1 + sp * 0.6);
     const fan = (i - 1.5) * 0.09 * sp;
     let d = dir.clone().add(lat.clone().multiplyScalar(fan)).normalize();
@@ -356,7 +371,7 @@ export const CreatureHand: React.FC<{h: CHand; side: -1 | 1; s: number; mats: Pi
       const n2 = nn.clone().multiplyScalar(c).sub(d.clone().multiplyScalar(si)).normalize();
       d = d2;
       nn = n2;
-      const r = (0.018 - k * 0.0025) * s;
+      const r = (0.018 - k * 0.0025) * s * (long ? 0.82 : 1);
       const a = j.clone().add(nn.clone().multiplyScalar(-r));
       const b = a.clone().add(d.clone().multiplyScalar(segs[k]));
       out.push(<Limb key={`f${i}${k}`} a={a} b={b} r0={r} r1={r * 0.85} m={k === 2 ? mats.nail : mats.skin} side={lat} sides={5} />);
@@ -488,9 +503,9 @@ export const Creature: React.FC<{pose: CreaturePose; variant?: CreatureVariant; 
     const fd = wrist.clone().sub(el.mid).normalize();
     const cuffA = wrist.clone().sub(fd.clone().multiplyScalar(0.2 * s));
     out.push(<Limb key={K()} a={el.mid} b={cuffA} r0={0.08 * s} r1={0.07 * s} m={mats.coat} side={right} />);
-    out.push(<Limb key={K()} a={cuffA} b={wrist.clone().add(fd.clone().multiplyScalar(0.02 * s))} r0={0.11 * s} r1={0.1 * s} m={mats.fur} side={right} />);
+    out.push(<Limb key={K()} a={cuffA} b={wrist.clone().add(fd.clone().multiplyScalar(0.02 * s))} r0={(variant === 'ancient' ? 0.084 : 0.11) * s} r1={(variant === 'ancient' ? 0.078 : 0.1) * s} m={mats.fur} side={right} />);
     out.push(<Limb key={K()} a={wrist} b={w.clone().sub(v3(hand.n).normalize().multiplyScalar(0.02 * s))} r0={0.045 * s} r1={0.05 * s} m={mats.skin} side={right} sides={5} />);
-    out.push(<CreatureHand key={K()} h={hand} side={sd as -1 | 1} s={s} mats={mats} />);
+    out.push(<CreatureHand key={K()} h={hand} side={sd as -1 | 1} s={s} mats={mats} long={variant === 'ancient'} />);
   }
 
   // ---- neck and head.
@@ -578,5 +593,5 @@ export const CREATURE_DIM = DIM;
 /** A hand on its own (fingers through a gap, round a jamb), with the creature's materials. */
 export const LooseHand: React.FC<{h: CHand; side: -1 | 1; scale?: number; variant?: CreatureVariant}> = ({h, side, scale = 1, variant = 'santa'}) => {
   const mats = useMats(variant);
-  return <CreatureHand h={h} side={side} s={scale} mats={mats} />;
+  return <CreatureHand h={h} side={side} s={scale} mats={mats} long={variant === 'ancient'} />;
 };
