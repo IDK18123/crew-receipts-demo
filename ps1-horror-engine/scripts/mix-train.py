@@ -571,7 +571,7 @@ def main():
     pre = os.path.join(OUT, 'premaster.wav')
     write(pre, master * 0.5)
     m = lufs(pre)
-    gain_db = -14.0 - float(m['input_i']) - 0.4  # headroom for the limiter to keep -1 dBTP
+    gain_db = -14.0 - float(m['input_i']) + 0.6  # headroom for the limiter to keep -1 dBTP
     g = 0.5 * 10 ** (gain_db / 20)
     for k, x in stems.items():
         write(os.path.join(OUT, f'{k}.wav'), x * g)
@@ -579,8 +579,8 @@ def main():
     # Final: gentle limiter, then linear loudnorm to -14 LUFS / -1 dBTP (measured first).
     s = os.path.join(OUT, 'sum.wav')
     m2 = lufs(s)
-    af = (f"alimiter=limit=0.8:level=false:attack=4:release=80,"
-          f"loudnorm=I=-14:TP=-1.2:LRA=11:measured_I={m2['input_i']}:measured_TP={m2['input_tp']}:measured_LRA={m2['input_lra']}:measured_thresh={m2['input_thresh']}:offset={m2['target_offset']}:linear=true,aresample={SR}")
+    af = (f"alimiter=limit=0.63:level=false:attack=4:release=80,"
+          f"loudnorm=I=-14:TP=-2.4:LRA=11:measured_I={m2['input_i']}:measured_TP={m2['input_tp']}:measured_LRA={m2['input_lra']}:measured_thresh={m2['input_thresh']}:offset={m2['target_offset']}:linear=true,aresample={SR}")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', s, '-af', af, '-c:a', 'pcm_s24le', os.path.join(OUT, 'master.wav')], check=True)
     fin = lufs(os.path.join(OUT, 'master.wav'))
     print(json.dumps({'master_I': fin['input_i'], 'master_TP': fin['input_tp'], 'LRA': fin['input_lra']}))
