@@ -767,7 +767,7 @@ const SHOTS: Shot[] = [
   {id: '1e', a: C.s1e, b: C.s1f, set: 'car', cast: s1Cast(), lights: s1Lights(C.s1e, C.s1f, 0.6), pix: 3,
     cam: ride(fix({position: [-0.95, 1.25, 2.04], lookAt: [-0.68, 0.85, 2.12], fov: 40, near: 0.02}))},
   {id: '1f', a: C.s1f, b: C.s1g, set: 'car', cast: s1Cast(), lights: s1Lights(C.s1f, C.s1g),
-    cam: ride(glide({position: [-0.5, 1.72, 4.45], lookAt: [-0.1, 1.0, -4], fov: 66}, {position: [-0.5, 1.71, 4.3], lookAt: [-0.1, 1.0, -4], fov: 64}, F(C.s1f), F(C.s1g)))},
+    cam: ride(glide({position: [-0.1, 1.62, 4.0], lookAt: [0.0, 1.02, -2.5], fov: 50}, {position: [-0.1, 1.6, 3.75], lookAt: [0.0, 1.02, -2.5], fov: 46}, F(C.s1f), F(C.s1g)))},
   {id: '1g', a: C.s1g, b: C.s2a, set: 'car', cast: s1Cast(), lights: s1Lights(C.s1g, C.s2a),
     cam: ride(glide({position: [-0.38, 1.22, 1.76], lookAt: [-1.02, 1.14, 2.02], fov: 33}, {position: [-0.47, 1.22, 1.8], lookAt: [-1.02, 1.145, 2.02], fov: 28}, F(C.s1g), F(C.s2a)))},
 
@@ -803,9 +803,9 @@ const SHOTS: Shot[] = [
   {id: '3d2', a: C.s3d2, b: C.s3e, set: 'car', cast: s3Cast(manS3c, {bald: true}), setExtra: {rear: (f) => 1 - smoothstep(F(C.s3d2 + 0.6), F(C.s3d2 + 1.0), f)}, lights: s1Lights(C.s3d2, C.s3e),
     cam: ride(hand(fix({position: [0.25, 1.2, 1.8], lookAt: [0, 1.45, 9], fov: 48}), 0.5, 3))},
   {id: '3e', a: C.s3e, b: C.s3f, set: 'car', cast: s3Cast(manS3c, {bald: true}), lights: s1Lights(C.s3e, C.s3f),
-    cam: ride(glide({position: [0.12, 1.42, 5.15], lookAt: [0.02, 1.62, 6.0], fov: 40}, {position: [0.12, 1.4, 5.22], lookAt: [0.02, 1.64, 6.0], fov: 36}, F(C.s3e), F(C.s3f)))},
+    cam: ride(glide({position: [0.14, 1.5, 5.1], lookAt: [0.02, 1.6, 6.0], fov: 40}, {position: [0.14, 1.49, 5.18], lookAt: [0.02, 1.61, 6.0], fov: 36}, F(C.s3e), F(C.s3f)))},
   {id: '3f', a: C.s3f, b: C.s3g, set: 'car', cast: s3Cast(manS3c, {bald: true, turn: true}), lights: s1Lights(C.s3f, C.s3g),
-    cam: ride(glide({position: [-0.32, 1.76, 7.6], lookAt: [0.0, 1.15, -4], fov: 58}, {position: [-0.32, 1.74, 7.35], lookAt: [0.0, 1.15, -4], fov: 56}, F(C.s3f), F(C.s3g)))},
+    cam: ride(glide({position: [0.52, 1.82, 7.85], lookAt: [-0.05, 1.08, 1.2], fov: 50}, {position: [0.5, 1.8, 7.7], lookAt: [-0.05, 1.08, 1.2], fov: 44}, F(C.s3f), F(C.s3g)))},
   {id: '3g', a: C.s3g, b: C.s4a, set: 'car', cast: s3Cast(manS3c, {bald: true, turn: true}), lights: s1Lights(C.s3g, C.s4a),
     cam: ride(hand(fix({position: [0.1, 1.05, 2.6], lookAt: [0, 1.5, 9], fov: 52}), 1.1, 4))},
 
@@ -829,13 +829,13 @@ const SHOTS: Shot[] = [
   {id: '5a', a: C.s5a, b: C.s5b, set: 'station', cast: [...passengers(['elder', 'suit', 'nurse', 'worker', 'teen', 'student', 'widow', 'mother']), girlS5], lights: stationLights(C.s5a, C.s5b), fog: {near: 3, far: 26, color: '#141a16'},
     cam: ride(fix({position: [-0.55, 1.38, 3.6], lookAt: [1.6, 1.25, 0.2], fov: 54}))},
   {id: '5b', a: C.s5b, b: C.s5c, set: 'station', cast: [{...manS5, position: [-0.2, -7.4], heading: 0, actions: [{type: 'grip', start: -9999, end: 99999, side: 'right', amount: 0.7, blend: 6}, {type: 'turn', start: -9999, end: 99999, heading: 180}, {type: 'lookAt', start: F(C.s5b), end: 99999, target: [1.6, 1.4, 0], blend: 20}, {type: 'face', start: -9999, end: 99999, brow: 0.6, inner: 0.85, wide: 0.4, blend: 8}, {type: 'tremor', start: -9999, end: 99999, amount: 0.3, blend: 8}]}, ...EXITS.map(([n, t, d, a]) => exitWalk(n, t, d, a)), girlS5], lights: stationLights(C.s5b, C.s5c), fog: {near: 3, far: 26, color: '#141a16'},
-    cam: ride(glide({position: [-0.45, 1.66, -8.3], lookAt: [0.6, 1.2, 4], fov: 52}, {position: [-0.42, 1.64, -8.0], lookAt: [0.6, 1.2, 4], fov: 50}, F(C.s5b), F(C.s5c)), 0)},
+    cam: ride(glide({position: [-1.0, 1.22, 3.3], lookAt: [3.4, 1.3, -0.6], fov: 50}, {position: [-0.97, 1.21, 3.15], lookAt: [3.4, 1.3, -0.6], fov: 47}, F(C.s5b), F(C.s5c)), 0)},
   {id: '5c', a: C.s5c, b: C.s5d, set: 'station', cast: [manS5, girlS5], lights: stationLights(C.s5c, C.s5d), fog: {near: 3, far: 26, color: '#141a16'},
     cam: ride(glide({position: [-0.62, 1.55, 3.3], lookAt: [0.9, 0.95, 1.9], fov: 46}, {position: [-0.66, 1.42, 3.15], lookAt: [0.95, 0.9, 2.0], fov: 42}, F(C.s5c), F(C.s5d)), 0)},
   {id: '5d', a: C.s5d, b: C.s5e, set: 'station', cast: [manS5, girlS5], lights: stationLights(C.s5d, C.s5e), fog: {near: 3, far: 26, color: '#141a16'},
     cam: ride(fix({position: [-0.45, 1.2, 2.32], lookAt: [-1.02, 1.21, 2.0], fov: 32}), 0)},
   {id: '5e', a: C.s5e, b: C.s5f, set: 'station', cast: [manS5, girlS5], lights: stationLights(C.s5e, C.s5f), fog: {near: 3, far: 26, color: '#141a16'},
-    cam: ride(glide({position: [0.34, 0.98, 1.68], lookAt: [1.05, 0.8, 2.15], fov: 40}, {position: [0.38, 0.97, 1.72], lookAt: [1.05, 0.8, 2.15], fov: 37}, F(C.s5e), F(C.s5f)), 0)},
+    cam: ride(glide({position: [0.36, 0.78, 1.9], lookAt: [1.05, 0.9, 2.15], fov: 40}, {position: [0.4, 0.77, 1.93], lookAt: [1.05, 0.9, 2.15], fov: 37}, F(C.s5e), F(C.s5f)), 0)},
   {id: '5f', a: C.s5f, b: C.s6a, set: 'station', cast: [manS5, girlS5], lights: [...stationLights(C.s5f, C.s6a), {id: 'phone', position: [-0.62, 1.0, 2.05], color: '#a8c4e8', intensity: 0.7, range: 0.9, keys: [[F(BUZZ) - 1, 0], [F(BUZZ), 1]]}], fog: {near: 3, far: 26, color: '#141a16'},
     cam: ride(fix({position: [-0.15, 1.12, 2.62], lookAt: [-0.8, 0.92, 2.02], fov: 44}), 0)},
 
@@ -856,7 +856,7 @@ function cabLight(k: number): LightSpec {
 function stationLights(a: number, b: number, girlKey = false): LightSpec[] {
   return [
     ...strips(F(a), F(b), 0.9),
-    {id: 'plat', position: [3.4, 3.6, 0], color: '#a9cfa0', intensity: 0.7, range: 9},
+    {id: 'plat', position: [3.4, 3.6, 0], color: '#a9cfa0', intensity: 1.1, range: 11},
     ...(girlKey ? [{id: 'gk', position: [0.2, 1.5, 2.6], color: '#d8d0c0', intensity: 0.3, range: 1.6} as LightSpec] : []),
   ];
 }
