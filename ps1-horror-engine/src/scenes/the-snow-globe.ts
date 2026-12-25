@@ -698,7 +698,7 @@ const SEGS: Seg[] = [
   {id: '11-sweater', a: C.k, b: C.l, kind: 'int', cast: LIVING, lights: LR_LIGHTS(),
     shots: [mv(cam([0.85, 1.05, -12.1], [-0.6, 0.85, -11.6], 50), cam([0.75, 1.0, -12.0], [-0.6, 0.8, -11.6], 46))]},
   {id: '12-mini-looks', a: C.l, b: C.m, kind: 'macro', cast: MINI, lights: MINI_ME_LIGHTS(), far: MACRO_FAR,
-    shots: [mv(macro(HOLD_F, [-0.35, 0.95, -9.75], [-0.4, 1.55, -11.6], 44), macro(HOLD_F, [-0.37, 1.0, -10.0], [-0.4, 1.55, -11.6], 40), 'linear')]},
+    shots: [mv(macro(HOLD_F, [-0.35, 1.0, -8.85], [-0.4, 1.5, -11.6], 38), macro(HOLD_F, [-0.37, 1.04, -9.1], [-0.4, 1.5, -11.6], 35), 'linear')]},
   {id: '13-shake', a: C.m, b: C.n, kind: 'int', cast: LIVING, lights: LR_LIGHTS(),
     shots: [mv(cam([0.75, 1.0, -12.75], [0.0, 0.6, -11.3], 50), cam([0.65, 0.95, -12.6], [0.0, 0.6, -11.3], 48))]},
   {id: '14-globe-shake', a: C.n, b: C.o, kind: 'macro', cast: LIVING, lights: LR_LIGHTS(), far: 30,
