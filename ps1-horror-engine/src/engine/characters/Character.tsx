@@ -5,10 +5,49 @@ import * as THREE from 'three';
 import {useScene} from '../context';
 import {createPS1Material} from '../ps1/material';
 import {textures} from '../ps1/textures';
+import {PRINTS} from './prints';
 import type {CharacterProp, Vec3} from '../types';
 import type {Pose} from './pose';
 import {proportions} from './pose';
 import type {CharacterDef} from './registry';
+
+/**
+ * Chest print (opt-in): the shirt's own cloth texture, wrapped once around the chest prism, with the
+ * baked front-face artwork painted into U 0.25..0.5 (the -Z face). Built synchronously, mipmapped so
+ * the artwork stays steady as it moves. One canvas texture, no extra mesh.
+ */
+const printCache = new Map<string, THREE.Texture>();
+const chestPrint = (name: string, shirt: string): THREE.Texture => {
+  const key = `${name}|${shirt}`;
+  const hit = printCache.get(key);
+  if (hit) return hit;
+  const art = PRINTS[name];
+  const c = document.createElement('canvas');
+  c.width = art.w * 4;
+  c.height = art.h;
+  const g = c.getContext('2d')!;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(textures.cloth(shirt).image as CanvasImageSource, 0, 0, c.width, c.height);
+  const bytes = atob(art.rgb);
+  const img = g.createImageData(art.w, art.h);
+  for (let i = 0, j = 0; i < art.w * art.h; i++, j += 3) {
+    img.data[i * 4] = bytes.charCodeAt(j);
+    img.data[i * 4 + 1] = bytes.charCodeAt(j + 1);
+    img.data[i * 4 + 2] = bytes.charCodeAt(j + 2);
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, art.w, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.needsUpdate = true;
+  printCache.set(key, t);
+  return t;
+};
 
 /**
  * Low-poly segmented humanoid (~250 triangles). Each body part is a rigid
@@ -235,6 +274,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
     const skin = mat(textures.skin(def.skin));
     const shirt = mat(def.knit ? textures.knit(def.shirt) : textures.cloth(def.shirt));
     const jacket = def.jacket ? mat(textures.cloth(def.jacket)) : shirt;
+    const chestMat = def.chestPrint && PRINTS[def.chestPrint] ? mat(chestPrint(def.chestPrint, def.shirt)) : jacket;
     const pants = mat(textures.cloth(def.pants));
     const shoes = mat(textures.cloth(def.shoes));
     const hair = mat(textures.hair(def.hair));
@@ -287,7 +327,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
         return g;
       })(),
     };
-    return {skin, shirt, jacket, pants, shoes, hair, headMat, dark, shadow, metal, hat, stripe, cap, geo};
+    return {skin, shirt, jacket, chestMat, pants, shoes, hair, headMat, dark, shadow, metal, hat, stripe, cap, geo};
   }, [def, shared, P, H]);
 
   const {geo} = parts;
@@ -308,7 +348,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
       <group position={[side * P.shoulderW, P.torso * 0.5, 0]} rotation={rot(sh)}>
         <mesh geometry={geo.upperArm} material={parts.jacket} />
         <group position={[0, -P.upperArm, 0]} rotation={[el, 0, 0]}>
-          <mesh geometry={geo.forearm} material={parts.jacket} />
+          <mesh geometry={geo.forearm} material={def.shortSleeves ? parts.skin : parts.jacket} />
           <mesh geometry={geo.hand} material={parts.skin} position={[0, -P.forearm, 0]} />
           {props
             ?.filter((p) => (p.hand === 'left') === side < 0)
@@ -363,7 +403,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
         <group rotation={rot(pose.spine)}>
           <mesh geometry={geo.waist} material={parts.shirt} />
           <group position={[0, P.torso * 0.45, 0]} rotation={rot(pose.chest)}>
-            <mesh geometry={geo.chest} material={parts.jacket} />
+            <mesh geometry={geo.chest} material={parts.chestMat} />
             {def.stripes && (
               <mesh material={parts.stripe} position={[0, P.torso * 0.22, 0]}>
                 <boxGeometry args={[0.235 * H * def.build, 0.022, 0.125 * H * def.build]} />

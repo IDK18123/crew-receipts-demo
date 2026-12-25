@@ -37,6 +37,10 @@ export interface CharacterDef {
   cap?: string;
   /** Cable-knit sweater texture on the shirt (and jacket if none). */
   knit?: boolean;
+  /** Opt-in: name of a baked chest print (src/engine/characters/prints), painted on the front face of the chest. */
+  chestPrint?: string;
+  /** Opt-in: short sleeves (forearms bare). */
+  shortSleeves?: boolean;
 }
 
 export const characters: Record<string, CharacterDef> = {
@@ -251,6 +255,8 @@ export const characters: Record<string, CharacterDef> = {
   // ---- 005: The Lighthouse
   /** The old lighthouse keeper (the father). */
   /** 006 The Snow Globe: Danny, 17 — deep red cable-knit sweater, jeans, white sneakers (reads even in miniature). */
+  /** Danny from 006 in a black LostPolygon Studios T-shirt (community message). */
+  lpTee: {name: 'Danny', height: 1.76, build: 0.96, skin: '#c8a088', hair: '#3a2416', hairStyle: 'short', shirt: '#18181b', pants: '#33415c', shoes: '#e4e0d8', slouch: 0.05, chestPrint: 'lostpolygonTee', shortSleeves: true},
   sgTeen: {name: 'Danny', height: 1.76, build: 0.96, skin: '#c8a088', hair: '#3a2416', hairStyle: 'short', shirt: '#9a2622', knit: true, pants: '#33415c', shoes: '#e4e0d8', slouch: 0.15},
   /** His little sister (6): pale pink pyjamas, light brown hair. */
   sgSister: {name: 'Sister', height: 1.12, build: 0.8, skin: '#d2ae96', hair: '#8a5a32', hairStyle: 'long', shirt: '#e8bcc8', pants: '#e8bcc8', shoes: '#f0ece4', slouch: 0, child: 1},

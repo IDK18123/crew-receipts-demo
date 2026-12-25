@@ -1,0 +1,271 @@
+{
+ "lines": [
+  {
+   "id": "c01a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[warmly] Hey, guys. I just wanted to take a minute to wish everybody a Merry Christmas.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[warmly] Hey, guys. I just wanted to take a minute to wish everybody a Merry Christmas.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c02a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "A few days ago, LostPolygon Studios was practically unknown. Now, thousands of you are watching our films, sharing them with friends, leaving comments, and asking for more.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c02b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "A few days ago, LostPolygon Studios was practically unknown. Now, thousands of you are watching our films, sharing them with friends, leaving comments, and asking for more.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c03a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[softly] Honestly, that's an incredible feeling.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c03b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[softly] Honestly, that's an incredible feeling.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c04a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Whether you've been here since our first film or just discovered us today, I want you to know that your support means more than you probably realize.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c04b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Whether you've been here since our first film or just discovered us today, I want you to know that your support means more than you probably realize.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c05a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Reading your theories, your feedback, and seeing how you react to our stories makes creating these films even more rewarding.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c05b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "Reading your theories, your feedback, and seeing how you react to our stories makes creating these films even more rewarding.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c06a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "And if you enjoyed our Christmas Eve special, that was just a small taste of what we have planned for tomorrow.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c06b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "And if you enjoyed our Christmas Eve special, that was just a small taste of what we have planned for tomorrow.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c07a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "We're only getting started, and I'm grateful that you guys get to be part of this journey from the beginning.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c07b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "We're only getting started, and I'm grateful that you guys get to be part of this journey from the beginning.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c08a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "So, from LostPolygon Studios, Merry Christmas to you and your families.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c08b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "So, from LostPolygon Studios, Merry Christmas to you and your families.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c09a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I'll see you tomorrow.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c09b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "I'll see you tomorrow.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c10a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[pause] Oh, and try not to look outside after midnight.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "c10b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[pause] Oh, and try not to look outside after midnight.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "id": "x-fire",
+   "prompt": "quiet cozy fireplace crackling indoors, gentle, steady, no music",
+   "seconds": 22
+  },
+  {
+   "id": "x-winter",
+   "prompt": "soft muffled winter wind outside a house window at night, very gentle, no music",
+   "seconds": 22
+  },
+  {
+   "id": "x-room",
+   "prompt": "quiet indoor living room tone, faint hum of a home at night, no music, no voices",
+   "seconds": 22
+  },
+  {
+   "id": "x-cloth",
+   "prompt": "subtle clothing rustle, a person shifting on a couch, cotton t-shirt, close and soft",
+   "seconds": 3
+  },
+  {
+   "id": "x-click",
+   "prompt": "small plastic button click of a phone camera stopping recording, close, dry",
+   "seconds": 1
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/community-timing.ts",
+ "clips": [
+  {
+   "id": "c01",
+   "src": "c01a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c02",
+   "src": "c02a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c03",
+   "src": "c03a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c04",
+   "src": "c04a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c05",
+   "src": "c05a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c06",
+   "src": "c06a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c07",
+   "src": "c07a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c08",
+   "src": "c08b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c09",
+   "src": "c09a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "c10",
+   "src": "c10b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "tighten": {
+    "lead": 0.06,
+    "tail": 0.25,
+    "max_gap": 0.9,
+    "keep_gap": 0.7,
+    "thresh": -42
+   }
+  }
+ ]
+}

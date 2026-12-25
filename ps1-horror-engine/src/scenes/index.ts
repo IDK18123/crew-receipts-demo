@@ -7,6 +7,7 @@ import {theLighthouse, theLighthouseScenes} from './the-lighthouse';
 import {lighthouseBTS} from './lighthouse-bts';
 import {snowGlobeLookdev} from './snowglobe-lookdev';
 import {theSnowGlobe, theSnowGlobeScenes} from './the-snow-globe';
+import {communityMessage} from './community-message';
 import {hallwayTest} from './hallway-test';
 import {nightShiftPart1} from './night-shift-part1';
 import {nightShiftPart2} from './night-shift-part2';
@@ -17,4 +18,4 @@ import {nightShiftPart4} from './night-shift-part4';
 export const scenes: SceneSpec[] = [hallwayTest, nightShiftPart1, nightShiftPart2, nightShiftPart3, nightShiftPart4, ...emergencyBroadcastScenes, ...stayAsleepScenes, ...theFactoryScenes, ...theBunkerScenes, ...theLighthouseScenes, ...lighthouseBTS, snowGlobeLookdev, ...theSnowGlobeScenes];
 
 /** Multi-scene films, each rendered as one continuous composition. */
-export const episodes: EpisodeSpec[] = [emergencyBroadcast, stayAsleep, theFactory, theBunker, theLighthouse, theSnowGlobe];
+export const episodes: EpisodeSpec[] = [emergencyBroadcast, stayAsleep, theFactory, theBunker, theLighthouse, theSnowGlobe, communityMessage];
