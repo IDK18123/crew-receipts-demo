@@ -43,6 +43,16 @@ export interface CharacterDef {
   shortSleeves?: boolean;
   /** Opt-in: flannel shirt, plaid with this line colour over `shirt`. */
   flannel?: string;
+  /** Opt-in (008): hi-fi face: modelled eyes with gaze, brows, lips, nose, ears, hair volume. */
+  face?: 'hi';
+  /** Opt-in (008): hands with jointed fingers and grip. */
+  hands?: 'hi';
+  /** Opt-in (008): coat collar and hem over the jacket. */
+  collar?: boolean;
+  /** Opt-in (008): skirt / long coat hem below the waist, colour. */
+  hem?: string;
+  /** Opt-in (008): lip colour for hi-fi faces. */
+  lips?: string;
 }
 
 export const characters: Record<string, CharacterDef> = {
@@ -294,4 +304,19 @@ export const characters: Record<string, CharacterDef> = {
   roofDadYoung: {name: 'Father', height: 1.8, build: 1.04, skin: '#c4a08a', hair: '#3e2e20', hairStyle: 'short', beard: '#3e2e20', weathered: 0.25, shirt: '#3e5a46', flannel: '#1a1e1a', pants: '#3a3a40', shoes: '#241e18', slouch: 0.1},
   /** The son at six: blue pyjama top, same dark hair. */
   roofBoy: {name: 'Boy', height: 1.16, build: 0.8, skin: '#caa48c', hair: '#2e1f14', hairStyle: 'short', shirt: '#4a6a9a', knit: true, pants: '#3a4a6a', shoes: '#d8d0c4', slouch: 0, child: 1},
+  // ---- 008 The Last Train (hi-fi faces and hands are opt-in; nothing above changes)
+  /** The protagonist: same face and flannel as Mark in 007, a charcoal wool coat over it. */
+  trainMan: {name: 'Father', height: 1.8, build: 0.97, skin: '#c29a82', hair: '#2e1f14', hairStyle: 'short', beard: '#3a2a1e', weathered: 0.22, shirt: '#7a2a24', flannel: '#1c1a20', jacket: '#34373c', pants: '#2e323a', shoes: '#1e1a16', slouch: 0.1, face: 'hi', hands: 'hi', collar: true},
+  /** His daughter, about seven: faded yellow raincoat, red shoes. */
+  trainGirl: {name: 'Daughter', height: 1.2, build: 0.8, skin: '#d4b29c', hair: '#4e3220', hairStyle: 'long', shirt: '#e4dcc4', jacket: '#c4a44a', pants: '#3a4660', shoes: '#8a2e26', slouch: 0, child: 1, face: 'hi', hands: 'hi', hem: '#c4a44a', lips: '#b47a70'},
+  /** The elderly passenger: long tweed coat, white hair, very still. */
+  trainElder: {name: 'Elder', height: 1.72, build: 0.95, skin: '#c4b0a0', hair: '#d4d0c8', hairStyle: 'short', weathered: 1, shirt: '#a8a294', jacket: '#4c4638', pants: '#3a3630', shoes: '#1a1612', slouch: 0.45, face: 'hi', hands: 'hi', collar: true, hem: '#4c4638', lips: '#8a6a62'},
+  trainNurse: {name: 'Passenger', height: 1.66, build: 0.88, skin: '#c8ac9c', hair: '#2a1e16', hairStyle: 'long', shirt: '#5a7e7a', jacket: '#3a3a44', pants: '#5a7e7a', shoes: '#d8d4cc', slouch: 0.05, face: 'hi'},
+  trainSuit: {name: 'Passenger', height: 1.82, build: 1.02, skin: '#bca08c', hair: '#3a3632', hairStyle: 'short', shirt: '#c8c8c0', jacket: '#262a32', pants: '#262a32', shoes: '#0e0e0e', glasses: true, slouch: 0, face: 'hi', collar: true},
+  trainWorker: {name: 'Passenger', height: 1.78, build: 1.08, skin: '#9c7c66', hair: '#1a1410', hairStyle: 'short', cap: '#2e2e30', shirt: '#4e5248', jacket: '#7e7440', stripes: '#a8a890', pants: '#3a3e44', shoes: '#2a2420', slouch: 0.2, face: 'hi'},
+  trainTeen: {name: 'Passenger', height: 1.74, build: 0.9, skin: '#c4a48e', hair: '#1e1612', hairStyle: 'short', shirt: '#2c2c30', jacket: '#4a2c36', pants: '#34405a', shoes: '#c8c4bc', slouch: 0.35, face: 'hi'},
+  trainWidow: {name: 'Passenger', height: 1.62, build: 0.9, skin: '#ccb4a4', hair: '#9a948a', hairStyle: 'long', shirt: '#6a5a5a', knit: true, jacket: '#5a2e30', pants: '#2e2c30', shoes: '#1a1614', slouch: 0.3, weathered: 0.6, face: 'hi', hem: '#5a2e30', glasses: true},
+  trainStudent: {name: 'Passenger', height: 1.68, build: 0.86, skin: '#d0b4a0', hair: '#a88a5a', hairStyle: 'long', shirt: '#8a8478', jacket: '#3a4c44', pants: '#2e3440', shoes: '#3a2e24', slouch: 0.1, face: 'hi'},
+  trainBald: {name: 'Passenger', height: 1.76, build: 1.04, skin: '#b4947e', hair: '#b4947e', hairStyle: 'bald', shirt: '#7a7468', jacket: '#56584a', pants: '#3a3a36', shoes: '#1e1a16', slouch: 0.25, weathered: 0.5, face: 'hi', collar: true, hem: '#56584a'},
+  trainMother: {name: 'Passenger', height: 1.64, build: 0.9, skin: '#a8846c', hair: '#141010', hairStyle: 'long', shirt: '#b8a890', jacket: '#3e3a52', pants: '#2a2a30', shoes: '#141210', slouch: 0.1, face: 'hi'},
 };

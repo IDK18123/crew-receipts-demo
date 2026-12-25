@@ -10,6 +10,7 @@ import {ST} from '../ps1/snowTextures';
 import type {CharacterProp, Vec3} from '../types';
 import type {Pose} from './pose';
 import {proportions} from './pose';
+import {Collar, headHiTexture, HiFace, HiHand} from './hiParts';
 import type {CharacterDef} from './registry';
 
 /**
@@ -236,9 +237,10 @@ const HandPhone: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
   const g = useMemo(() => ({body: new THREE.BoxGeometry(0.072, 0.15, 0.009), screen: new THREE.PlaneGeometry(0.064, 0.136)}), []);
   const live = on && prop.frontCamera;
   const note = prop.notify ? [...prop.notify].reverse().find((n) => frame >= n.at) : undefined;
-  m.screen.uniforms.map.value = live ? rt.texture : note ? phoneNotifyTexture(note.lines) : m.screen.uniforms.map.value;
+  const custom = prop.screen ? prop.screen(frame) : undefined;
+  m.screen.uniforms.map.value = custom ? custom : live ? rt.texture : note ? phoneNotifyTexture(note.lines) : m.screen.uniforms.map.value;
   // Screen kept well below full white so it never blows out the frame.
-  m.screen.uniforms.uColor.value.set(live ? '#c8ccd0' : note ? '#b4b8bc' : '#2a3038');
+  m.screen.uniforms.uColor.value.set(custom ? '#c4c8cc' : live ? '#c8ccd0' : note ? '#b4b8bc' : '#2a3038');
   useFrame(({gl, scene}) => {
     const cam = camRef.current;
     if (!live || !cam || !screenRef.current) return;
@@ -258,9 +260,24 @@ const HandPhone: React.FC<{prop: CharacterProp; H: number}> = ({prop, H}) => {
   return (
     <group position={prop.offset ?? [0, -0.04 * H, 0]} rotation={tilt}>
       <mesh geometry={g.body} material={m.body} />
-      <mesh ref={screenRef} geometry={g.screen} material={on ? m.screen : m.glass} position={[0, 0, -0.0052]} rotation={[0, Math.PI, 0]} />
+      <mesh ref={screenRef} geometry={g.screen} material={(prop.screen ? !!custom : on) ? m.screen : m.glass} position={[0, 0, -0.0052]} rotation={[0, Math.PI, 0]} />
       {/* Front camera: top of the screen, looking out of it (-Z). */}
       <perspectiveCamera ref={camRef} args={[prop.fov ?? 70, PHONE_W / PHONE_H, 0.03, 16]} position={[0, 0.062, -0.006]} />
+    </group>
+  );
+};
+
+/** Opt-in: the lower part of a long coat or a skirt, hanging from the hips; swings out with the thighs. */
+const HemSkirt: React.FC<{H: number; build: number; color: string; pose: Pose}> = ({H, build, color, pose}) => {
+  const {shared} = useScene();
+  const m = useMemo(() => createPS1Material(shared, {map: textures.cloth(color)}), [shared, color]);
+  const swing = Math.max(Math.abs(pose.hipL[0]), Math.abs(pose.hipR[0]));
+  const len = 0.2 * H;
+  return (
+    <group position={[0, 0.02 * H, 0]} rotation={[swing * 0.45, 0, 0]}>
+      <mesh material={m} position={[0, -len / 2, 0]}>
+        <cylinderGeometry args={[0.105 * H * build, 0.125 * H * build + swing * 0.03, len, 6, 1, true]} />
+      </mesh>
     </group>
   );
 };
@@ -279,7 +296,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
     const pants = mat(textures.cloth(def.pants));
     const shoes = mat(textures.cloth(def.shoes));
     const hair = mat(textures.hair(def.hair));
-    const headMat = mat(
+    const headMat = def.face === 'hi' ? mat(headHiTexture(def)) : mat(
       def.beard || def.weathered
         ? textures.headPlus(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long', def.beard, def.weathered ?? 0)
         : textures.head(def.skin, def.hairStyle === 'bald' ? null : def.hair, def.eyes, def.hairStyle === 'long'),
@@ -299,7 +316,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
       neck: prism(0.038 * H, 0.045 * H, P.neck + 0.02, 0.04 * H),
       // Octagonal low-poly sphere head (8x6 segments, ~80 tris), face at u = 0.75 (-Z).
       head: (() => {
-        const g = new THREE.SphereGeometry(P.head / 2, 8, 6);
+        const g = def.face === 'hi' ? new THREE.SphereGeometry(P.head / 2, 10, 8) : new THREE.SphereGeometry(P.head / 2, 8, 6);
         g.scale(0.8, 1.05, 0.9);
         g.translate(0, P.head / 2, 0);
         return g;
@@ -350,7 +367,13 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
         <mesh geometry={geo.upperArm} material={parts.jacket} />
         <group position={[0, -P.upperArm, 0]} rotation={[el, 0, 0]}>
           <mesh geometry={geo.forearm} material={def.shortSleeves ? parts.skin : parts.jacket} />
-          <mesh geometry={geo.hand} material={parts.skin} position={[0, -P.forearm, 0]} />
+          {def.hands === 'hi' ? (
+            <group position={[0, -P.forearm, 0]}>
+              <HiHand H={H} side={side} curl={(side < 0 ? pose.gripL : pose.gripR) ?? 0.22} mat={parts.skin} />
+            </group>
+          ) : (
+            <mesh geometry={geo.hand} material={parts.skin} position={[0, -P.forearm, 0]} />
+          )}
           {props
             ?.filter((p) => (p.hand === 'left') === side < 0)
             .map((p, i) => (
@@ -399,6 +422,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
       <mesh geometry={geo.shadow} material={parts.shadow} position={[0, 0.01, 0]} renderOrder={1} />
       <group position={[0, hipsY, 0]} rotation={rot(pose.hips)}>
         <mesh geometry={geo.pelvis} material={parts.pants} position={[0, 0.05 * H, 0]} />
+        {def.hem && <HemSkirt H={H} build={def.build} color={def.hem} pose={pose} />}
         {leg(-1)}
         {leg(1)}
         <group rotation={rot(pose.spine)}>
@@ -412,6 +436,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
             )}
             {arm(-1)}
             {arm(1)}
+            {def.collar && <Collar H={H} build={def.build} torso={P.torso} mat={parts.jacket} />}
             <group position={[0, P.torso * 0.55, 0]} rotation={rot(pose.neck)}>
               <mesh geometry={geo.neck} material={parts.skin} />
               {def.missing?.includes('head') ? (
@@ -456,6 +481,10 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                     </group>
                   ))}
                 {def.hairStyle === 'long' && <mesh geometry={geo.hairBack} material={parts.hair} />}
+                {def.face === 'hi' ? (
+                  <HiFace def={def} P={P} pose={pose} shared={shared} skinMat={parts.skin} hairMat={parts.hair} />
+                ) : (
+                <>
                 <mesh
                   geometry={geo.mouth}
                   material={parts.dark}
@@ -493,6 +522,8 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                       scale={[0.9, 0.16, 1]}
                     />
                   ))}
+                </>
+                )}
               </group>
               )}
             </group>

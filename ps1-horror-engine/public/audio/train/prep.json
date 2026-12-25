@@ -1,0 +1,152 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/scenes/train-timing.ts",
+ "tighten": {
+  "lead": 0.05,
+  "tail": 0.3,
+  "max_gap": 0.9,
+  "keep_gap": 0.6,
+  "thresh": -42
+ },
+ "clips": [
+  {
+   "id": "w1",
+   "src": "w1c.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=380,lowpass=f=3300,acompressor=threshold=-22dB:ratio=3:attack=5:release=80,equalizer=f=1800:t=q:w=1.2:g=4,asoftclip=type=tanh:param=0.9",
+   "phrases": [
+    "Please stop calling me."
+   ]
+  },
+  {
+   "id": "p1",
+   "src": "p1b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "What? Why?"
+   ]
+  },
+  {
+   "id": "w2",
+   "src": "w2a.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=380,lowpass=f=3300,acompressor=threshold=-22dB:ratio=3:attack=5:release=80,equalizer=f=1800:t=q:w=1.2:g=4,asoftclip=type=tanh:param=0.9",
+   "phrases": [
+    "I watched them bury you",
+    "three days ago."
+   ]
+  },
+  {
+   "id": "i1",
+   "src": "i1a.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=300,lowpass=f=3800,acompressor=threshold=-24dB:ratio=5:attack=3:release=60,equalizer=f=1500:t=q:w=1:g=5,volume=3dB,asoftclip=type=atan:param=1.2,aecho=0.85:0.55:38|83|140:0.32|0.22|0.12",
+   "phrases": [
+    "Passengers are reminded",
+    "not to contact the living."
+   ]
+  },
+  {
+   "id": "n1",
+   "src": "n1a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I'd been on that train for three days.",
+    "Nobody had eaten.",
+    "Nobody had slept.",
+    "And nobody had gotten off."
+   ]
+  },
+  {
+   "id": "p2",
+   "src": "p2a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Where are we going?"
+   ]
+  },
+  {
+   "id": "e1",
+   "src": "e1b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=60",
+   "phrases": [
+    "Somewhere",
+    "you don't come back from."
+   ]
+  },
+  {
+   "id": "n2",
+   "src": "n2a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Every carriage was the same.",
+    "The same people.",
+    "The same seats.",
+    "Like the entire train",
+    "was repeating itself."
+   ]
+  },
+  {
+   "id": "i2",
+   "src": "i2a.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=300,lowpass=f=3800,acompressor=threshold=-24dB:ratio=5:attack=3:release=60,equalizer=f=1500:t=q:w=1:g=5,volume=3dB,asoftclip=type=atan:param=1.2,aecho=0.85:0.55:38|83|140:0.32|0.22|0.12",
+   "phrases": [
+    "One passenger has not yet",
+    "accepted their arrival."
+   ]
+  },
+  {
+   "id": "p3",
+   "src": "p3a.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "No.",
+    "No, this isn't real."
+   ]
+  },
+  {
+   "id": "i3",
+   "src": "i3a.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=300,lowpass=f=3800,acompressor=threshold=-24dB:ratio=5:attack=3:release=60,equalizer=f=1500:t=q:w=1:g=5,volume=3dB,asoftclip=type=atan:param=1.2,aecho=0.85:0.55:38|83|140:0.32|0.22|0.12",
+   "phrases": [
+    "We have arrived",
+    "at your final destination."
+   ]
+  },
+  {
+   "id": "p4",
+   "src": "p4a.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Aren't you getting off?"
+   ]
+  },
+  {
+   "id": "g1",
+   "src": "g1b.mp3",
+   "gain_to": -20,
+   "fx": "highpass=f=90,lowshelf=f=220:g=1",
+   "phrases": [
+    "I'm waiting for my daddy."
+   ]
+  },
+  {
+   "id": "g2",
+   "src": "g2b.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=90,lowshelf=f=220:g=1",
+   "phrases": [
+    "Hi, Daddy."
+   ]
+  }
+ ]
+}

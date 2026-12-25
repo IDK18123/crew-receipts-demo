@@ -198,7 +198,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
           </SceneContext.Provider>
         </ThreeCanvas>
       </div>
-      <Overlay look={look} cutToBlack={spec.look?.cutToBlack} staticBurst={spec.look?.staticBurst} frame={frame} durationInFrames={spec.durationInFrames} />
+      <Overlay look={look} cutToBlack={spec.look?.cutToBlack} staticBurst={spec.look?.staticBurst} titleCard={spec.look?.titleCard} frame={frame} durationInFrames={spec.durationInFrames} />
       {spec.look?.captions === 'pixel' ? <PixelCaptions lines={spec.dialogue ?? []} frame={frame} /> : spec.look?.captions === 'cinematic' ? <CinematicCaptions lines={spec.dialogue ?? []} frame={frame} fps={fps} /> : <Subtitles lines={spec.dialogue ?? []} frame={frame} />}
       <SceneAudio audio={spec.audio} dialogue={spec.dialogue ?? []} durationInFrames={spec.durationInFrames} />
     </AbsoluteFill>

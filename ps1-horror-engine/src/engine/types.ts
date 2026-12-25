@@ -99,7 +99,17 @@ export type CharacterAction =
   /** Eyelids: closed 0..1 (1 = shut) for the whole window, e.g. sleepers. */
   | {type: 'eyes'; start: number; end: number; closed?: number; blend?: number}
   /** Mouth driven by an audio loudness envelope (one value per frame from `start`). */
-  | {type: 'speak'; start: number; end: number; envelope: number[]; gain?: number}
+  | {type: 'speak'; start: number; end: number; envelope: number[]; gain?: number; shape?: number[]}
+  /** Opt-in (hi-fi faces): eyes only, toward a world point; the head does not move. */
+  | {type: 'gaze'; start: number; end: number; target: Vec3; blend?: number; amount?: number}
+  /** Opt-in (hi-fi faces): brows (raise 0..1, inner -1 angry .. +1 grief), frown 0..1, squint 0..1, wide 0..1 (eyes open wide). */
+  | {type: 'face'; start: number; end: number; brow?: number; inner?: number; frown?: number; squint?: number; wide?: number; blend?: number}
+  /** Opt-in (hi-fi hands): finger curl 0 open .. 1 fist. */
+  | {type: 'grip'; start: number; end: number; side: 'left' | 'right'; amount: number; blend?: number}
+  /** Opt-in: fine involuntary tremor of hands and head (grief, shock), 0..1. */
+  | {type: 'tremor'; start: number; end: number; amount?: number; blend?: number}
+  /** Opt-in: unnaturally still: idle breathing, sway, micro head motion and blinking scaled down (amount 0..1). */
+  | {type: 'still'; start: number; end: number; amount?: number; blend?: number}
   /** Lie on the back: `at` = where the feet rest (y = mattress + ~0.11), head toward `heading` (deg, head direction). */
   | {type: 'lie'; start: number; end: number; at: Vec3; heading: number; transition?: number; still?: boolean}
   /** A wide, closed-lip grin (0..1). */
@@ -122,7 +132,7 @@ export interface CharacterInstance {
   /** Height of the floor the character stands on (e.g. an upper storey). Default 0. */
   elevation?: number;
   /** Opt-in: per-frame transform of the whole character (e.g. a miniature figure inside a moving object). Euler XYZ radians. */
-  space?: (frame: number) => {position: Vec3; rotation: Vec3; scale: number};
+  space?: (frame: number) => {position: Vec3; rotation: Vec3; scale: number | Vec3};
   /** Uncanny distortion: stretched body, crooked head, nervous twitching. */
   distort?: {stretch?: number; tilt?: number; twitch?: number};
 }
@@ -145,6 +155,8 @@ export interface CharacterProp {
   offset?: Vec3;
   /** Phone: lock-screen notification states while active ({at, lines}; lines null = time only). */
   notify?: {at: number; lines: string[] | null}[];
+  /** Opt-in: custom screen content per frame (a canvas texture); null = screen off. Overrides notify/frontCamera. */
+  screen?: (frame: number) => import('three').Texture | null;
 }
 
 // ---------------------------------------------------------------- dialogue
@@ -249,6 +261,8 @@ export interface LookSpec {
   debug?: 'wire' | 'clay' | 'xray' | 'rig';
   /** Frame ranges where the whole frame is filled with TV static. */
   staticBurst?: [number, number][];
+  /** Opt-in (008): a centred title card in the pixel caption font over black. */
+  titleCard?: {lines: {text: string; size: number; color?: string; gap?: number; spacing?: number}[]; from?: number};
 }
 
 // ---------------------------------------------------------------- scene

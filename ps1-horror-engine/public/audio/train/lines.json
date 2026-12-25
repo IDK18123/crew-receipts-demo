@@ -1,0 +1,305 @@
+{
+ "lines": [
+  {
+   "id": "w1a",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[crying] Please... stop calling me.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "w1b",
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "model": "eleven_v3",
+   "text": "[crying] Please... stop calling me.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "w1c",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[sobbing, exhausted] Please stop calling me.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "w2a",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[crying, trembling] I watched them bury you... three days ago.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "w2b",
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "model": "eleven_v3",
+   "text": "[crying, trembling] I watched them bury you... three days ago.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "w2c",
+   "voice": "Z3R5wn05IrDiVCyEkUrK",
+   "model": "eleven_v3",
+   "text": "[sobbing quietly] I watched them bury you three days ago.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p1a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[confused] What? ...Why?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p1b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[confused, worried] What? Why?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p2a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[nervously, quietly] Where are we going?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p2b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[anxious] Where are we going?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p3a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[shaky breath, disbelief] No. No... this isn't real.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p3b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[whispering, horrified] No. No, this isn't real.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p3c",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[voice breaking] No... No, this isn't real.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p4a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[softly, confused] Aren't you getting off?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "p4b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[gently] Aren't you getting off?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "n1a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly, haunted] I'd been on that train for three days. Nobody had eaten. Nobody had slept. And nobody had gotten off.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "n1b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[distressed, intimate] I'd been on that train for three days. Nobody had eaten. Nobody had slept. And nobody had gotten off.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "n2a",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly, unsettled] Every carriage was the same. The same people. The same seats. Like the entire train was repeating itself.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "n2b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[frightened, intimate] Every carriage was the same. The same people. The same seats. Like the entire train was repeating itself.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "e1a",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[slowly, calmly] Somewhere you don't come back from.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "e1b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[quietly, deliberate] Somewhere... you don't come back from.",
+   "settings": {
+    "stability": 1.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "i1a",
+   "voice": "onwK4e9ZLuTAKqWW03F9",
+   "model": "eleven_v3",
+   "text": "[flat, calm announcement] Passengers are reminded... not to contact the living.",
+   "settings": {
+    "stability": 1.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "i2a",
+   "voice": "onwK4e9ZLuTAKqWW03F9",
+   "model": "eleven_v3",
+   "text": "[flat, calm announcement] One passenger has not yet accepted their arrival.",
+   "settings": {
+    "stability": 1.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "i3a",
+   "voice": "onwK4e9ZLuTAKqWW03F9",
+   "model": "eleven_v3",
+   "text": "[flat, calm announcement] We have arrived at your final destination.",
+   "settings": {
+    "stability": 1.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "g1a",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "text": "[softly, innocent] I'm waiting for my daddy.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "g1b",
+   "voice": "MkTSSXNgnBULS6ek4pon",
+   "model": "eleven_v3",
+   "text": "[softly, innocent] I'm waiting for my daddy.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "g1c",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "text": "[gently] I'm waiting for my daddy.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "g2a",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "text": "[softly, happy] Hi, Daddy.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "g2b",
+   "voice": "MkTSSXNgnBULS6ek4pon",
+   "model": "eleven_v3",
+   "text": "[softly, happy] Hi, Daddy.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+   }
+  },
+  {
+   "id": "g2c",
+   "voice": "mHX7OoPk2G45VMAuinIt",
+   "model": "eleven_v3",
+   "text": "[gently, warm] Hi, Daddy.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8
+   }
+  }
+ ],
+ "sfx": []
+}

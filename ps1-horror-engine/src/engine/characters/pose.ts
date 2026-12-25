@@ -37,6 +37,18 @@ export interface Pose {
   lie?: number;
   /** Wide closed-lip grin 0..1. */
   smile?: number;
+  // ---- opt-in hi-fi face / hands (read only by def.face === 'hi' / def.hands === 'hi')
+  /** Eye direction in the head's frame: x -1 (character's right) .. 1, y -1 down .. 1 up. */
+  gaze?: [number, number];
+  brow?: number;
+  browIn?: number;
+  frown?: number;
+  squint?: number;
+  wide?: number;
+  /** Mouth width factor from visemes (1 neutral, <1 rounded, >1 wide). */
+  mouthW?: number;
+  gripL?: number;
+  gripR?: number;
 }
 
 export interface Proportions {
@@ -192,15 +204,18 @@ export function evaluatePose(
     blink: 0,
   };
 
-  // ---- idle layer: breathing, weight shift, micro head motion (always on)
-  const breath = Math.sin(t * 1.6 + seed * 6);
+  // ---- idle layer: breathing, weight shift, micro head motion (always on; opt-in 'still' damps it)
+  let still = 0;
+  for (const a of inst.actions) if (a.type === 'still' && frame >= a.start - 30 && frame <= a.end + 30) still = Math.max(still, windowBlend(frame, a.start, a.end, a.blend ?? 10) * (a.amount ?? 1));
+  const idleK = 1 - still;
+  const breath = Math.sin(t * 1.6 + seed * 6) * idleK;
   pose.chest = add(pose.chest, v(breath * 0.015));
   pose.shoulderL = add(pose.shoulderL, v(0, 0, -breath * 0.01));
   pose.shoulderR = add(pose.shoulderR, v(0, 0, breath * 0.01));
-  const sway = (noise1(t * 0.35 + seed * 10) - 0.5) * 2;
+  const sway = (noise1(t * 0.35 + seed * 10) - 0.5) * 2 * idleK;
   pose.hips = add(pose.hips, v(0, 0, sway * 0.025));
   pose.spine = add(pose.spine, v(0, 0, -sway * 0.02));
-  pose.head = add(pose.head, v((noise1(t * 0.6 + 3) - 0.5) * 0.05, (noise1(t * 0.4 + 9) - 0.5) * 0.08));
+  pose.head = add(pose.head, v((noise1(t * 0.6 + 3) - 0.5) * 0.05 * idleK, (noise1(t * 0.4 + 9) - 0.5) * 0.08 * idleK));
 
   // ---- walk layer
   const w = root.walkWeight;
@@ -450,6 +465,77 @@ export function evaluatePose(
     }
   }
 
+  // ---- opt-in tremor (applied to the head here; hands via reach targets below would be too late, so arms shake at the shoulder)
+  for (const a of active(inst, 'tremor', frame)) {
+    const k = windowBlend(frame, a.start, a.end, a.blend ?? 12) * (a.amount ?? 1);
+    if (k <= 0) continue;
+    pose.head = add(pose.head, v((noise1(t * 21 + 2) - 0.5) * 0.035 * k, (noise1(t * 18 + 7) - 0.5) * 0.03 * k));
+    pose.shoulderL = add(pose.shoulderL, v((noise1(t * 16 + 11) - 0.5) * 0.05 * k, 0, (noise1(t * 13 + 3) - 0.5) * 0.03 * k));
+    pose.shoulderR = add(pose.shoulderR, v((noise1(t * 17 + 5) - 0.5) * 0.05 * k, 0, (noise1(t * 14 + 8) - 0.5) * 0.03 * k));
+    pose.elbowL += (noise1(t * 19 + 1) - 0.5) * 0.06 * k;
+    pose.elbowR += (noise1(t * 20 + 4) - 0.5) * 0.06 * k;
+    pose.chest = add(pose.chest, v(Math.sin(t * 6.5) * 0.008 * k));
+  }
+
+  // ---- opt-in hi-fi face: gaze (eyes lead the head), brows, frown, grip
+  if (def.face === 'hi' || def.hands === 'hi') {
+    let gx = 0, gy = 0;
+    // Micro-saccades: tiny held offsets that change every ~0.6-1.2 s.
+    const slot = Math.floor((t + seed * 3) / (0.6 + seed * 0.6));
+    gx += (hash(slot * 3.7 + seed) - 0.5) * 0.22;
+    gy += (hash(slot * 5.3 + seed) - 0.5) * 0.12;
+    const eyeYaw = (target: Vec3) => {
+      const headY = P.legLen - pose.hipsDrop + P.torso + P.neck * 0.6 + P.head * 0.58;
+      const dx = target[0] - pose.position[0], dz = target[2] - pose.position[2];
+      const rel = lerpAngle(0, headingOf(dx, dz) - root.heading, 1);
+      const pit = Math.atan2(target[1] - headY, Math.hypot(dx, dz));
+      return [rel, pit] as const;
+    };
+    // While looking at something, the eyes reach the target before the head does.
+    for (const a of active(inst, 'lookAt', frame)) {
+      const bw = windowBlend(frame, a.start, a.end, a.blend ?? 15);
+      const lead = windowBlend(frame, a.start, a.end, Math.max(2, (a.blend ?? 15) * 0.3));
+      if (lead <= 0) continue;
+      const [rel, pit] = eyeYaw(a.target);
+      const maxYaw = (a.maxYaw ?? 85) * DEG;
+      gx += ((clamp(rel, -maxYaw, maxYaw) * (lead - bw)) / (35 * DEG)) * -1;
+      gy += (clamp(pit, -40 * DEG, 40 * DEG) * (lead - bw)) / (25 * DEG);
+    }
+    for (const a of active(inst, 'gaze', frame)) {
+      const bw = windowBlend(frame, a.start, a.end, a.blend ?? 4) * (a.amount ?? 1);
+      if (bw <= 0) continue;
+      const [rel, pit] = eyeYaw(a.target);
+      const hy = pose.head[1] + pose.neck[1] + pose.chest[1] + pose.spine[1] + pose.hips[1];
+      const hp = pose.head[0] + pose.neck[0];
+      gx = lerp(gx, clamp(-(rel - hy) / (35 * DEG), -1, 1), bw);
+      gy = lerp(gy, clamp((pit - hp) / (25 * DEG), -1, 1), bw);
+    }
+    pose.gaze = [clamp(gx, -1, 1), clamp(gy, -1, 1)];
+    let brow = 0, browIn = 0, frown = 0, squint = 0, wide = 0;
+    for (const a of active(inst, 'face', frame)) {
+      const bw = windowBlend(frame, a.start, a.end, a.blend ?? 12);
+      if (bw <= 0) continue;
+      brow += (a.brow ?? 0) * bw;
+      browIn += (a.inner ?? 0) * bw;
+      frown += (a.frown ?? 0) * bw;
+      squint += (a.squint ?? 0) * bw;
+      wide += (a.wide ?? 0) * bw;
+    }
+    pose.brow = brow + 0.35 * fear;
+    pose.browIn = browIn + 0.5 * fear;
+    pose.frown = frown;
+    pose.squint = squint;
+    pose.wide = Math.max(wide, 0.6 * fear);
+    let gl = 0.22, gr = 0.22;
+    for (const a of active(inst, 'grip', frame)) {
+      const bw = windowBlend(frame, a.start, a.end, a.blend ?? 6);
+      if (a.side === 'left') gl = lerp(gl, a.amount, bw);
+      else gr = lerp(gr, a.amount, bw);
+    }
+    pose.gripL = gl;
+    pose.gripR = gr;
+  }
+
   // ---- face
   let speakMouth = 0;
   for (const a of active(inst, 'speak', frame)) {
@@ -458,6 +544,7 @@ export function evaluatePose(
     // Peak-hold over 2 frames so syllables read at 30 fps.
     const e = Math.max(a.envelope[i] ?? 0, (a.envelope[i - 1] ?? 0) * 0.7);
     speakMouth = Math.max(speakMouth, Math.min(1, e * (a.gain ?? 1.15)));
+    if (a.shape && a.shape[i] !== undefined) pose.mouthW = a.shape[i];
   }
   pose.mouth = Math.max(mouthFromDialogue(dialogue, inst.id, frame), 0.32 * fear, laughMouth, speakMouth);
   if (pose.mouth > 0) pose.head = add(pose.head, v(pose.mouth * 0.03));
@@ -465,7 +552,7 @@ export function evaluatePose(
   const bt = t + seed * 4;
   const period = 3.5 + seed * 1.5;
   const into = bt % period;
-  pose.blink = (into < 0.13 ? Math.sin((into / 0.13) * Math.PI) : 0) * (1 - fear);
+  pose.blink = (into < 0.13 ? Math.sin((into / 0.13) * Math.PI) : 0) * (1 - fear) * idleK;
   for (const a of active(inst, 'eyes', frame)) {
     pose.blink = Math.max(pose.blink, (a.closed ?? 1) * windowBlend(frame, a.start, a.end, a.blend ?? 4));
   }

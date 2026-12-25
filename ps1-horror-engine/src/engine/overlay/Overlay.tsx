@@ -2,6 +2,7 @@ import React, {useLayoutEffect, useRef} from 'react';
 import {AbsoluteFill, interpolate} from 'remotion';
 import {hash} from '../timeline';
 import type {LookSpec} from '../types';
+import {TitleCard, type TitleCardSpec} from './TitleCard';
 
 /** Full-frame TV static, drawn at 1/8 resolution and blown up with hard pixels. Deterministic per frame. */
 const FullStatic: React.FC<{frame: number}> = ({frame}) => {
@@ -28,8 +29,9 @@ const FullStatic: React.FC<{frame: number}> = ({frame}) => {
 
 /** Full-resolution 2D finishing layer: vignette, faint scanlines, fades. All CSS, ~free to render. */
 export const Overlay: React.FC<{
-  look: Required<Omit<LookSpec, 'cutToBlack' | 'staticBurst' | 'captions' | 'debug' | 'saturation' | 'tint'>>;
+  look: Required<Omit<LookSpec, 'cutToBlack' | 'staticBurst' | 'captions' | 'debug' | 'saturation' | 'tint' | 'titleCard'>>;
   cutToBlack?: number;
+  titleCard?: TitleCardSpec;
   staticBurst?: [number, number][];
   frame: number;
   durationInFrames: number;
@@ -37,6 +39,7 @@ export const Overlay: React.FC<{
   look,
   cutToBlack,
   staticBurst,
+  titleCard,
   frame,
   durationInFrames,
 }) => {
@@ -66,6 +69,7 @@ export const Overlay: React.FC<{
         </AbsoluteFill>
       )}
       <AbsoluteFill style={{backgroundColor: 'black', opacity: fade}} />
+      {titleCard && <TitleCard card={titleCard} frame={frame} />}
     </AbsoluteFill>
   );
 };
