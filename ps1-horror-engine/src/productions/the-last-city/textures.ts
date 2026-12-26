@@ -202,6 +202,33 @@ export const cityTex = {
       g.textAlign = 'center';
       g.fillText('A NEW LIFE AWAITS IN OUR NEIGHBOURING CITIES', 96, 104, 184);
     }, false),
+  assignmentBoard: (page: number) =>
+    makeTexture(`lc-assign${page}`, 192, 108, (g, r) => {
+      g.fillStyle = '#0c0f0c';
+      g.fillRect(0, 0, 192, 108);
+      g.fillStyle = '#d8d2b8';
+      g.fillRect(0, 0, 192, 16);
+      g.fillStyle = '#121210';
+      g.font = mono(10, true);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('OCCUPATION ASSIGNMENTS', 96, 8.5);
+      g.fillStyle = '#e0d8b8';
+      g.font = mono(8, true);
+      g.fillText('CITIZENS AGED 18 — REPORT TO YOUR POST', 96, 25, 184);
+      g.textAlign = 'left';
+      g.font = mono(8);
+      const jobs = ['GRID MAINTENANCE', 'AGRICULTURE', 'SANITATION', 'TRANSPORT', 'TEXTILES', 'WATER WORKS', 'RECORDS', 'CONSTRUCTION'];
+      for (let i = 0; i < 8; i++) {
+        g.fillStyle = '#c8c0a0';
+        g.fillText(`${String(6000 + Math.floor(r() * 3999))}`, 10, 38 + i * 8.5);
+        g.fillStyle = '#a8c890';
+        g.fillText(jobs[(i + page * 3) % jobs.length], 52, 38 + i * 8.5);
+      }
+      g.fillStyle = '#8a8670';
+      g.textAlign = 'center';
+      g.fillText('EVERY CITIZEN SERVES THE CITY', 96, 104);
+    }, false),
   notice: (i: number) =>
     makeTexture(`lc-notice${i}`, 48, 64, (g, r) => {
       g.fillStyle = '#c8c0a4';

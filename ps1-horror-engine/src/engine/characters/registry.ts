@@ -329,3 +329,31 @@ for (const k of Object.keys(characters).filter((n) => n.startsWith('train'))) {
   const {face: _f, hands: _h, collar: _c, hem: _m, lips: _l, ...rest} = characters[k];
   characters[`${k}C`] = rest;
 }
+
+/**
+ * 009 The Last City cast (classic engine faces and hands, the house style the user prefers).
+ * Uniforms: municipal technicians in desaturated industrial green with reflective bands.
+ */
+Object.assign(characters, {
+  /** The protagonist: late twenties, grid technician, tired. */
+  cityTech: {name: 'Technician', height: 1.79, build: 0.96, skin: '#c4a08a', hair: '#2a1e16', hairStyle: 'short', beard: '#3a2a20', weathered: 0.15, shirt: '#8a8e80', jacket: '#4a5648', stripes: '#9c9e88', pants: '#3e4640', shoes: '#1c1a16', slouch: 0.22},
+  /** The same man six years younger (no stubble, cleaner uniform). */
+  cityTechYoung: {name: 'Technician', height: 1.79, build: 0.94, skin: '#caa690', hair: '#2a1e16', hairStyle: 'short', shirt: '#a8a89a', jacket: '#56604e', pants: '#424a42', shoes: '#1c1a16', slouch: 0.08},
+  /** As a boy, in the memories. */
+  cityBoy: {name: 'Boy', height: 1.25, build: 0.8, skin: '#d0ae98', hair: '#2a1e16', hairStyle: 'short', shirt: '#8a6a4a', pants: '#3a3e4a', shoes: '#2a2018', slouch: 0, child: 1},
+  /** David: the supervisor. Older, heavier, grey, deeply weathered, glasses, a different face entirely. */
+  cityDavid: {name: 'David', height: 1.74, build: 1.1, skin: '#b4907a', hair: '#a8a49c', hairStyle: 'short', beard: '#9a968e', weathered: 1, glasses: true, shirt: '#a09c8c', jacket: '#3a4038', pants: '#34383a', shoes: '#16140f', slouch: 0.32},
+  /** The mother: agriculture unit, work smock, hair tied back. */
+  cityMother: {name: 'Mother', height: 1.64, build: 0.88, skin: '#c8a48c', hair: '#4a3020', hairStyle: 'long', shirt: '#d0c4a4', jacket: '#6a6a40', pants: '#4a4232', shoes: '#2a2018', slouch: 0.05},
+  /** The father: grid lineman, hard hat. */
+  cityFather: {name: 'Father', height: 1.83, build: 1.04, skin: '#b89078', hair: '#2a1e16', hairStyle: 'short', beard: '#2e2018', weathered: 0.4, hat: '#b8963a', shirt: '#7a7a6a', jacket: '#5a5e4a', stripes: '#b8b8a0', pants: '#3e423a', shoes: '#1a1814', slouch: 0.05},
+  /** Citizens: drab state clothing, varied. */
+  citA: {name: 'Citizen', height: 1.76, build: 1.0, skin: '#a88470', hair: '#1a1410', hairStyle: 'short', shirt: '#7a7a70', jacket: '#4a4a46', pants: '#3a3a36', shoes: '#1a1814', slouch: 0.2},
+  citB: {name: 'Citizen', height: 1.66, build: 0.9, skin: '#c8ac98', hair: '#3a2a1e', hairStyle: 'long', shirt: '#8a8478', jacket: '#5a4a44', pants: '#3a3632', shoes: '#1a1612', slouch: 0.15},
+  citC: {name: 'Citizen', height: 1.8, build: 1.06, skin: '#8a6a56', hair: '#141010', hairStyle: 'short', cap: '#3a3c3a', shirt: '#6a6e64', jacket: '#4e5a4c', stripes: '#8a8c7a', pants: '#3a403a', shoes: '#1e1a16', slouch: 0.25},
+  citD: {name: 'Citizen', height: 1.6, build: 0.92, skin: '#d0b4a0', hair: '#8a8478', hairStyle: 'long', knit: true, shirt: '#6a5a50', jacket: '#4a3e3a', pants: '#34302c', shoes: '#16120e', slouch: 0.35, weathered: 0.6},
+  citE: {name: 'Citizen', height: 1.72, build: 0.96, skin: '#b8947c', hair: '#5a4030', hairStyle: 'short', shirt: '#9a968a', jacket: '#3e4a52', pants: '#2e343a', shoes: '#141210', slouch: 0.1, glasses: true},
+  citF: {name: 'Citizen', height: 1.7, build: 0.88, skin: '#9c7860', hair: '#1a1410', hairStyle: 'long', shirt: '#7a6e5a', jacket: '#5a5a3e', pants: '#3e3a2e', shoes: '#1a1612', slouch: 0.1},
+  citKidA: {name: 'Child', height: 1.1, build: 0.78, skin: '#d0b098', hair: '#3a2a1e', hairStyle: 'short', shirt: '#6a7a8a', pants: '#3a3a44', shoes: '#2a2420', slouch: 0, child: 1},
+  citKidB: {name: 'Child', height: 1.2, build: 0.8, skin: '#c4a08a', hair: '#4a3020', hairStyle: 'long', shirt: '#8a5a4a', jacket: '#7a6a5a', pants: '#3a3a40', shoes: '#3a2a20', slouch: 0, child: 1},
+} satisfies Record<string, CharacterDef>);

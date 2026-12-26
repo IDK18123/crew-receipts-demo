@@ -60,7 +60,9 @@ export interface CityParams {
   /** Display clock text at a frame, e.g. '23:59'. */
   clock?: (f: number) => string;
   /** Display content override (relocation list etc.). */
-  displayMode?: (f: number) => 'blackout' | 'relocation' | 'off';
+  displayMode?: (f: number) => 'blackout' | 'relocation' | 'assignment' | 'off';
+  /** Suitcases left standing in the field: [x, z, rotY]. */
+  leftCases?: [number, number, number][];
   /** Gate opening 0..1. */
   gate?: (f: number) => number;
   buses?: (f: number) => Bus[];
@@ -183,7 +185,7 @@ export const BlackoutDisplay: React.FC<{params: CityParams; position: Vec3; rotY
   const {frame} = useScene();
   const mode = params.displayMode?.(frame) ?? 'blackout';
   const clock = params.clock?.(frame) ?? '23:58';
-  const tex = mode === 'off' ? null : mode === 'relocation' ? CT.relocationBoard(Math.floor(frame / 45) % 4) : CT.blackoutBoard(clock);
+  const tex = mode === 'off' ? null : mode === 'relocation' ? CT.relocationBoard(Math.floor(frame / 45) % 4) : mode === 'assignment' ? CT.assignmentBoard(Math.floor(frame / 40) % 3) : CT.blackoutBoard(clock);
   const screen = usePS1Material({map: tex ?? CT.darkScreen(), emissive: mode === 'off' ? 0 : 1, fog: 0.5}, [tex]);
   const frameM = usePS1Material({map: textures.metal('#2e302e')});
   return (
@@ -307,6 +309,30 @@ const Street: React.FC<{params: CityParams}> = ({params}) => {
 
 // ---------------------------------------------------------------- the wall, gate, ramp, field
 
+/** Ramp pitch: the cutting drops 4 m over 34 m from the avenue (z -232) to the depot portal (z -198). */
+export const RAMP_A = Math.atan2(4, 34);
+/** Road height at z on the avenue / ramp (buses ride it). */
+export const roadY = (z: number) => (z > -232 && z < -198 ? (-4 * (z + 232)) / 34 : z >= -198 ? -4 : 0);
+
+/** City ground: one slab with a hole cut for the depot ramp. */
+const Ground: React.FC = () => {
+  const pieces: [number, number, number, number][] = [
+    // x0, x1, z0, z1
+    [-450, 450, -198, 150],
+    [-450, 450, -300, -232],
+    [-450, -5.8, -232, -198],
+    [5.8, 450, -232, -198],
+  ];
+  return (
+    <>
+      {pieces.map(([x0, x1, z0, z1], i) => (
+        <Panel key={i} size={[x1 - x0, z1 - z0]} position={[(x0 + x1) / 2, 0, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} tile={[5, 5]} material={{map: textures.concrete('#3a3934')}} density={0.1} />
+      ))}
+    </>
+  );
+};
+
+
 const Wall: React.FC<{params: CityParams}> = ({params}) => {
   const {frame} = useScene();
   const W = CITY;
@@ -364,16 +390,26 @@ const Wall: React.FC<{params: CityParams}> = ({params}) => {
       ))}
       {/* The garage ramp: a cutting down into the ground with a portal */}
       <group position={[CITY.ramp.x, 0, CITY.ramp.z]}>
+        {/* Retaining walls (inner faces), parapets, the portal at the low (south) end */}
         {[-1, 1].map((s) => (
-          <Block key={`rw${s}`} size={[0.8, 1.2, 34]} position={[s * 5.4, 0.6, 17]} material={conc} />
+          <group key={`rw${s}`}>
+            <Block size={[0.8, 5.6, 34]} position={[s * 5.4, -1.6, 17]} material={conc} />
+          </group>
         ))}
-        <Block size={[12, 6, 2]} position={[0, 3, 34]} material={conc} />
-        <Panel size={[9.6, 5.5]} position={[0, -2.6, 33.9]} rotation={[0, Math.PI, 0]} material={{color: '#030303'}} />
-        <Panel size={[10, 34]} position={[0, -1.6, 17]} rotation={[-Math.PI / 2 - 0.1, 0, 0]} material={{map: textures.concrete('#3a3a36')}} />
-        <Panel size={[7, 1.1]} position={[0, 4.6, 32.98]} rotation={[0, Math.PI, 0]} material={{map: CT.sign(['MUNICIPAL TRANSPORT', 'DEPOT B'], '#9e9a86', '#161614'), layer: -1}} />
+        <Block size={[12, 4.5, 2]} position={[0, 3.75, 35]} material={conc} />
+        <Block size={[12, 6, 6]} position={[0, -1.5, 39]} material={conc} />
+        <Panel size={[10, 5.5]} position={[0, -1.25, 34.02]} rotation={[0, Math.PI, 0]} material={{color: '#050505', emissive: 0}} />
+        <Panel size={[10, 34.24]} position={[0, -2, 17]} rotation={[-Math.PI / 2 + RAMP_A, 0, 0]} tile={[3, 3]} material={{map: textures.concrete('#3a3a36')}} />
+        <Panel size={[7, 1.1]} position={[0, 4.6, 33.98]} rotation={[0, Math.PI, 0]} material={{map: CT.sign(['MUNICIPAL TRANSPORT', 'DEPOT B'], '#9e9a86', '#161614'), layer: -1}} />
+        {/* Portal lamps */}
+        {[-1, 1].map((s) => (
+          <mesh key={`pl${s}`} material={lampM} position={[s * 4, 1.9, 33.6]}>
+            <boxGeometry args={[0.6, 0.3, 0.3]} />
+          </mesh>
+        ))}
       </group>
       {/* Avenue from the ramp to the gate */}
-      <Panel size={[16, 80]} position={[0, 0.02, -262]} rotation={[-Math.PI / 2, 0, 0]} tile={[4, 4]} material={{map: textures.concrete('#34332f'), layer: 1}} />
+      <Panel size={[16, 68]} position={[0, 0.02, -266]} rotation={[-Math.PI / 2, 0, 0]} tile={[4, 4]} material={{map: textures.concrete('#34332f'), layer: 1}} />
     </group>
   );
 };
@@ -385,8 +421,7 @@ const Field: React.FC = () => {
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i);
-      const zz = -y; // plane is rotated so local y -> -z
-      const d = (zz + 450) / 900; // 0 near .. 1 far
+      const d = (y + 450) / 900; // local +y maps to world -z after the rotation: 0 near .. 1 far
       const h = Math.max(0, d - 0.25) * (18 + 38 * Math.sin(x * 0.004 + 1.3) * Math.sin(x * 0.0021 + 0.4) + 22 * Math.sin(x * 0.011)) + (hash(i) - 0.5) * 2;
       p.setZ(i, Math.max(0, h));
     }
@@ -528,8 +563,8 @@ const Apartment: React.FC<{params: CityParams}> = ({params}) => {
       {[-0.62, 0.62].map((dx) => (
         <Block key={dx} size={[0.05, 0.72, 0.56]} position={[cx + 0.2 + dx, y + 0.36, A.z0 + 0.4]} material={{map: textures.laminate('#4e4030')}} />
       ))}
-      <Block size={[0.44, 0.44, 0.44]} position={[cx + 0.2, y + 0.45, A.z0 + 0.95]} material={{map: textures.laminate('#4a3c2c')}} />
-      <Block size={[0.44, 0.5, 0.05]} position={[cx + 0.2, y + 0.92, A.z0 + 1.16]} material={{map: textures.laminate('#4a3c2c')}} />
+      <Block size={[0.44, 0.44, 0.44]} position={[cx + 0.2, y + 0.22, A.z0 + 1.07]} material={{map: textures.laminate('#4a3c2c')}} />
+      <Block size={[0.44, 0.5, 0.05]} position={[cx + 0.2, y + 0.69, A.z0 + 1.28]} material={{map: textures.laminate('#4a3c2c')}} />
       <group position={[cx + 0.75, y + 0.77, A.z0 + 0.35]}>
         <Block size={[0.12, 0.02, 0.12]} position={[0, 0, 0]} material={{map: textures.metal('#3a3a36')}} />
         <Block size={[0.02, 0.34, 0.02]} position={[0, 0.17, 0]} material={{map: textures.metal('#3a3a36')}} />
@@ -647,6 +682,8 @@ const ObsRoom: React.FC<{params: CityParams}> = ({params}) => {
         <Block size={[0.02, 0.6, 0.02]} position={[0, -0.3, 0]} material={{color: '#1a1a1a'}} />
         <Block size={[0.4, 0.14, 0.4]} position={[0, -0.66, 0]} material={{map: textures.metal('#3e3e3a')}} />
       </group>
+      {/* Dust shaken loose from the ceiling */}
+      {tr > 0.0005 && <Dust x0={O.x0 + 0.5} x1={O.x1 - 0.5} z0={O.z0 + 0.4} z1={O.z1 - 0.4} y0={y} y1={y + O.h} k={Math.min(1, tr * 60)} />}
       {/* Corridor: dead tubes, pipes */}
       <Block size={[W, 0.12, 0.12]} position={[cx, y + O.h - 0.3, corr.z1 - 0.2]} material={{map: textures.metal('#3a3c3a')}} />
       {/* Close the rest of the storey */}
@@ -658,6 +695,38 @@ const ObsRoom: React.FC<{params: CityParams}> = ({params}) => {
     </group>
   );
 };
+
+const Dust: React.FC<{x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; k: number}> = ({x0, x1, z0, z1, y0, y1, k}) => {
+  const {frame} = useScene();
+  const m = usePS1Material({color: '#b8b4a4', emissive: 0.6, transparent: true, opacity: 0.8, flat: true, fog: 0.5, depthWrite: false});
+  m.uniforms.uOpacity.value = 0.75 * k;
+  const N = 90;
+  return (
+    <group>
+      {Array.from({length: N}, (_, i) => {
+        const h = y1 - y0;
+        const sp = 0.25 + hash(i * 3.3) * 0.5;
+        const yy = y1 - ((frame / 30) * sp + hash(i * 7.1) * h) % h;
+        const x = x0 + hash(i * 1.7) * (x1 - x0) + Math.sin(frame * 0.05 + i) * 0.05;
+        const z = z0 + hash(i * 5.9) * (z1 - z0);
+        const sz = 0.012 + hash(i * 9.2) * 0.02;
+        return (
+          <mesh key={i} material={m} position={[x, yy, z]}>
+            <boxGeometry args={[sz, sz * 2.5, sz]} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
+/** A suitcase standing on the ground (left behind). */
+const CaseOnGround: React.FC<{x: number; z: number; r: number}> = ({x, z, r}) => (
+  <group position={[x, 0, z]} rotation={[0, r, 0]}>
+    <Block size={[0.46, 0.34, 0.14]} position={[0, 0.17, 0]} material={{map: textures.cloth(hash(x * 3 + z) > 0.5 ? '#5a4632' : '#3e4440')}} />
+    <Block size={[0.11, 0.02, 0.025]} position={[0, 0.35, 0]} material={{map: textures.plastic('#1e1a16')}} />
+  </group>
+);
 
 // ---------------------------------------------------------------- the power station (separate room)
 
@@ -734,6 +803,9 @@ const Station: React.FC<{params: CityParams}> = ({params}) => {
         <Block size={[1.6, 0.05, 0.8]} position={[0.8, 0.74, 0.6]} material={{map: textures.laminate('#4e4030')}} />
         <Block size={[1.5, 0.7, 0.7]} position={[0.8, 0.36, 0.6]} material={{map: textures.metal('#5a5a52')}} />
         <Block size={[0.5, 1.3, 0.6]} position={[2.3, 0.65, 1.6]} material={{map: textures.metal('#6a6a5e')}} />
+        {/* David's chair */}
+        <Block size={[0.5, 0.44, 0.5]} position={[0.8, 0.22, 1.5]} material={{map: textures.cloth('#3a3a34')}} />
+        <Block size={[0.5, 0.6, 0.08]} position={[0.8, 0.74, 1.76]} material={{map: textures.cloth('#3a3a34')}} />
         <group position={[1.35, 0.77, 0.5]} rotation={[-0.25, 0.4, 0]}>
           <Block size={[0.16, 0.12, 0.012]} position={[0, 0.06, 0]} material={{map: textures.laminate('#2a2018')}} />
           <Panel size={[0.13, 0.095]} position={[0, 0.06, 0.007]} material={{map: CT.wifePhoto(), emissive: 0.1, layer: -1}} />
@@ -795,8 +867,6 @@ export const LastCity: React.FC<{params?: CityParams}> = ({params}) => {
   const {frame} = useScene();
   const show = new Set(p.show);
   const night = !!p.night;
-  const ground = usePS1Material({map: textures.concrete('#3a3934'), repeat: [180, 90]});
-  const groundGeo = useMemo(() => new THREE.PlaneGeometry(900, 450, 90, 45), []);
   const buses = p.buses?.(frame) ?? [];
   const cr = p.creature?.(frame) ?? null;
   const ap = CITY.apt;
@@ -805,7 +875,7 @@ export const LastCity: React.FC<{params?: CityParams}> = ({params}) => {
     <group>
       {(show.has('city') || show.has('street') || show.has('apartment') || show.has('obs') || show.has('wall') || show.has('farewell')) && (
         <>
-          <mesh geometry={groundGeo} material={ground} position={[0, 0, -75]} rotation={[-Math.PI / 2, 0, 0]} />
+          <Ground />
           {TOWERS.map((t) => (
             <TowerBox key={t.i} t={t} night={night} lit={p.windows ? p.windows(frame, t.i, t.x, t.z) : 1} hollow={t.i === APT_TOWER && show.has('apartment') ? {y0: ap.y, y1: ap.y + ap.h} : undefined} />
           ))}
@@ -826,6 +896,7 @@ export const LastCity: React.FC<{params?: CityParams}> = ({params}) => {
         <BusMesh key={i} b={b} />
       ))}
       {cr && <Creature009 s={cr} />}
+      {p.leftCases?.map(([x, z, r], i) => <CaseOnGround key={`lc${i}`} x={x} z={z} r={r} />)}
     </group>
   );
 };
