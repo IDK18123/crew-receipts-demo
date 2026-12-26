@@ -137,6 +137,8 @@ export interface CharacterInstance {
   space?: (frame: number) => {position: Vec3; rotation: Vec3; scale: number | Vec3};
   /** Uncanny distortion: stretched body, crooked head, nervous twitching. */
   distort?: {stretch?: number; tilt?: number; twitch?: number};
+  /** Opt-in: glowing eyes (unlit emissive), e.g. '#d1e4ec'. size scales the glow (default 1). */
+  eyeGlow?: {color: string; size?: number; dy?: number; spread?: number};
 }
 
 export interface CharacterProp {
@@ -299,4 +301,10 @@ export interface SceneSpec {
   camera: CameraSpec;
   audio?: AudioSpec;
   look?: LookSpec;
+  /** Opt-in (live specs): output frame -> the frame the scene is evaluated at (retiming, speed ramps; may be fractional). */
+  timeMap?: (frame: number) => number;
+  /** Opt-in: composition frame rate when it differs from `fps` (with timeMap; `fps` stays the evaluation rate). */
+  outputFps?: number;
+  /** Opt-in (with timeMap): evaluate the camera at the output frame instead of the retimed frame. */
+  cameraAtOutput?: boolean;
 }

@@ -19,7 +19,7 @@ export const Root: React.FC = () => (
         id={s.id}
         component={SceneComp as React.FC<any>}
         durationInFrames={s.durationInFrames}
-        fps={s.fps}
+        fps={s.outputFps ?? s.fps}
         width={s.width ?? 1080}
         height={s.height ?? 1920}
         defaultProps={{spec: s}}

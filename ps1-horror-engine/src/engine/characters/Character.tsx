@@ -283,7 +283,7 @@ const HemSkirt: React.FC<{H: number; build: number; color: string; pose: Pose}> 
   );
 };
 
-export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: CharacterProp[]; stretch?: number}> = ({def, pose, props, stretch}) => {
+export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: CharacterProp[]; stretch?: number; eyeGlow?: {color: string; size?: number; dy?: number; spread?: number}}> = ({def, pose, props, stretch, eyeGlow}) => {
   const {shared} = useScene();
   const P = useMemo(() => proportions(def), [def]);
   const H = def.height;
@@ -482,6 +482,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
                     </group>
                   ))}
                 {def.hairStyle === 'long' && <mesh geometry={geo.hairBack} material={parts.hair} />}
+                {eyeGlow && <GlowEyes color={eyeGlow.color} size={eyeGlow.size ?? 1} spread={eyeGlow.spread ?? 1} head={P.head} y={eyeY + (eyeGlow.dy ?? 0) * P.head} z={eyeFront - (def.face === 'hi' ? 0.012 : 0.004)} />}
                 {def.face === 'hi' ? (
                   <HiFace def={def} P={P} pose={pose} shared={shared} skinMat={parts.skin} hairMat={parts.hair} />
                 ) : (
@@ -532,5 +533,45 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
         </group>
       </group>
     </group>
+  );
+};
+
+/** Opt-in glowing eyes: an unlit core and a soft additive halo per eye (not fogged, not tone mapped). */
+let glowTex: THREE.Texture | null = null;
+/** Soft radial falloff for the eye halo (shared). */
+const glowTexture = () => {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 32, 32);
+  glowTex = new THREE.CanvasTexture(c);
+  return glowTex;
+};
+
+const GlowEyes: React.FC<{color: string; size: number; spread: number; head: number; y: number; z: number}> = ({color, size, spread, head, y, z}) => {
+  const mats = useMemo(() => {
+    const core = new THREE.MeshBasicMaterial({color, fog: false, toneMapped: false});
+    const halo = new THREE.MeshBasicMaterial({color, map: glowTexture(), fog: false, toneMapped: false, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false});
+    return {core, halo};
+  }, [color]);
+  return (
+    <>
+      {[-1, 1].map((s) => (
+        <group key={`ge${s}`} position={[s * head * 0.19 * spread, y, z]}>
+          <mesh material={mats.core} scale={[size, size, 1]}>
+            <boxGeometry args={[head * 0.17, head * 0.075, 0.004]} />
+          </mesh>
+          <mesh material={mats.halo} position={[0, 0, -0.004]} rotation={[0, Math.PI, 0]} scale={[size, size, 1]}>
+            <planeGeometry args={[head * 0.5, head * 0.3]} />
+          </mesh>
+        </group>
+      ))}
+    </>
   );
 };

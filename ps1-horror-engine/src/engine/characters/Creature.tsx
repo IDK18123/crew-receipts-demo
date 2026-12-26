@@ -433,6 +433,9 @@ const DIM = {
 
 export const Creature: React.FC<{pose: CreaturePose; variant?: CreatureVariant; scale?: number; t?: number; noHat?: boolean; blobs?: boolean; noHead?: boolean}> = ({pose, variant = 'santa', scale = 1, t = 0, noHat, blobs = true, noHead}) => {
   const mats = useMats(variant);
+  // Opt-in (showcase): environment param `creatureGlow` gives the creature glowing eyes.
+  const glowColor = (useScene().spec.environment.params as {creatureGlow?: string} | undefined)?.creatureGlow;
+  const glowMats = useMemo(() => (glowColor ? {core: new THREE.MeshBasicMaterial({color: glowColor, fog: false, toneMapped: false}), halo: new THREE.MeshBasicMaterial({color: glowColor, fog: false, toneMapped: false, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false})} : null), [glowColor]);
   const s = scale;
   const him = variant === 'him';
   const pel = v3(pose.pelvis), che = v3(pose.chest);
@@ -533,6 +536,13 @@ export const Creature: React.FC<{pose: CreaturePose; variant?: CreatureVariant; 
   // Nose: long, narrow.
   out.push(<mesh key={K()} geometry={boxGeo} material={mats.face} position={headC.clone().add(hu.clone().multiplyScalar(HH * 0.02)).add(hf.clone().multiplyScalar(0.2 * s)).toArray()} quaternion={hq} scale={[0.04 * s, 0.13 * s, 0.05 * s]} />);
 
+  if (glowMats) {
+    for (const sd of [-1, 1]) {
+      const p = headC.clone().add(hu.clone().multiplyScalar(HH * 0.06)).add(hf.clone().multiplyScalar(0.2 * s)).add(hr.clone().multiplyScalar(sd * 0.085 * s));
+      out.push(<mesh key={K()} geometry={boxGeo} material={glowMats.core} position={p.toArray()} quaternion={hq} scale={[0.07 * s, 0.03 * s, 0.02 * s]} />);
+      out.push(<mesh key={K()} geometry={boxGeo} material={glowMats.halo} position={p.clone().add(hf.clone().multiplyScalar(0.005 * s)).toArray()} quaternion={hq} scale={[0.14 * s, 0.075 * s, 0.01 * s]} />);
+    }
+  }
   // Beard: long, matted strands hanging from the jaw toward the ground.
   const chin = headC.clone().sub(hu.clone().multiplyScalar(HH * 0.2)).add(hf.clone().multiplyScalar(0.13 * s));
   const strands = him ? 0 : 15;

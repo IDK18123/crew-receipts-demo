@@ -55,7 +55,8 @@ export const DEFAULT_LOOK = {
  * which is both the PS1 look and the main reason renders are fast.
  */
 export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
-  const frame = useCurrentFrame();
+  const rawFrame = useCurrentFrame();
+  const frame = spec.timeMap ? spec.timeMap(rawFrame) : rawFrame;
   const {width, height} = useVideoConfig();
   const look = {...DEFAULT_LOOK, ...spec.look};
   const fps = spec.fps;
@@ -85,7 +86,7 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
       return [p.inst.id, p.inst.elevation ? ([h[0], h[1] + p.inst.elevation, h[2]] as Vec3) : h];
     }),
   );
-  const camera = evaluateCamera(spec.camera, frame, fps, heads);
+  const camera = evaluateCamera(spec.camera, spec.cameraAtOutput ? rawFrame : frame, fps, heads);
 
   // ---- lights → shared uniforms (fake per-vertex lighting)
   const levels = new Map(
@@ -180,17 +181,17 @@ export const SceneRenderer: React.FC<{spec: SceneSpec}> = ({spec}) => {
                 return (
                   <group key={inst.id} position={sp.position} rotation={sp.rotation} scale={sp.scale}>
                     <group position={[0, inst.elevation ?? 0, 0]}>
-                      <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
+                      <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} eyeGlow={inst.eyeGlow} />
                     </group>
                   </group>
                 );
               }
               return inst.elevation ? (
                 <group key={inst.id} position={[0, inst.elevation, 0]}>
-                  <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
+                  <Character def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} eyeGlow={inst.eyeGlow} />
                 </group>
               ) : (
-                <Character key={inst.id} def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} />
+                <Character key={inst.id} def={def} pose={pose} props={inst.props} stretch={inst.distort?.stretch} eyeGlow={inst.eyeGlow} />
               );
             })}
             {!spec.look?.debug && <FogSheets fog={env.fog} />}
