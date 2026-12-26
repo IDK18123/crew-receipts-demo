@@ -1,0 +1,251 @@
+{
+ "fps": 30,
+ "ts_out": "../../../src/productions/the-last-city/timing.ts",
+ "tighten": {
+  "lead": 0.05,
+  "tail": 0.3,
+  "max_gap": 0.9,
+  "keep_gap": 0.65,
+  "thresh": -42
+ },
+ "clips": [
+  {
+   "id": "s01",
+   "src": "s01.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "In my city, leaving a light on after midnight",
+    "is punishable by death.",
+    "I used to think that was extreme."
+   ]
+  },
+  {
+   "id": "s02",
+   "src": "s02.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I grew up in District 6,",
+    "where every citizen was assigned an occupation",
+    "on their eighteenth birthday.",
+    "My father maintained the electrical grid.",
+    "My mother worked in agriculture.",
+    "Every year, the government selected hundreds of citizens",
+    "for permanent relocation to neighboring cities."
+   ]
+  },
+  {
+   "id": "s03",
+   "src": "s03.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Six years ago, my mother was selected.",
+    "She promised she'd write to me.",
+    "And she did. Every month.",
+    "She told me about her new apartment, her garden,",
+    "and how beautiful the other city was.",
+    "I was happy for her."
+   ]
+  },
+  {
+   "id": "s04",
+   "src": "s04.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Until one evening, while working at the power station,",
+    "I discovered something that didn't make sense.",
+    "None of the neighboring cities had reported",
+    "electrical activity in twenty-seven years.",
+    "I brought the records to my supervisor, David."
+   ]
+  },
+  {
+   "id": "s05",
+   "src": "s05.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "He lowered his head.",
+    "For a moment, he wouldn't even look at me."
+   ]
+  },
+  {
+   "id": "s06",
+   "src": "s06.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "That night, David took me into an abandoned observation room",
+    "overlooking the perimeter wall.",
+    "At midnight, the sirens sounded.",
+    "The entire city went dark."
+   ]
+  },
+  {
+   "id": "s07",
+   "src": "s07.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Several government buses emerged from an underground garage",
+    "and passed through the perimeter gates.",
+    "They stopped in an empty field beyond the walls.",
+    "Dozens of people stepped out, carrying suitcases.",
+    "Some were holding their children's hands.",
+    "The buses drove away."
+   ]
+  },
+  {
+   "id": "s08",
+   "src": "s08.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "For a moment, nothing happened.",
+    "Then the ground began to tremble.",
+    "Something enormous emerged from the darkness.",
+    "I could barely make out its silhouette.",
+    "But I could hear the people screaming.",
+    "David pulled me away from the window."
+   ]
+  },
+  {
+   "id": "s09",
+   "src": "s09b.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "I wanted to believe my mother had somehow escaped.",
+    "That maybe her bus had gone somewhere else.",
+    "But deep down, I knew.",
+    "There were no neighboring cities.",
+    "There was no relocation program.",
+    "For six years, I'd been writing letters",
+    "to a woman who was already dead."
+   ]
+  },
+  {
+   "id": "s10",
+   "src": "s10.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "The government knew exactly what lived beyond those walls.",
+    "And every year, they gave it more people."
+   ]
+  },
+  {
+   "id": "s11",
+   "src": "s11.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "This morning, someone knocked on my apartment door.",
+    "There was an envelope waiting for me.",
+    "I recognized the government seal.",
+    "Inside were four words."
+   ]
+  },
+  {
+   "id": "s12",
+   "src": "s12.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "You have been selected."
+   ],
+   "tighten": {
+    "lead": 0.05,
+    "tail": 0.5,
+    "max_gap": 0.9,
+    "keep_gap": 0.6,
+    "thresh": -48
+   }
+  },
+  {
+   "id": "p1",
+   "src": "p1.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "David, my mother lives in one of these cities.",
+    "How could there be no electricity?"
+   ]
+  },
+  {
+   "id": "d1",
+   "src": "d1.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=160:g=1",
+   "phrases": [
+    "When did she leave?"
+   ]
+  },
+  {
+   "id": "p2",
+   "src": "p2.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "Six years ago. Why?"
+   ]
+  },
+  {
+   "id": "d2",
+   "src": "d2.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=160:g=1",
+   "phrases": [
+    "My wife was selected eight years ago.",
+    "I still get letters from her."
+   ],
+   "tighten": {
+    "lead": 0.05,
+    "tail": 0.3,
+    "max_gap": 1.4,
+    "keep_gap": 1.2,
+    "thresh": -42
+   }
+  },
+  {
+   "id": "p3",
+   "src": "p3.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=180:g=1.5",
+   "phrases": [
+    "What are you trying to tell me?"
+   ]
+  },
+  {
+   "id": "d3",
+   "src": "d3.mp3",
+   "gain_to": -19,
+   "fx": "highpass=f=70,lowshelf=f=160:g=1",
+   "phrases": [
+    "Come back here before midnight.",
+    "There's something you need to see."
+   ]
+  },
+  {
+   "id": "p4",
+   "src": "p4.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=80",
+   "phrases": [
+    "Why are they leaving them out there?"
+   ]
+  },
+  {
+   "id": "d4",
+   "src": "d4.mp3",
+   "gain_to": -21,
+   "fx": "highpass=f=80",
+   "phrases": [
+    "Just watch."
+   ]
+  }
+ ]
+}

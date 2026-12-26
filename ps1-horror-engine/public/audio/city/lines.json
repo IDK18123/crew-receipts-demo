@@ -1,0 +1,292 @@
+{
+ "lines": [
+  {
+   "id": "s01",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[serious] In my city, leaving a light on after midnight is punishable by death. [pause] [quietly] I used to think that was extreme.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s02",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[reflective] I grew up in District 6, where every citizen was assigned an occupation on their eighteenth birthday. My father maintained the electrical grid. My mother worked in agriculture. Every year, the government selected hundreds of citizens for permanent relocation to neighboring cities.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s03",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[softly] Six years ago, my mother was selected. [warmly] She promised she'd write to me. And she did. Every month. She told me about her new apartment, her garden, and how beautiful the other city was. [gently] I was happy for her.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s04",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[uneasy] Until one evening, while working at the power station, I discovered something that didn't make sense. None of the neighboring cities had reported electrical activity in twenty-seven years. I brought the records to my supervisor, David.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s05",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quietly] He lowered his head. For a moment, he wouldn't even look at me.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s06",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[tense, quiet] That night, David took me into an abandoned observation room overlooking the perimeter wall. At midnight, the sirens sounded. The entire city went dark.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s07",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] Several government buses emerged from an underground garage and passed through the perimeter gates. They stopped in an empty field beyond the walls. Dozens of people stepped out, carrying suitcases. Some were holding their children's hands. [pause] The buses drove away.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s08",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[hushed] For a moment, nothing happened. Then the ground began to tremble. [shaken] Something enormous emerged from the darkness. I could barely make out its silhouette. But I could hear the people screaming. [breathing heavily] David pulled me away from the window.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s09",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[sad] I wanted to believe my mother had somehow escaped. That maybe her bus had gone somewhere else. [pause] But deep down, I knew. There were no neighboring cities. There was no relocation program. [voice breaking] For six years, I'd been writing letters to a woman who was already dead.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s10",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quiet, bitter] The government knew exactly what lived beyond those walls. And every year, they gave it more people.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s11",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[quiet, defeated] This morning, someone knocked on my apartment door. There was an envelope waiting for me. I recognized the government seal. Inside were four words.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s12",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[terrified whisper] You have been selected.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p1",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[confused] David, my mother lives in one of these cities. How could there be no electricity?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "d1",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[cautious] When did she leave?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p2",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[puzzled] Six years ago. Why?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "d2",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[quietly, holding back grief] My wife was selected eight years ago. [pause] I still get letters from her.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p3",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[uncomfortable, quiet] What are you trying to tell me?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "d3",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[tired, reluctant] Come back here before midnight. There's something you need to see.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "p4",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[whispers] Why are they leaving them out there?",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "d4",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[whispers] Just watch.",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s01b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[serious] In my city, leaving a light on after midnight is punishable by death. [pause] [quietly] I used to think that was extreme.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s09b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[sad] I wanted to believe my mother had somehow escaped. That maybe her bus had gone somewhere else. [pause] But deep down, I knew. There were no neighboring cities. There was no relocation program. [voice breaking] For six years, I'd been writing letters to a woman who was already dead.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "s12b",
+   "voice": "kQtWvTDFsaa3rvevi1cB",
+   "model": "eleven_v3",
+   "text": "[terrified whisper] You have been selected.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "id": "d2b",
+   "voice": "pqHfZKP75CvOlQylNhV4",
+   "model": "eleven_v3",
+   "text": "[quietly, holding back grief] My wife was selected eight years ago. [pause] I still get letters from her.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true
+   }
+  }
+ ]
+}
