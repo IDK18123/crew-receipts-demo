@@ -51,6 +51,8 @@ export interface Bus {
   sign?: string;
 }
 
+export interface Paper {p: Vec3; r: Vec3; w: number; h: number; tex: 'letter' | 'envelope' | 'selected' | 'blank'}
+
 export interface CityParams {
   show: CityModule[];
   /** Night (lit windows, lamps) vs day. */
@@ -81,6 +83,10 @@ export interface CityParams {
   memory?: boolean;
   /** Street lamps level (0..1) at a frame. */
   lamps?: (f: number) => number;
+  /** Paper held in a scene (letters, the envelope, the card): world placement per frame. */
+  papers?: (f: number) => Paper[];
+  /** Desk letters count per frame (overrides `letters`). */
+  lettersAt?: (f: number) => number;
   /** Wall searchlights level at a frame. */
   wallLights?: (f: number) => number;
 }
@@ -510,7 +516,7 @@ const Apartment: React.FC<{params: CityParams}> = ({params}) => {
   const cx = (A.x0 + A.x1) / 2, cz = (A.z0 + A.z1) / 2;
   const W = A.x1 - A.x0, D = A.z1 - A.z0;
   const corr = {z0: A.z1, z1: A.z1 + 2.2};
-  const n = params.letters ?? 0;
+  const n = params.lettersAt ? params.lettersAt(frame) : params.letters ?? 0;
   const winX0 = cx - 1.1, winX1 = cx + 1.1, winY0 = y + 0.95, winY1 = y + 2.2;
   return (
     <group>
@@ -629,7 +635,7 @@ const ObsRoom: React.FC<{params: CityParams}> = ({params}) => {
   const D = O.z1 - O.z0;
   const cz = (O.z0 + O.z1) / 2;
   const wall = {map: CT.darkConcrete()};
-  const wy0 = y + 1.0, wy1 = y + 2.85;
+  const wy0 = y + 0.42, wy1 = y + 2.9;
   const corr = {z0: O.z1 + 0.2, z1: O.z1 + 3};
   return (
     <group>
@@ -658,7 +664,7 @@ const ObsRoom: React.FC<{params: CityParams}> = ({params}) => {
       <Panel size={[O.x1 - (O.doorX + 0.5), O.h]} position={[(O.doorX + 0.5 + O.x1) / 2, y + O.h / 2, O.z1 + 0.2]} material={wall} tile={[2, 2]} />
       <Panel size={[W, O.h]} position={[cx, y + O.h / 2, corr.z1]} rotation={[0, Math.PI, 0]} material={wall} tile={[2, 2]} />
       {/* Abandoned consoles along the window, dust sheets, a fallen chair, old monitors */}
-      {[27.5, 31, 34.5, 38, 41].map((x, i) => (
+      {[27.5, 41].map((x, i) => (
         <group key={x} position={[x + jit(i) * 0.2, y, O.z0 + 0.75]}>
           <Block size={[2.6, 0.8, 0.8]} position={[0, 0.4, 0]} material={{map: CT.console(i)}} />
           <Block size={[2.6, 0.06, 0.95]} position={[0, 0.83, 0.05]} rotation={[0.18, 0, 0]} material={{map: CT.consoleTop(i)}} />
@@ -676,8 +682,14 @@ const ObsRoom: React.FC<{params: CityParams}> = ({params}) => {
         <Block size={[0.45, 0.45, 0.04]} position={[0, 0.22, -0.2]} material={{map: textures.metal('#3a3a36')}} />
       </group>
       {/* Loose things that rattle when the ground shakes: a mug, a clipboard, a hanging lamp */}
-      <Block size={[0.08, 0.1, 0.08]} position={[33.9 + jit(7) * 0.4, y + 0.95 + Math.abs(jit(8)) * 0.3, O.z0 + 0.7]} material={{map: textures.plastic('#7a7468')}} />
-      <Block size={[0.24, 0.015, 0.32]} position={[30.6 + jit(9) * 0.3, y + 0.9, O.z0 + 0.62]} rotation={[0.18, jit(10) * 2, 0]} material={{map: textures.paper(5)}} />
+      {/* Low railing along the glass, a mug and a clipboard on the sill ledge */}
+      <Block size={[W - 5.6, 0.05, 0.05]} position={[cx, y + 0.95, O.z0 + 0.35]} material={{map: textures.metal('#2e3030')}} />
+      {[29.5, 32, 34.5, 37, 39.5].map((x) => (
+        <Block key={`rp${x}`} size={[0.05, 0.95, 0.05]} position={[x, y + 0.475, O.z0 + 0.35]} material={{map: textures.metal('#2e3030')}} />
+      ))}
+      <Block size={[W - 5.6, 0.04, 0.3]} position={[cx, wy0 - 0.02, O.z0 + 0.15]} material={{map: textures.concrete('#4a4844')}} />
+      <Block size={[0.08, 0.1, 0.08]} position={[36.9 + jit(7) * 0.4, wy0 + 0.05 + Math.abs(jit(8)) * 0.3, O.z0 + 0.18]} material={{map: textures.plastic('#7a7468')}} />
+      <Block size={[0.24, 0.015, 0.32]} position={[30.6 + jit(9) * 0.3, y + 0.9, O.z0 + 2.0]} rotation={[0.0, jit(10) * 2, 0]} material={{map: textures.paper(5)}} />
       <group position={[34, y + O.h, cz + 0.8]} rotation={[jit(11) * 3, 0, jit(12) * 3]}>
         <Block size={[0.02, 0.6, 0.02]} position={[0, -0.3, 0]} material={{color: '#1a1a1a'}} />
         <Block size={[0.4, 0.14, 0.4]} position={[0, -0.66, 0]} material={{map: textures.metal('#3e3e3a')}} />
@@ -716,6 +728,22 @@ const Dust: React.FC<{x0: number; x1: number; z0: number; z1: number; y0: number
           </mesh>
         );
       })}
+    </group>
+  );
+};
+
+const PaperMesh: React.FC<{q: Paper}> = ({q}) => {
+  const tex = q.tex === 'letter' ? CT.letterPage(1, ['My dearest,', 'The new apartment has', 'two windows and a', 'balcony. I grow tomatoes', 'there. You would love it.', 'All my love, Mum']) : q.tex === 'envelope' ? CT.envelopeFace() : q.tex === 'selected' ? CT.selectedNotice() : null;
+  const face = usePS1Material({map: tex ?? textures.paper(3), flat: true}, [tex]);
+  const back = usePS1Material({map: textures.paper(3)});
+  return (
+    <group position={q.p} rotation={q.r}>
+      <mesh material={face} position={[0, 0, 0.0015]}>
+        <planeGeometry args={[q.w, q.h]} />
+      </mesh>
+      <mesh material={back} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[q.w, q.h]} />
+      </mesh>
     </group>
   );
 };
@@ -896,6 +924,7 @@ export const LastCity: React.FC<{params?: CityParams}> = ({params}) => {
         <BusMesh key={i} b={b} />
       ))}
       {cr && <Creature009 s={cr} />}
+      {p.papers?.(frame).map((q, i) => <PaperMesh key={`pp${i}`} q={q} />)}
       {p.leftCases?.map(([x, z, r], i) => <CaseOnGround key={`lc${i}`} x={x} z={z} r={r} />)}
     </group>
   );

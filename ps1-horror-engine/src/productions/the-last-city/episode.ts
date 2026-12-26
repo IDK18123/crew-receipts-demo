@@ -1,6 +1,6 @@
 import type {CameraKey, CameraShot, CharacterAction, CharacterInstance, CharacterProp, DialogueLine, EpisodeSpec, LightSpec, SceneSpec, Vec2, Vec3} from '../../engine/types';
 import {clamp, hash, lerp, noise1, smoothstep} from '../../engine/timeline';
-import {CITY, roadY, type Bus, type CityModule, type CityParams, TOWERS} from './world';
+import {CITY, roadY, type Bus, type CityModule, type CityParams, type Paper, TOWERS} from './world';
 import type {CreatureState} from './creature';
 import {cityTex as CT} from './textures';
 import {TIMING} from './timing';
@@ -85,7 +85,7 @@ const night = (t: number) => t < C.b1 || (t >= C.f1 && t < C.k1);
 // ---- buses: three, out of the depot, up the ramp, through the gate, a stop in the field, away.
 
 type P3 = [number, number, number];
-const OUT_PATH: P3[] = [[0, -4, -186], [0, -4, -198], [0, 0, -232], [0, 0, -305], [0, 0, -380], [6, 0, -404], [26, 0, -424], [70, 0, -446], [180, 0, -478], [420, 0, -530]];
+const OUT_PATH: P3[] = [[0, -4, -186], [0, -4, -198], [0, 0, -232], [0, 0, -305], [0, 0, -440], [6, 0, -462], [26, 0, -480], [70, 0, -500], [180, 0, -530], [420, 0, -580]];
 const pathLen = (() => {
   const L = [0];
   for (let i = 1; i < OUT_PATH.length; i++) {
@@ -106,18 +106,19 @@ const pathAt = (s: number): {p: P3; dir: [number, number]} => {
   const dl = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
   return {p, dir: [(b[0] - a[0]) / dl, (b[2] - a[2]) / dl]};
 };
-const VMAX = 14;
+const VMAX = 18;
 interface BusPlan {t0: number; stopZ: number; depart: number}
 export const BUSES: BusPlan[] = [
-  {t0: 82.9, stopZ: -338, depart: 103.0},
-  {t0: 86.0, stopZ: -324, depart: 103.7},
-  {t0: 88.6, stopZ: -310, depart: 104.3},
+  {t0: 82.2, stopZ: -400, depart: 103.0},
+  {t0: 85.1, stopZ: -386, depart: 103.7},
+  {t0: 88.6, stopZ: -372, depart: 104.6},
 ];
 const sStop = (b: BusPlan) => -186 - b.stopZ + 0; // the path is straight to the stop
 /** Distance along the path at time t (accelerate 2 s, cruise, brake over the last 25 m, dwell, pull away). */
 const busS = (b: BusPlan, t: number) => {
   const S = sStop(b);
   const ta = 2, sa = (VMAX * ta) / 2, sd = 25, td = (2 * sd) / VMAX;
+  void sa;
   const tc = (S - sa - sd) / VMAX;
   const u = t - b.t0;
   if (u <= 0) return 0;
@@ -183,13 +184,13 @@ const FIELD: Walker[] = (() => {
   const chars = ['citA', 'citB', 'citC', 'citD', 'citE', 'citF'];
   let n = 0;
   for (let b = 0; b < 3; b++) {
-    const count = [7, 6, 5][b];
+    const count = [7, 7, 4][b];
     for (let k = 0; k < count; k++) {
       const i = n++;
       const dx = 4 + (i % 5) * 2.1 + hash(i * 3.1) * 1.4;
       const dz = BUSES[b].stopZ - 6 + Math.floor(k / 2) * 2.6 - hash(i * 5.7) * 1.8;
       const w: Walker = {id: `fp${i}`, c: chars[i % chars.length], bus: b, k, dest: [dx, dz], caseHand: hash(i * 2.3) > 0.35 ? (hash(i * 9.1) > 0.5 ? 'right' : 'left') : undefined};
-      if ((b === 0 && k === 2) || (b === 1 && k === 1) || (b === 2 && k === 3)) {
+      if ((b === 0 && k === 2) || (b === 1 && k === 1) || (b === 2 && k === 1)) {
         w.kid = `fk${i}`;
         w.caseHand = 'right';
         w.c = ['citB', 'citA', 'citF'][b];
@@ -199,7 +200,7 @@ const FIELD: Walker[] = (() => {
   }
   return out;
 })();
-const exitTime = (w: Walker) => busArrive(BUSES[w.bus]) + 1.0 + w.k * 0.42 + (w.kid ? 0.2 : 0);
+const exitTime = (w: Walker) => busArrive(BUSES[w.bus]) + 0.8 + w.k * 0.36 + (w.kid ? 0.2 : 0);
 const LOOK_UP: Vec3 = [55, 95, -930];
 
 const fieldCast = (): CharacterInstance[] =>
@@ -339,11 +340,11 @@ const davidStation: CharacterInstance = {
 // Observation room.
 const O = CITY.obs;
 const OY = O.y;
-const T_WIN: Vec2 = [33.6, -259.45];
-const D_WIN: Vec2 = [35.3, -259.55];
+const T_WIN: Vec2 = [33.6, -260.55];
+const D_WIN: Vec2 = [35.3, -260.6];
 const FLASH: CharacterProp = {item: 'flashlight', hand: 'right', active: [[F(C.f1) - 30, F(C.f2 + 1.2)]], tilt: [-Math.PI / 2 + 0.25, 0, 0], offset: [0, -0.06, 0.01]};
 const flashActs = (a: number, b: number): CharacterAction[] => [{type: 'reach', start: F(a), end: F(b), side: 'right', target: [0.18, 1.05, 0.55], local: true, ik: true, blend: 8}];
-const FIELD_LOOK: Vec3 = [8, 2, -330];
+const FIELD_LOOK: Vec3 = [8, 2, -390];
 
 const davidObs: CharacterInstance = {
   id: 'david',
@@ -398,12 +399,12 @@ const techSlumped: CharacterInstance = {
   id: 'tech',
   character: 'cityTech',
   elevation: OY,
-  position: [27.0, -253.2],
-  heading: 200,
+  position: [25.42, -253.4],
+  heading: -90,
   actions: [
-    {type: 'crouch', start: -9999, end: 99999, amount: 1, blend: 1},
-    {type: 'lean', start: -9999, end: 99999, amount: 0.5, tilt: 18, blend: 1},
-    {type: 'lookAt', start: -9999, end: 99999, target: [26.6, OY + 0.2, -251.8], blend: 1},
+    {type: 'sit', start: -9999, end: 99999, transition: 1, seatHeight: 0.12},
+    {type: 'lean', start: -9999, end: 99999, amount: 0.35, tilt: 22, blend: 1},
+    {type: 'lookAt', start: -9999, end: 99999, target: [26.4, OY + 0.15, -253.2], blend: 1},
     {type: 'still', start: -9999, end: 99999, amount: 0.6, blend: 1},
   ],
 };
@@ -413,7 +414,8 @@ const A = CITY.apt;
 const AY = A.y;
 const DESK: Vec3 = [-47.05, AY + 0.77, -126.45];
 const CHAIR: Vec2 = [-47.05, -125.78];
-const holdLetter = (a: number, b: number): CharacterAction => ({type: 'reach', start: F(a), end: F(b), side: 'right', target: [0.06, 0.98, 0.36], local: true, ik: true, blend: 12});
+/** The letter he reads (c4, c5): held in both hands, tilted up toward his face. */
+const LET: Paper = {p: [-47.05, AY + 0.98, -126.1], r: [-0.95, 0, 0], w: 0.15, h: 0.21, tex: 'letter'};
 const LETTER_LINES = (i: number) =>
   [
     ['My dearest,', 'The new apartment has', 'two windows and a', 'balcony. I grow tomatoes', 'there. You would love it.', 'All my love, Mum'],
@@ -427,10 +429,10 @@ const techDeskMemory: CharacterInstance = {
   elevation: AY,
   position: CHAIR,
   heading: 0,
-  props: [{item: 'letter', hand: 'right', active: [[F(C.c4) - 20, F(C.c5 + 3)]], screen: () => CT.letterPage(1, LETTER_LINES(1)), tilt: [1.35, 0, 0], offset: [0, -0.04, -0.02]}],
   actions: [
     {type: 'sit', start: -9999, end: 99999, transition: 1},
-    holdLetter(C.c4 - 0.6, C.c5 + 3),
+    {type: 'reach', start: F(C.c4 - 0.6), end: F(C.d1), side: 'right', target: [LET.p[0] + 0.085, LET.p[1] - 0.02, LET.p[2] + 0.02], ik: true, blend: 1},
+    {type: 'reach', start: F(C.c4 - 0.6), end: F(C.d1), side: 'left', target: [LET.p[0] - 0.085, LET.p[1] - 0.02, LET.p[2] + 0.02], ik: true, blend: 1},
     {type: 'lookAt', start: -9999, end: F(C.c5 + 0.4), target: [DESK[0] + 0.05, AY + 0.95, DESK[2] + 0.2], blend: 10},
     {type: 'lookAt', start: F(C.c5 + 0.4), end: F(C.d1), target: [DESK[0] + 0.37, AY + 0.84, DESK[2] - 0.15], blend: 16},
     {type: 'smile', start: F(C.c5 - 0.2), end: F(C.d1), amount: 0.7, blend: 16},
@@ -452,16 +454,38 @@ const techDeskGrief: CharacterInstance = {
 };
 /** The morning: at the desk; the knock; the door; the envelope; the card. */
 const DOOR_SPOT: Vec2 = [-45.55, -122.75];
+/** The envelope and the card in his hands (k3-k5), by episode frame. */
+const ENV0: Vec3 = [-45.6, AY + 1.02, -123.68];
+const CARD1: Vec3 = [-45.6, AY + 1.2, -123.7];
+/** k3-k5: he has stepped back into the room with the envelope (staged facing the window). */
+const READ_SPOT: Vec2 = [-45.6, -123.25];
+const morningPapers = (f: number): Paper[] => {
+  const t = f / FPS;
+  const ra = -0.7;
+  const up: Vec3 = [0, Math.cos(ra), Math.sin(ra)];
+  const nrm: Vec3 = [0, -Math.sin(ra), Math.cos(ra)];
+  const u1 = smoothstep(C.k4 + 0.4, C.k4 + 1.6, t); // card slides out
+  const u2 = smoothstep(C.k4 + 1.9, C.k4 + 3.0, t); // card up to read, envelope lowered
+  const env: Paper = {p: [ENV0[0] - 0.12 * u2, ENV0[1] - 0.3 * u2, ENV0[2] + 0.12 * u2], r: [ra - 0.5 * u2, 0, 0.5 * u2], w: 0.22, h: 0.12, tex: 'envelope'};
+  if (t < C.k4 + 0.3) return [env];
+  const slide = 0.02 + 0.14 * u1;
+  const c0: Vec3 = [ENV0[0] + 0.01, ENV0[1] + up[1] * slide + nrm[1] * 0.004, ENV0[2] + up[2] * slide + nrm[2] * 0.004];
+  const card: Paper = {p: [lerp(c0[0], CARD1[0], u2), lerp(c0[1], CARD1[1], u2), lerp(c0[2], CARD1[2], u2)], r: [lerp(ra, -0.35, u2), 0, 0], w: 0.15, h: 0.21, tex: 'selected'};
+  return [env, card];
+};
+const down = (v: Vec3): Vec3 => [v[0], v[1] - AY, v[2]];
+/** A hand target on a paper's left (-1) or right (+1) edge, `dy` along its height (0 = centre). */
+const edgeOf = (q: Paper, side: -1 | 1, dy = 0): Vec3 => {
+  const ra = q.r[0];
+  const x = q.p[0] + side * (q.w / 2 + 0.01) * Math.cos(q.r[2]);
+  return [x, q.p[1] + Math.cos(ra) * dy * q.h * 0.5 + side * (q.w / 2) * Math.sin(q.r[2]), q.p[2] + Math.sin(ra) * dy * q.h * 0.5 + 0.015];
+};
 const techMorning: CharacterInstance = {
   id: 'tech',
   character: 'cityTech',
   elevation: AY,
   position: CHAIR,
   heading: 0,
-  props: [
-    {item: 'envelope', hand: 'left', active: [[F(C.k3) - 4, F(EV.black)]], screen: () => CT.envelopeFace(), tilt: [1.45, 0, 0.1], offset: [0.0, -0.05, -0.02]},
-    {item: 'letter', hand: 'right', active: [[F(C.k4 + 0.9), F(EV.black)]], screen: () => CT.selectedNotice(), tilt: [1.4, 0, 0], offset: [0, -0.04, -0.02]},
-  ],
   actions: [
     {type: 'sit', start: -9999, end: F(EV.knock + 0.9), transition: 14},
     {type: 'lookAt', start: -9999, end: F(EV.knock + 0.1), target: [DESK[0] - 0.2, DESK[1] + 0.05, DESK[2]], blend: 1},
@@ -473,11 +497,26 @@ const techMorning: CharacterInstance = {
     {type: 'reach', start: F(EV.doorOpen - 0.7), end: F(EV.doorOpen + 0.5), side: 'right', target: [A.door + 0.34, AY + 1.0, A.z1 - 0.1], ik: true, blend: 8},
     {type: 'lookAt', start: F(EV.doorOpen + 0.2), end: F(EV.doorOpen + 1.3), target: [A.door - 1, AY + 1.5, A.z1 + 3], blend: 10, maxYaw: 100},
     {type: 'lookAt', start: F(EV.doorOpen + 1.3), end: F(C.k3), target: [A.door + 0.05, AY, A.z1 + 0.45], blend: 12},
-    // k3..: he holds the envelope, opens it, the card.
-    {type: 'reach', start: F(C.k3 - 0.2), end: F(EV.black), side: 'left', target: [-0.08, 1.12, 0.34], local: true, ik: true, blend: 6},
-    {type: 'reach', start: F(C.k4), end: F(C.k4 + 0.9), side: 'right', target: [-0.02, 1.16, 0.36], local: true, ik: true, blend: 8},
-    {type: 'reach', start: F(C.k4 + 0.9), end: F(EV.black), side: 'right', target: [0.07, 1.26, 0.36], local: true, ik: true, blend: 14},
-    {type: 'lookAt', start: F(C.k3), end: F(EV.black), target: [-45.55, AY + 1.15, -123.2], blend: 8},
+    {type: 'expression', start: F(C.k4 + 1.4), end: F(EV.black), fear: 0.8, blend: 20},
+    {type: 'tremor', start: F(C.k4 + 1.0), end: F(EV.black), amount: 0.5, blend: 20},
+  ],
+};
+
+const techReading: CharacterInstance = {
+  id: 'tech',
+  character: 'cityTech',
+  elevation: AY,
+  position: READ_SPOT,
+  heading: 0,
+  actions: [
+    // k3..: back into the room with the envelope; he opens it; the card.
+    // follow() targets are not lowered by the engine for elevated characters: give them in floor space.
+    {type: 'reach', start: F(C.k3 - 0.2), end: F(EV.black), side: 'left', follow: (f) => down(edgeOf(morningPapers(f)[0], -1)), target: [0, 0, 0], ik: true, blend: 2},
+    {type: 'reach', start: F(C.k3 - 0.2), end: F(EV.black), side: 'right', follow: (f) => {
+      const ps = morningPapers(f);
+      return down(edgeOf(ps[ps.length - 1], 1, f / FPS > C.k4 + 0.3 ? 0.4 : 0));
+    }, target: [0, 0, 0], ik: true, blend: 2},
+    {type: 'lookAt', start: F(C.k3), end: F(EV.black), target: [-45.55, AY + 1.15, -123.15], blend: 8},
     {type: 'expression', start: F(C.k4 + 1.4), end: F(EV.black), fear: 0.8, blend: 20},
     {type: 'tremor', start: F(C.k4 + 1.0), end: F(EV.black), amount: 0.5, blend: 20},
   ],
@@ -627,6 +666,7 @@ const G_STATION: Grade = {ambient: '#6a7464', amb: 0.7, fog: ['#141812', 14, 70]
 const G_WARM: Grade = {ambient: '#c8b490', amb: 0.85, fog: ['#b8a07a', 10, 60], sat: 0.85, tint: '#ffecd0', exposure: 1.35};
 const G_APT_N: Grade = {ambient: '#4a4e5a', amb: 0.6, fog: ['#141820', 40, 700], sat: 0.6, tint: '#ece6dc', exposure: 1.5};
 const G_MORN: Grade = {ambient: '#8a94a4', amb: 0.85, fog: ['#9aa4b0', 40, 500], sat: 0.45, tint: '#dfe6f0', exposure: 1.35};
+const G_FIELD: Grade = {ambient: '#7a88a0', amb: 0.95, fog: ['#202832', 60, 1350], sat: 0.5, tint: '#d4dcea', exposure: 1.65};
 const G_OBS: Grade = {ambient: '#3e4858', amb: 0.6, fog: ['#161c24', 40, 1250], sat: 0.5, tint: '#d4dcea', exposure: 1.6};
 
 // ---------------------------------------------------------------- lights
@@ -641,7 +681,7 @@ const STREET_LAMPS = (lv = 1): LightSpec[] => [
 const GATE_LIGHTS: LightSpec[] = [
   sl('fl1', [-11, 16, -298], '#d8e4ec', 1.6, 34),
   sl('fl2', [11, 16, -298], '#d8e4ec', 1.6, 34),
-  sl('fo', [0, 14, -318], '#c8d4dc', 1.2, 40),
+  sl('fo', [6, 16, -385], '#c8d4dc', 1.3, 55),
 ];
 const busLights = (t0: number, t1: number): LightSpec[] =>
   BUSES.map((b, i) => {
@@ -771,15 +811,15 @@ const SHOTS: Shot[] = [
     cam: glide(K([33.4, OY + 1.7, -253], [-30, 30, -100], 66), K([33.2, OY + 1.7, -253.4], [-30, 26, -104], 64), C.f4, C.g1)},
 
   // ===== G — the buses.
-  {id: 'g1', a: C.g1, b: C.g2, show: ['city', 'wall'], g: G_DARK, lights: [...busLights(C.g1, C.g2), sl('portal', [0, 2, -200], '#e8f0f4', 0.8, 10)],
+  {id: 'g1', a: C.g1, b: C.g2, show: ['city', 'wall'], g: G_FIELD, lights: [...busLights(C.g1, C.g2), sl('portal', [0, 2, -200], '#e8f0f4', 0.8, 10)],
     cam: glide(K([7.2, 1.2, -238], [0, -0.5, -200], 52), K([7.0, 1.3, -240], [0, 0.5, -210], 52), C.g1, C.g2)},
-  {id: 'g2', a: C.g2, b: C.g3, show: ['city', 'wall'], g: G_DARK, lights: [...busLights(C.g2, C.g3), ...GATE_LIGHTS.slice(0, 2)],
+  {id: 'g2', a: C.g2, b: C.g3, show: ['city', 'wall'], g: G_FIELD, lights: [...busLights(C.g2, C.g3), ...GATE_LIGHTS.slice(0, 2)],
     cam: glide(K([-10, 1.4, -282], [0, 5, -304], 54), K([-10.5, 1.5, -283], [0, 5, -306], 52), C.g2, C.g3)},
   {id: 'g3', a: C.g3, b: C.g4, show: ['obs', 'wall', 'city'], g: G_OBS, cast: [davidObs, techObs], lights: [...busLights(C.g3, C.g4), OBS_MOON, ...GATE_LIGHTS.slice(2)],
     cam: glide(K([33.0, OY + 1.95, -256.6], [14, OY - 50, -350], 56), K([33.1, OY + 1.95, -257.2], [13, OY - 52, -350], 54), C.g3, C.g4)},
-  {id: 'g4', a: C.g4, b: C.g5, show: ['wall', 'city'], g: G_OBS, cast: crowd(C.g5), lights: [...busLights(C.g4, C.g5), ...GATE_LIGHTS.slice(2)],
+  {id: 'g4', a: C.g4, b: C.g5, show: ['wall', 'city'], g: G_FIELD, cast: crowd(C.g5), lights: [...busLights(C.g4, C.g5), ...GATE_LIGHTS.slice(2)],
     cam: glide(K([33.2, OY + 1.7, -260.8], [6, 1.5, -330], 9), K([33.2, OY + 1.7, -260.8], [6.5, 1.4, -328], 8), C.g4, C.g5)},
-  {id: 'g5', a: C.g5, b: C.g6, show: ['wall', 'city'], g: G_OBS, cast: crowd(C.g6), lights: [...busLights(C.g5, C.g6), ...GATE_LIGHTS.slice(2)],
+  {id: 'g5', a: C.g5, b: C.g6, show: ['wall', 'city'], g: G_FIELD, cast: crowd(C.g6), lights: [...busLights(C.g5, C.g6), ...GATE_LIGHTS.slice(2)],
     cam: (f) => {
       // Telephoto: follow the parent and child from bus 0.
       const t = f / FPS;
@@ -792,19 +832,19 @@ const SHOTS: Shot[] = [
     }},
   {id: 'g6', a: C.g6, b: C.g7, show: ['obs', 'wall', 'city'], g: G_OBS, cast: crowd(C.g7), lights: [...busLights(C.g6, C.g7), OBS_MOON, ...GATE_LIGHTS.slice(2)],
     cam: glide(K([32.6, OY + 1.7, -260.6], [24, 10, -400], 52), K([32.7, OY + 1.7, -260.7], [30, 10, -410], 52), C.g6, C.g7)},
-  {id: 'g7', a: C.g7, b: C.g8, show: ['obs', 'wall', 'city'], g: G_OBS, cast: [davidObs, techObs], lights: [OBS_MOON, sl('face', [33.4, OY + 1.8, -260.9], '#9aaac4', 0.8, 2.2)],
+  {id: 'g7', a: C.g7, b: C.g8, show: ['obs', 'wall', 'city'], g: G_OBS, cast: [davidObs, techObs], lights: [OBS_MOON, sl('face', [33.4, OY + 1.8, -260.9], '#9aaac4', 0.35, 2.2)],
     cam: fix(K([32.8, OY + 1.62, -260.75], [T_WIN[0], OY + 1.62, T_WIN[1]], 38))},
-  {id: 'g8', a: C.g8, b: C.h1, show: ['obs', 'wall', 'city'], g: G_OBS, cast: [davidObs, techObs], lights: [OBS_MOON, sl('face', [35.6, OY + 1.8, -261.0], '#9aaac4', 0.8, 2.2)],
+  {id: 'g8', a: C.g8, b: C.h1, show: ['obs', 'wall', 'city'], g: G_OBS, cast: [davidObs, techObs], lights: [OBS_MOON, sl('face', [35.6, OY + 1.8, -261.0], '#9aaac4', 0.35, 2.2)],
     cam: fix(K([34.7, OY + 1.58, -260.8], [D_WIN[0], OY + 1.6, D_WIN[1]], 38))},
 
   // ===== H — the entity.
-  {id: 'h1', a: C.h1, b: C.h2, show: ['wall', 'city'], g: G_OBS, cast: crowd(C.h2), lights: [...GATE_LIGHTS.slice(2)],
+  {id: 'h1', a: C.h1, b: C.h2, show: ['wall', 'city'], g: G_FIELD, cast: crowd(C.h2), lights: [...GATE_LIGHTS.slice(2)],
     cam: glide(K([33.2, OY + 1.7, -260.8], [8, 1.4, -328], 12), K([33.2, OY + 1.7, -260.8], [8, 1.4, -328], 10), C.h1, C.h2)},
   {id: 'h2', a: C.h2, b: C.h3, show: ['obs', 'wall', 'city'], g: G_OBS, lights: [OBS_MOON, OBS_IN],
     cam: quake(fix(K([33.2, OY + 1.25, -259.6], [33.9, OY + 0.9, -260.7], 44, 0.03)))},
   {id: 'h3', a: C.h3, b: C.h4, show: ['obs', 'wall', 'city'], g: {...G_OBS, fog: ['#1a2028', 60, 1450]}, cast: [davidObs, techObs, ...crowd(C.h4)], lights: [OBS_MOON, ...GATE_LIGHTS.slice(2)],
     cam: quake(glide(K([34.4, OY + 1.9, -256.4], [44, OY - 20, -900], 58), K([34.4, OY + 1.85, -256.9], [44, OY - 10, -900], 56), C.h3, C.h4), 0.6)},
-  {id: 'h4', a: C.h4, b: C.h5, show: ['wall', 'city'], g: {...G_DARK, fog: ['#1a2028', 60, 1450]}, cast: crowd(C.h5), lights: [...GATE_LIGHTS],
+  {id: 'h4', a: C.h4, b: C.h5, show: ['wall', 'city'], g: {...G_FIELD, fog: ['#1a2028', 60, 1450]}, cast: crowd(C.h5), lights: [...GATE_LIGHTS],
     cam: quake(glide(K([2, 0.9, -306], [30, 60, -900], 64), K([2, 0.85, -305.5], [32, 70, -900], 62), C.h4, C.h5), 0.4)},
   {id: 'h5', a: C.h5, b: C.h6, show: ['obs', 'wall', 'city'], g: G_OBS, cast: [davidObs, techObs], lights: [OBS_MOON, sl('face', [34.4, OY + 1.7, -261.0], '#9aaac4', 1.0, 3)],
     cam: quake(glide(K([34.4, OY + 1.66, -260.85], [34.4, OY + 1.64, -259.5], 46), K([34.4, OY + 1.66, -260.9], [34.4, OY + 1.64, -259.5], 40), C.h5, C.h6), 0.5)},
@@ -816,13 +856,13 @@ const SHOTS: Shot[] = [
     cam: glide(K([29.6, OY + 1.0, -255.6], [27.0, OY + 0.6, -253.2], 46), K([29.2, OY + 0.95, -255.2], [27.0, OY + 0.6, -253.2], 40), C.i1, C.i2)},
   {id: 'i2', a: C.i2, b: C.i3, show: ['city', 'street'], g: {...G_DAY, sat: 0.15, tint: '#e8e4dc', exposure: 1.2}, p: {buses: () => [FB]}, cast: [motherFarewell, sonFarewell],
     cam: glide(K([-30.4, 1.62, -100.6], [-26.2, 1.6, -108], 50), K([-30.2, 1.62, -101.4], [-26.2, 1.7, -108.6], 46), C.i2, C.i3)},
-  {id: 'i3', a: C.i3, b: C.i4, show: ['wall', 'city'], g: {...G_DARK, sat: 0.4}, p: {leftCases: LEFT_CASES, creature: () => null, buses: () => []}, lights: [...GATE_LIGHTS],
+  {id: 'i3', a: C.i3, b: C.i4, show: ['wall', 'city'], g: {...G_FIELD, sat: 0.4}, p: {leftCases: LEFT_CASES, creature: () => null, buses: () => []}, lights: [...GATE_LIGHTS],
     cam: glide(K([6, 1.0, -318], [10, 0.4, -345], 50), K([6.2, 1.0, -319.5], [10, 0.4, -345], 48), C.i3, C.i4)},
   {id: 'i4', a: C.i4, b: C.j1, show: ['apartment'], g: {...G_APT_N, sat: 0.45}, p: {letters: 40}, cast: [techDeskGrief], lights: [sl('lamp', [DESK[0] + 0.7, DESK[1] + 0.5, DESK[2]], '#e8d0a0', 1.2, 3)],
     cam: glide(K([-47.6, AY + 1.5, -125.0], [DESK[0], DESK[1] + 0.1, DESK[2]], 44), K([-47.5, AY + 1.35, -125.45], [DESK[0], DESK[1] + 0.08, DESK[2]], 38), C.i4, C.j1)},
 
   // ===== J — the government knew.
-  {id: 'j1', a: C.j1, b: C.j2, show: ['city', 'wall'], g: G_DARK, p: {creature: () => null, buses: () => []}, lights: [...GATE_LIGHTS],
+  {id: 'j1', a: C.j1, b: C.j2, show: ['city', 'wall'], g: G_FIELD, p: {creature: () => null, buses: () => []}, lights: [...GATE_LIGHTS],
     cam: glide(K([-18, 1.0, -262], [0, 26, -300], 62), K([-16, 1.0, -264], [0, 24, -300], 60), C.j1, C.j2)},
   {id: 'j2', a: C.j2, b: C.k1, show: ['city', 'street'], g: G_DARK, p: {displayMode: () => 'relocation', creature: () => null, buses: () => []}, lights: [sl('disp', [-30, 6.5, -94.5], '#d8e0d0', 1.3, 10)],
     cam: glide(K([-29.4, 4.6, -86], [-30, 7.0, -96], 48), K([-29.6, 5.2, -88.5], [-30, 7.1, -96], 44), C.j2, C.k1)},
@@ -832,13 +872,55 @@ const SHOTS: Shot[] = [
     cam: fix(K([-48.7, AY + 1.45, -126.3], [-46.6, AY + 1.15, -123.0], 52))},
   {id: 'k2', a: C.k2, b: C.k3, show: ['apartment'], g: G_MORN, p: {letters: 40, night: false, morning: true, aptDoor: (f) => smoothstep(F(EV.doorOpen), F(EV.doorOpen + 0.9), f), envelopeOnFloor: () => true}, cast: [techMorning], lights: [sl('win', [-47.25, AY + 1.8, -127.4], '#c8d4e4', 1.4, 6), sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.7, 4)],
     cam: (f) => (f / FPS < EV.doorOpen + 1.3 ? K([-47.6, AY + 1.55, -124.6], [-45.9, AY + 1.2, -122.0], 54) : K([-45.6, AY + 1.62, -122.65], [-46.15, AY + 0.0, -121.55], 50))},
-  {id: 'k3', a: C.k3, b: C.k4, show: ['apartment'], g: G_MORN, p: {letters: 40, night: false, morning: true, aptDoor: () => 1}, cast: [techMorning], lights: [sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.9, 4), sl('k', [-45.9, AY + 1.6, -123.6], '#c8d4e4', 0.7, 2)],
+  {id: 'k3', a: C.k3, b: C.k4, show: ['apartment'], g: G_MORN, p: {letters: 40, night: false, morning: true, aptDoor: () => 1}, cast: [techReading], lights: [sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.9, 4), sl('k', [-45.9, AY + 1.6, -123.6], '#c8d4e4', 0.7, 2)],
     cam: fix(K([-45.5, AY + 1.5, -123.25], [-45.62, AY + 1.12, -122.4], 40, 0.02))},
-  {id: 'k4', a: C.k4, b: C.k5, show: ['apartment'], g: G_MORN, p: {letters: 40, night: false, morning: true, aptDoor: () => 1}, cast: [techMorning], lights: [sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.9, 4), sl('k', [-45.9, AY + 1.6, -123.6], '#c8d4e4', 0.7, 2)],
+  {id: 'k4', a: C.k4, b: C.k5, show: ['apartment'], g: G_MORN, p: {letters: 40, night: false, morning: true, aptDoor: () => 1}, cast: [techReading], lights: [sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.9, 4), sl('k', [-45.9, AY + 1.6, -123.6], '#c8d4e4', 0.7, 2)],
     cam: fix(K([-45.35, AY + 1.6, -123.45], [-45.58, AY + 1.18, -122.4], 44, 0.02))},
-  {id: 'k5', a: C.k5, b: C.black, show: ['apartment'], g: G_MORN, capY: 84, p: {letters: 40, night: false, morning: true, aptDoor: () => 1}, cast: [techMorning], lights: [sl('k', [-45.6, AY + 1.6, -123.5], '#d4dce8', 1.1, 2), sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.9, 4)],
+  {id: 'k5', a: C.k5, b: C.black, show: ['apartment'], g: G_MORN, capY: 84, p: {letters: 40, night: false, morning: true, aptDoor: () => 1}, cast: [techReading], lights: [sl('k', [-45.6, AY + 1.6, -123.5], '#d4dce8', 1.1, 2), sl('corr', [-44.7, AY + 2.5, -120.9], '#d8dcc8', 0.9, 4)],
     cam: glide(K([-45.5, AY + 1.5, -123.25], [-45.5, AY + 1.26, -122.42], 34, 0.02), K([-45.5, AY + 1.46, -123.0], [-45.5, AY + 1.26, -122.42], 30, 0.02), C.k5, C.black)},
 ];
+
+// ---------------------------------------------------------------- framing fixes (from the first contact sheet)
+
+const TELE: Vec3 = [33.2, OY + 1.7, -262.3]; // just outside the glass: the sill blocks steep views from inside
+const LET_CAM_LAMP = 0;
+const CAM_FIX: Record<string, Cam> = {
+  a3: glide(K([-30.1, 5.4, -80], [-30, 7.1, -96], 40), K([-30.1, 5.8, -84.5], [-30, 7.1, -96], 40), C.a3, C.a4),
+  a4: glide(K([-92, 50, -18], [-25, 12, -170], 62), K([-90, 49, -24], [-25, 12, -172], 62), C.a4, C.b1),
+  c3: fix(K([-47.4, AY + 1.55, -126.0], [-47.45, AY + 0.78, -126.43], 44, 0.02)),
+  c4: glide(K([-46.86, AY + 1.36, -125.5], [LET.p[0], LET.p[1], LET.p[2]], 40, 0.02), K([-46.9, AY + 1.33, -125.6], [LET.p[0], LET.p[1], LET.p[2]], 34, 0.02), C.c4, C.c5),
+  e4: glide(K([OFF[0] - 1.9, 1.6, OFF[2] - 1.9], [OFF[0] + 0.8, 1.25, OFF[2] + 0.5], 50), K([OFF[0] - 1.75, 1.55, OFF[2] - 1.75], [OFF[0] + 0.8, 1.2, OFF[2] + 0.6], 46), C.e4, C.e5),
+  f4: glide(K([24, 72, -236], [-30, 15, -110], 62), K([23, 71, -234], [-30, 14, -112], 62), C.f4, C.g1),
+  g3: glide(K([33.0, OY + 1.95, -259.6], [4, 2, -392], 44), K([33.1, OY + 1.93, -259.9], [4, 1, -392], 40), C.g3, C.g4),
+  g4: glide(K(TELE, [6, 1.5, -390], 8), K(TELE, [6.5, 1.4, -388], 7), C.g4, C.g5),
+  g7: fix(K([34.8, OY + 1.64, -261.05], [33.6, OY + 1.6, -260.55], 40)),
+  g8: fix(K([32.2, OY + 1.62, -261.05], [35.3, OY + 1.58, -260.6], 40)),
+  h1: glide(K(TELE, [8, 1.4, -388], 11), K(TELE, [8, 1.4, -388], 9), C.h1, C.h2),
+  h5: quake(glide(K([34.15, OY + 1.7, -261.2], [33.6, OY + 1.64, -260.55], 50), K([34.1, OY + 1.69, -261.22], [33.6, OY + 1.64, -260.55], 42), C.h5, C.h6), 0.5),
+  g1: glide(K([4.6, 5.2, -238], [0, -2.6, -201], 50), K([4.4, 5.0, -239], [0, -1.6, -206], 50), C.g1, C.g2),
+  g6: (f) => {
+    const b = busesAt(f)[0];
+    return K(TELE, b ? [b.x, 2, b.z] : [30, 2, -480], 16);
+  },
+  i1: glide(K([27.8, OY + 0.95, -254.8], [25.4, OY + 0.6, -253.4], 46), K([27.5, OY + 0.9, -254.5], [25.4, OY + 0.6, -253.4], 40), C.i1, C.i2),
+  i3: glide(K([4, 0.7, -366], [9, 0.3, -382], 50), K([4.2, 0.7, -367], [9, 0.3, -382], 48), C.i3, C.i4),
+  i4: glide(K([-47.95, AY + 1.32, -125.4], [-47.45, AY + 0.82, -126.43], 46), K([-47.85, AY + 1.25, -125.65], [-47.45, AY + 0.82, -126.43], 40), C.i4, C.j1),
+  j1: glide(K([10, 5, -226], [0, 18, -300], 56), K([9.5, 5.2, -229], [0, 18, -300], 54), C.j1, C.j2),
+  d5: fix(K([ST[0] - 1.6, 1.6, ST[2] + 13.6], [ST[0] - 0.2, 1.4, ST[2] + 2], 54)),
+  k1: fix(K([-45.2, AY + 1.5, -124.0], [-47.1, AY + 1.05, -125.9], 54)),
+  k3: fix(K([-45.1, AY + 2.05, -123.1], [ENV0[0], ENV0[1], ENV0[2]], 32, 0.02)),
+  k4: fix(K([-45.1, AY + 2.05, -123.1], [ENV0[0], ENV0[1] + 0.07, ENV0[2]], 38, 0.02)),
+  k5: glide(K([-45.15, AY + 2.0, -123.15], [CARD1[0], CARD1[1], CARD1[2]], 30, 0.02), K([-45.17, AY + 1.96, -123.2], [CARD1[0], CARD1[1], CARD1[2]], 24, 0.02), C.k5, C.black),
+};
+const P_FIX: Record<string, Partial<CityParams>> = {
+  c3: {lettersAt: (f) => Math.round(lerp(2, 30, clamp((f / FPS - C.c3) / (C.c4 - C.c3 - 0.4))))},
+  c4: {papers: () => [LET]},
+  c5: {papers: () => [LET]},
+  k3: {papers: morningPapers},
+  k4: {papers: morningPapers},
+  k5: {papers: morningPapers},
+};
+export const _lc = LET_CAM_LAMP;
 
 // ---------------------------------------------------------------- scenes
 
@@ -867,10 +949,13 @@ const shiftLight = (l: LightSpec, o: number): LightSpec => ({
   keys: l.keys?.map(([f, v]) => [f - o, v] as [number, number]),
 });
 
-const sceneOf = (s: Shot): SceneSpec => {
+const sceneOf = (s0: Shot): SceneSpec => {
+  let s = s0;
   const a = F(s.a);
   const b = F(s.b);
   const n = b - a;
+  if (CAM_FIX[s.id]) s = {...s, cam: CAM_FIX[s.id]};
+  if (P_FIX[s.id]) s = {...s, p: {...s.p, ...P_FIX[s.id]}};
   const params = shiftParams({...base(s.a), ...s.p, show: s.show} as CityParams, a);
   const caps: DialogueLine[] = CAP_LINES.filter((c) => F(c.b) > a && F(c.a) < b).map((c) => ({speaker: null, text: c.text, start: Math.max(0, F(c.a) - a), end: Math.min(n, F(c.b) - a), y: s.capY ?? 72}));
   return {
