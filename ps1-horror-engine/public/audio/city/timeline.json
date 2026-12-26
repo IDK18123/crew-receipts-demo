@@ -1,0 +1,1103 @@
+{
+ "fps": 30,
+ "VO": {
+  "s01": 0.1,
+  "s02": 7.8,
+  "s03": 24.8,
+  "s04": 39.2,
+  "p1": 52.2,
+  "d1": 56.5,
+  "p2": 58.5,
+  "s05": 61.4,
+  "d2": 65.8,
+  "p3": 72.3,
+  "d3": 74,
+  "s06": 77.8,
+  "s07": 88.6,
+  "p4": 105.4,
+  "d4": 107.2,
+  "s08": 109.6,
+  "s09": 124,
+  "s10": 142.6,
+  "s11": 149.8,
+  "s12": 162.5
+ },
+ "CUT": {
+  "a1": 0,
+  "a2": 2.55,
+  "a3": 4.5,
+  "a4": 6.3,
+  "b1": 7.8,
+  "b2": 11.6,
+  "b3": 13.4,
+  "b4": 17.6,
+  "b5": 21.7,
+  "c1": 24.6,
+  "c2": 28.1,
+  "c3": 31.4,
+  "c4": 35,
+  "c5": 37.5,
+  "d1": 39.2,
+  "d2": 42.4,
+  "d3": 44.6,
+  "d4": 48.6,
+  "d5": 49.6,
+  "e1": 52,
+  "e2": 56.3,
+  "e3": 58.3,
+  "e4": 61.2,
+  "e5": 65.6,
+  "e6": 72.2,
+  "e7": 73.8,
+  "f1": 77.4,
+  "f2": 81.5,
+  "f3": 83.4,
+  "f4": 85.9,
+  "g1": 88.6,
+  "g2": 91.7,
+  "g3": 93.8,
+  "g4": 97.2,
+  "g5": 100.6,
+  "g6": 103.4,
+  "g7": 105.2,
+  "g8": 107,
+  "h1": 109.4,
+  "h2": 111.4,
+  "h3": 113.8,
+  "h4": 116.8,
+  "h5": 119,
+  "h6": 121.4,
+  "i1": 123.6,
+  "i2": 128,
+  "i3": 132,
+  "i4": 136.6,
+  "j1": 141.8,
+  "j2": 145.4,
+  "k1": 149.4,
+  "k2": 152.9,
+  "k3": 155.3,
+  "k4": 157.3,
+  "k5": 160.8,
+  "black": 164.4,
+  "end": 166.5
+ },
+ "EV": {
+  "midnight1": 6,
+  "siren2": 83.27,
+  "dark2": 85.86999999999999,
+  "tremble": 111.706,
+  "emerge": 113.838,
+  "screams": 118.69,
+  "pull": 121.88,
+  "knock": 151.234,
+  "doorOpen": 153.4,
+  "black": 164.4,
+  "end": 166.5
+ },
+ "buses": [
+  {
+   "t0": 82.2,
+   "stopZ": -400,
+   "depart": 103,
+   "arrive": 96.47777777777777
+  },
+  {
+   "t0": 85.1,
+   "stopZ": -386,
+   "depart": 103.7,
+   "arrive": 98.6
+  },
+  {
+   "t0": 88.6,
+   "stopZ": -372,
+   "depart": 104.6,
+   "arrive": 101.32222222222221
+  }
+ ],
+ "shots": [
+  {
+   "id": "a1",
+   "a": 0,
+   "b": 2.55,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "a2",
+   "a": 2.55,
+   "b": 4.5,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "a3",
+   "a": 4.5,
+   "b": 6.3,
+   "show": [
+    "street"
+   ]
+  },
+  {
+   "id": "a4",
+   "a": 6.3,
+   "b": 7.8,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "b1",
+   "a": 7.8,
+   "b": 11.6,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "b2",
+   "a": 11.6,
+   "b": 13.4,
+   "show": [
+    "street"
+   ]
+  },
+  {
+   "id": "b3",
+   "a": 13.4,
+   "b": 17.6,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "b4",
+   "a": 17.6,
+   "b": 21.7,
+   "show": [
+    "greenhouse"
+   ]
+  },
+  {
+   "id": "b5",
+   "a": 21.7,
+   "b": 24.6,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "c1",
+   "a": 24.6,
+   "b": 28.1,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "c2",
+   "a": 28.1,
+   "b": 31.4,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "c3",
+   "a": 31.4,
+   "b": 35,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "c4",
+   "a": 35,
+   "b": 37.5,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "c5",
+   "a": 37.5,
+   "b": 39.2,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "d1",
+   "a": 39.2,
+   "b": 42.4,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "d2",
+   "a": 42.4,
+   "b": 44.6,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "d3",
+   "a": 44.6,
+   "b": 48.6,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "d4",
+   "a": 48.6,
+   "b": 49.6,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "d5",
+   "a": 49.6,
+   "b": 52,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e1",
+   "a": 52,
+   "b": 56.3,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e2",
+   "a": 56.3,
+   "b": 58.3,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e3",
+   "a": 58.3,
+   "b": 61.2,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e4",
+   "a": 61.2,
+   "b": 65.6,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e5",
+   "a": 65.6,
+   "b": 72.2,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e6",
+   "a": 72.2,
+   "b": 73.8,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "e7",
+   "a": 73.8,
+   "b": 77.4,
+   "show": [
+    "station"
+   ]
+  },
+  {
+   "id": "f1",
+   "a": 77.4,
+   "b": 81.5,
+   "show": [
+    "obs"
+   ]
+  },
+  {
+   "id": "f2",
+   "a": 81.5,
+   "b": 83.4,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "f3",
+   "a": 83.4,
+   "b": 85.9,
+   "show": [
+    "city",
+    "street",
+    "wall"
+   ]
+  },
+  {
+   "id": "f4",
+   "a": 85.9,
+   "b": 88.6,
+   "show": [
+    "city",
+    "street",
+    "wall"
+   ]
+  },
+  {
+   "id": "g1",
+   "a": 88.6,
+   "b": 91.7,
+   "show": [
+    "city",
+    "wall"
+   ]
+  },
+  {
+   "id": "g2",
+   "a": 91.7,
+   "b": 93.8,
+   "show": [
+    "city",
+    "wall"
+   ]
+  },
+  {
+   "id": "g3",
+   "a": 93.8,
+   "b": 97.2,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "g4",
+   "a": 97.2,
+   "b": 100.6,
+   "show": [
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "g5",
+   "a": 100.6,
+   "b": 103.4,
+   "show": [
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "g6",
+   "a": 103.4,
+   "b": 105.2,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "g7",
+   "a": 105.2,
+   "b": 107,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "g8",
+   "a": 107,
+   "b": 109.4,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "h1",
+   "a": 109.4,
+   "b": 111.4,
+   "show": [
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "h2",
+   "a": 111.4,
+   "b": 113.8,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "h3",
+   "a": 113.8,
+   "b": 116.8,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "h4",
+   "a": 116.8,
+   "b": 119,
+   "show": [
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "h5",
+   "a": 119,
+   "b": 121.4,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "h6",
+   "a": 121.4,
+   "b": 123.6,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "i1",
+   "a": 123.6,
+   "b": 128,
+   "show": [
+    "obs",
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "i2",
+   "a": 128,
+   "b": 132,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "i3",
+   "a": 132,
+   "b": 136.6,
+   "show": [
+    "wall",
+    "city"
+   ]
+  },
+  {
+   "id": "i4",
+   "a": 136.6,
+   "b": 141.8,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "j1",
+   "a": 141.8,
+   "b": 145.4,
+   "show": [
+    "city",
+    "wall"
+   ]
+  },
+  {
+   "id": "j2",
+   "a": 145.4,
+   "b": 149.4,
+   "show": [
+    "city",
+    "street"
+   ]
+  },
+  {
+   "id": "k1",
+   "a": 149.4,
+   "b": 152.9,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "k2",
+   "a": 152.9,
+   "b": 155.3,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "k3",
+   "a": 155.3,
+   "b": 157.3,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "k4",
+   "a": 157.3,
+   "b": 160.8,
+   "show": [
+    "apartment"
+   ]
+  },
+  {
+   "id": "k5",
+   "a": 160.8,
+   "b": 164.4,
+   "show": [
+    "apartment"
+   ]
+  }
+ ],
+ "total": 166.5,
+ "clips": {
+  "s01": {
+   "duration": 5.85,
+   "speech": [
+    0,
+    5.85
+   ],
+   "phrases": [
+    {
+     "text": "In my city, leaving a light on after midnight",
+     "start": 0.064,
+     "end": 2.42
+    },
+    {
+     "text": "is punishable by death.",
+     "start": 2.473,
+     "end": 3.78
+    },
+    {
+     "text": "I used to think that was extreme.",
+     "start": 4.566,
+     "end": 5.85
+    }
+   ]
+  },
+  "s02": {
+   "duration": 16.35,
+   "speech": [
+    0,
+    16.19
+   ],
+   "phrases": [
+    {
+     "text": "I grew up in District 6,",
+     "start": 0.094,
+     "end": 0.99
+    },
+    {
+     "text": "where every citizen was assigned an occupation",
+     "start": 1.523,
+     "end": 3.87
+    },
+    {
+     "text": "on their eighteenth birthday.",
+     "start": 3.923,
+     "end": 5.15
+    },
+    {
+     "text": "My father maintained the electrical grid.",
+     "start": 5.79,
+     "end": 7.79
+    },
+    {
+     "text": "My mother worked in agriculture.",
+     "start": 8.137,
+     "end": 9.95
+    },
+    {
+     "text": "Every year, the government selected hundreds of citizens",
+     "start": 10.203,
+     "end": 13.63
+    },
+    {
+     "text": "for permanent relocation to neighboring cities.",
+     "start": 13.67,
+     "end": 16.19
+    }
+   ]
+  },
+  "s03": {
+   "duration": 14,
+   "speech": [
+    0.048,
+    13.63
+   ],
+   "phrases": [
+    {
+     "text": "Six years ago, my mother was selected.",
+     "start": 0.204,
+     "end": 2.48
+    },
+    {
+     "text": "She promised she'd write to me.",
+     "start": 3.3,
+     "end": 4.45
+    },
+    {
+     "text": "And she did. Every month.",
+     "start": 4.75,
+     "end": 6.53
+    },
+    {
+     "text": "She told me about her new apartment, her garden,",
+     "start": 6.83,
+     "end": 9.73
+    },
+    {
+     "text": "and how beautiful the other city was.",
+     "start": 10.23,
+     "end": 11.89
+    },
+    {
+     "text": "I was happy for her.",
+     "start": 12.66,
+     "end": 13.63
+    }
+   ]
+  },
+  "s04": {
+   "duration": 12.23,
+   "speech": [
+    0.048,
+    12.15
+   ],
+   "phrases": [
+    {
+     "text": "Until one evening, while working at the power station,",
+     "start": 0.2,
+     "end": 2.56
+    },
+    {
+     "text": "I discovered something that didn't make sense.",
+     "start": 3.04,
+     "end": 4.8
+    },
+    {
+     "text": "None of the neighboring cities had reported",
+     "start": 5.088,
+     "end": 7.19
+    },
+    {
+     "text": "electrical activity in twenty-seven years.",
+     "start": 7.241,
+     "end": 9.27
+    },
+    {
+     "text": "I brought the records to my supervisor, David.",
+     "start": 9.79,
+     "end": 12.15
+    }
+   ]
+  },
+  "s05": {
+   "duration": 4.07,
+   "speech": [
+    0,
+    3.91
+   ],
+   "phrases": [
+    {
+     "text": "He lowered his head.",
+     "start": 0.099,
+     "end": 0.84
+    },
+    {
+     "text": "For a moment, he wouldn't even look at me.",
+     "start": 1.275,
+     "end": 3.91
+    }
+   ]
+  },
+  "s06": {
+   "duration": 9.99,
+   "speech": [
+    0,
+    9.91
+   ],
+   "phrases": [
+    {
+     "text": "That night, David took me into an abandoned observation room",
+     "start": 0.128,
+     "end": 3.6
+    },
+    {
+     "text": "overlooking the perimeter wall.",
+     "start": 3.653,
+     "end": 5.2
+    },
+    {
+     "text": "At midnight, the sirens sounded.",
+     "start": 5.67,
+     "end": 7.67
+    },
+    {
+     "text": "The entire city went dark.",
+     "start": 8.22,
+     "end": 9.91
+    }
+   ]
+  },
+  "s07": {
+   "duration": 16.05,
+   "speech": [
+    0.05,
+    15.97
+   ],
+   "phrases": [
+    {
+     "text": "Several government buses emerged from an underground garage",
+     "start": 0.312,
+     "end": 3.04
+    },
+    {
+     "text": "and passed through the perimeter gates.",
+     "start": 3.16,
+     "end": 5.04
+    },
+    {
+     "text": "They stopped in an empty field beyond the walls.",
+     "start": 5.328,
+     "end": 8.24
+    },
+    {
+     "text": "Dozens of people stepped out, carrying suitcases.",
+     "start": 8.613,
+     "end": 11.84
+    },
+    {
+     "text": "Some were holding their children's hands.",
+     "start": 12.096,
+     "end": 14.24
+    },
+    {
+     "text": "The buses drove away.",
+     "start": 14.99,
+     "end": 15.97
+    }
+   ]
+  },
+  "s08": {
+   "duration": 13.5,
+   "speech": [
+    0,
+    13.427
+   ],
+   "phrases": [
+    {
+     "text": "For a moment, nothing happened.",
+     "start": 0.09,
+     "end": 1.63
+    },
+    {
+     "text": "Then the ground began to tremble.",
+     "start": 2.206,
+     "end": 3.87
+    },
+    {
+     "text": "Something enormous emerged from the darkness.",
+     "start": 4.838,
+     "end": 6.91
+    },
+    {
+     "text": "I could barely make out its silhouette.",
+     "start": 7.51,
+     "end": 9.15
+    },
+    {
+     "text": "But I could hear the people screaming.",
+     "start": 9.39,
+     "end": 11.23
+    },
+    {
+     "text": "David pulled me away from the window.",
+     "start": 12.08,
+     "end": 13.427
+    }
+   ]
+  },
+  "s09": {
+   "duration": 17.79,
+   "speech": [
+    0,
+    17.55
+   ],
+   "phrases": [
+    {
+     "text": "I wanted to believe my mother had somehow escaped.",
+     "start": 0.08,
+     "end": 2.58
+    },
+    {
+     "text": "That maybe her bus had gone somewhere else.",
+     "start": 3.025,
+     "end": 5.57
+    },
+    {
+     "text": "But deep down, I knew.",
+     "start": 6.36,
+     "end": 8.06
+    },
+    {
+     "text": "There were no neighboring cities.",
+     "start": 8.495,
+     "end": 10.22
+    },
+    {
+     "text": "There was no relocation program.",
+     "start": 10.567,
+     "end": 12.7
+    },
+    {
+     "text": "For six years, I'd been writing letters",
+     "start": 13.585,
+     "end": 15.47
+    },
+    {
+     "text": "to a woman who was already dead.",
+     "start": 15.523,
+     "end": 17.55
+    }
+   ]
+  },
+  "s10": {
+   "duration": 6.15,
+   "speech": [
+    0.003,
+    6.07
+   ],
+   "phrases": [
+    {
+     "text": "The government knew exactly what lived beyond those walls.",
+     "start": 0.06,
+     "end": 2.95
+    },
+    {
+     "text": "And every year, they gave it more people.",
+     "start": 3.55,
+     "end": 6.07
+    }
+   ]
+  },
+  "s11": {
+   "duration": 10.03,
+   "speech": [
+    0,
+    9.95
+   ],
+   "phrases": [
+    {
+     "text": "This morning, someone knocked on my apartment door.",
+     "start": 0.084,
+     "end": 2.91
+    },
+    {
+     "text": "There was an envelope waiting for me.",
+     "start": 3.355,
+     "end": 5.05
+    },
+    {
+     "text": "I recognized the government seal.",
+     "start": 5.6,
+     "end": 7.24
+    },
+    {
+     "text": "Inside were four words.",
+     "start": 7.64,
+     "end": 9.95
+    }
+   ]
+  },
+  "s12": {
+   "duration": 1.78,
+   "speech": [
+    0.02,
+    1.14
+   ],
+   "phrases": [
+    {
+     "text": "You have been selected.",
+     "start": 0.088,
+     "end": 1.14
+    }
+   ]
+  },
+  "p1": {
+   "duration": 4.24,
+   "speech": [
+    0,
+    3.92
+   ],
+   "phrases": [
+    {
+     "text": "David, my mother lives in one of these cities.",
+     "start": 0.04,
+     "end": 1.92
+    },
+    {
+     "text": "How could there be no electricity?",
+     "start": 2.22,
+     "end": 3.92
+    }
+   ]
+  },
+  "d1": {
+   "duration": 2.06,
+   "speech": [
+    0.047,
+    1.58
+   ],
+   "phrases": [
+    {
+     "text": "When did she leave?",
+     "start": 0.327,
+     "end": 1.58
+    }
+   ]
+  },
+  "p2": {
+   "duration": 2.54,
+   "speech": [
+    0.02,
+    2.3
+   ],
+   "phrases": [
+    {
+     "text": "Six years ago. Why?",
+     "start": 0.32,
+     "end": 2.3
+    }
+   ]
+  },
+  "d2": {
+   "duration": 5.66,
+   "speech": [
+    0,
+    5.22
+   ],
+   "phrases": [
+    {
+     "text": "My wife was selected eight years ago.",
+     "start": 0.087,
+     "end": 2.58
+    },
+    {
+     "text": "I still get letters from her.",
+     "start": 3.927,
+     "end": 5.22
+    }
+   ]
+  },
+  "p3": {
+   "duration": 1.14,
+   "speech": [
+    0,
+    1.14
+   ],
+   "phrases": [
+    {
+     "text": "What are you trying to tell me?",
+     "start": 0.116,
+     "end": 1.14
+    }
+   ]
+  },
+  "d3": {
+   "duration": 3.07,
+   "speech": [
+    0,
+    2.83
+   ],
+   "phrases": [
+    {
+     "text": "Come back here before midnight.",
+     "start": 0.089,
+     "end": 1.31
+    },
+    {
+     "text": "There's something you need to see.",
+     "start": 1.417,
+     "end": 2.83
+    }
+   ]
+  },
+  "p4": {
+   "duration": 1.55,
+   "speech": [
+    0.03,
+    1.31
+   ],
+   "phrases": [
+    {
+     "text": "Why are they leaving them out there?",
+     "start": 0.095,
+     "end": 1.31
+    }
+   ]
+  },
+  "d4": {
+   "duration": 1.89,
+   "speech": [
+    0.02,
+    1.46
+   ],
+   "phrases": [
+    {
+     "text": "Just watch.",
+     "start": 0.404,
+     "end": 1.46
+    }
+   ]
+  }
+ }
+}

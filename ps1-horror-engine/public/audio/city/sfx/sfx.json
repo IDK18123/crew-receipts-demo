@@ -1,0 +1,12 @@
+{"lines": [], "sfx": [
+ {"id": "siren", "prompt": "City-wide civil defense siren wailing over a concrete city at night, rising and falling, echoing between tall buildings, distant", "seconds": 10, "influence": 0.6},
+ {"id": "bus", "prompt": "Old heavy diesel bus engine idling then pulling away and driving past, deep rumble, gear change, night, exterior", "seconds": 9, "influence": 0.5},
+ {"id": "gate", "prompt": "Enormous industrial steel gate sliding open on rails, deep metallic grinding, heavy rumble and clank", "seconds": 6, "influence": 0.6},
+ {"id": "screams", "prompt": "Distant crowd of people screaming in terror far away across an open field at night, faint, echoing, no music", "seconds": 8, "influence": 0.6},
+ {"id": "steps", "prompt": "Colossal distant footsteps, slow deep ground-shaking thuds and low earth rumble, far away, huge scale", "seconds": 10, "influence": 0.6},
+ {"id": "knock", "prompt": "Three quiet knocks on a wooden apartment door, heard from inside a small quiet room", "seconds": 3, "influence": 0.7},
+ {"id": "envelope", "prompt": "Opening a paper envelope by hand and sliding out a stiff card, close and quiet", "seconds": 4, "influence": 0.6},
+ {"id": "street", "prompt": "Quiet daytime street in a grey concrete city, pedestrians footsteps, distant tram bell, muffled murmurs, no music", "seconds": 10, "influence": 0.5},
+ {"id": "hum", "prompt": "Large electrical power station hall, steady transformer hum and buzzing switchgear, fluorescent lights", "seconds": 10, "influence": 0.5},
+ {"id": "rattle", "prompt": "Small objects, a mug and loose metal parts rattling on a desk during a low earthquake tremor, dust trickling", "seconds": 6, "influence": 0.6}
+]}
