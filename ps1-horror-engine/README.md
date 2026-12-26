@@ -234,3 +234,16 @@ All are optional fields; every earlier film renders byte-identical (checked fram
 - **Sound:** `scripts/mix-train.py` builds the soundtrack offline: an original score synthesised in numpy (detuned saw pads, a bowed-string ensemble, additive piano, metal and sub percussion), ElevenLabs SFX beds and spot effects, convolution rooms (carriage, PA, station), ducking under the voices, six stems and a master normalised to -14 LUFS / -1 dBTP. `scripts/dump-train.ts` exports the scene's timeline for it.
 - **Film:** `src/scenes/the-last-train.ts` (episode `TheLastTrain`, scene ids `LT-*`, 1:40.6). Repo copy and stems: `renders/train/`.
 - **Classic-cast version:** episode `TheLastTrainClassic` (scene ids `LTC-*`) is the same film with the engine's original faces and hands. Classic copies of every train character are generated as `<name>C` in the registry (no `face`/`hands`/`collar`/`hem`/`lips`). Same soundtrack. Repo copy: `renders/train/TheLastTrain-classic-1080x1920-repo.mp4`. The hi-fi version stays as `TheLastTrain`.
+
+### LostPolygon Studios 001–008 Showcase (separate production)
+
+`src/productions/showcase-001-008/` is a 20 s, 60 fps vertical showcase cut on a 120 BPM grid.
+It has 22 new shots filmed inside the eight films' worlds (read-only), a midnight-blue relight
+and grade, and the original logo assembling from its own facets. There is no external
+generation.
+
+Opt-in engine additions: `SceneSpec.timeMap` / `outputFps` / `cameraAtOutput`,
+`CharacterInstance.eyeGlow`, environment param `creatureGlow`.
+
+See that folder's `README.md` for rendering and `BEATMAP.md` for the beat map. Masters are
+delivered outside the repo; a compressed copy is in `renders/showcase/`.
