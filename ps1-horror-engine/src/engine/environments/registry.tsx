@@ -12,6 +12,7 @@ import {SecurityOffice} from './SecurityOffice';
 import {Sky, SkyEye} from './Sky';
 import {Suburb} from './Suburb';
 import {Subway} from './Subway';
+import {LastCity} from '../../productions/the-last-city/world';
 
 /**
  * Environment registry. A scene's `environment.type` picks the component and
@@ -32,4 +33,5 @@ export const environments: Record<string, React.FC<{params?: any}>> = {
   snowTown: SnowTown,
   skyEye: SkyEye,
   subway: Subway,
+  lastCity: LastCity,
 };

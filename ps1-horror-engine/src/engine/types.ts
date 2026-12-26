@@ -143,7 +143,7 @@ export interface CharacterInstance {
 
 export interface CharacterProp {
   /** bundle = a folded uniform carried flat in the hand (shown only while `active`, if given). */
-  item: 'radio' | 'phone' | 'bundle' | 'key' | 'can' | 'wrench' | 'handset' | 'rag';
+  item: 'radio' | 'phone' | 'bundle' | 'key' | 'can' | 'wrench' | 'handset' | 'rag' | 'letter' | 'envelope' | 'suitcase' | 'flashlight';
   /** Bundle: cloth colour. */
   color?: string;
   hand: 'left' | 'right';

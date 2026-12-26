@@ -1,4 +1,5 @@
 import {useFrame} from '@react-three/fiber';
+import {HandCityProp, isCityProp} from './propsCity';
 import {phoneNotifyTexture} from '../ps1/phoneTextures';
 import React, {useMemo, useRef} from 'react';
 import * as THREE from 'three';
@@ -379,7 +380,7 @@ export const Character: React.FC<{def: CharacterDef; pose: Pose; props?: Charact
             ?.filter((p) => (p.hand === 'left') === side < 0)
             .map((p, i) => (
               <group key={i} position={[0, -P.forearm, 0]}>
-                {p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : p.item === 'key' || p.item === 'can' || p.item === 'wrench' || p.item === 'handset' || p.item === 'rag' ? <HandTool prop={p} /> : <HandRadio prop={p} H={H} />}
+                {isCityProp(p.item) ? <HandCityProp prop={p} /> : p.item === 'phone' ? <HandPhone prop={p} H={H} /> : p.item === 'bundle' ? <HandBundle prop={p} /> : p.item === 'key' || p.item === 'can' || p.item === 'wrench' || p.item === 'handset' || p.item === 'rag' ? <HandTool prop={p} /> : <HandRadio prop={p} H={H} />}
               </group>
             ))}
         </group>
