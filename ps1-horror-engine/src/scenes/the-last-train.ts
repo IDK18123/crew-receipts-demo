@@ -939,3 +939,15 @@ export const theLastTrain: EpisodeSpec = {
 
 /** Exported for the offline mixer (dumped to JSON by scripts/dump-train.ts). */
 export const TRAIN_TIMELINE = {fps: FPS, VO, CUT, SILENCE, IMPACT, BRAKE, STOP, DOORS_OPEN, BUZZ, EXITS, total: C.end, s3: {S3_ENTER, S3_FRONT, S3_ENTER2, S3_STOP, TURN0, BACK0, BACK1, RUN0}, s2: {S2_STAND, ...manS2Path, ELDER_UP}, s4: {CAB_DOOR}, s5: {MAN_SIT_S5, GIRL_UP}};
+
+// ---------------------------------------------------------------- classic cast version
+
+/** The same film with the engine's original characters (no hi-fi faces or hands). Scene ids LTC-*. */
+const classicScene = (s: SceneSpec): SceneSpec => ({
+  ...s,
+  id: s.id.replace(/^LT-/, 'LTC-'),
+  title: `${s.title} (classic)`,
+  characters: s.characters?.map((c) => ({...c, character: c.character.startsWith('train') ? `${c.character}C` : c.character})),
+});
+export const theLastTrainClassicScenes: SceneSpec[] = theLastTrainScenes.map(classicScene);
+export const theLastTrainClassic: EpisodeSpec = {...theLastTrain, id: 'TheLastTrainClassic', title: '008: The Last Train (classic characters)', scenes: theLastTrainClassicScenes};

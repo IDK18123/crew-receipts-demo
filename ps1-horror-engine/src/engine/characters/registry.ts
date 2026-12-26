@@ -320,3 +320,12 @@ export const characters: Record<string, CharacterDef> = {
   trainBald: {name: 'Passenger', height: 1.76, build: 1.04, skin: '#b4947e', hair: '#b4947e', hairStyle: 'bald', shirt: '#7a7468', jacket: '#56584a', pants: '#3a3a36', shoes: '#1e1a16', slouch: 0.25, weathered: 0.5, face: 'hi', collar: true, hem: '#56584a'},
   trainMother: {name: 'Passenger', height: 1.64, build: 0.9, skin: '#a8846c', hair: '#141010', hairStyle: 'long', shirt: '#b8a890', jacket: '#3e3a52', pants: '#2a2a30', shoes: '#141210', slouch: 0.1, face: 'hi'},
 };
+
+/**
+ * 008 classic cast: the same people built with the engine's original face and hands
+ * (no hi-fi face, hands, collar, coat hem or lips). Used by the episode TheLastTrainClassic.
+ */
+for (const k of Object.keys(characters).filter((n) => n.startsWith('train'))) {
+  const {face: _f, hands: _h, collar: _c, hem: _m, lips: _l, ...rest} = characters[k];
+  characters[`${k}C`] = rest;
+}

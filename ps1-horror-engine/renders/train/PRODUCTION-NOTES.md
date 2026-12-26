@@ -61,3 +61,10 @@
   - Some walk turns pivot on the spot.
   - The elder briefly stands in front of the bench edge as he leaves.
 - **First frames:** the first 4 frames are black, because the video renderer is briefly brighter at frame 0.
+
+## Classic-cast version
+`TheLastTrain-classic-1080x1920-repo.mp4` (episode `TheLastTrainClassic`): the same cut, timing and soundtrack, with the engine's original block faces and hands instead of the hi-fi ones. Measured −13.9 LUFS and −1.9 dBTP, 3018 frames.
+
+Two differences:
+- The "eyes move without the head" detail is weaker, because classic eyes don't have separately moving irises.
+- The newspaper and lock-screen photos are still the portraits baked from the hi-fi faces.
