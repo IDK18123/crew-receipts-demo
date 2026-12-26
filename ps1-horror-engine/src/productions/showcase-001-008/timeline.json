@@ -1,0 +1,61 @@
+{
+  "fps": 60,
+  "bpm": 120,
+  "durationInFrames": 1200,
+  "sections": [
+    {"start": 0, "end": 120, "name": "001 Emergency Broadcast"},
+    {"start": 120, "end": 240, "name": "002 Stay Asleep"},
+    {"start": 240, "end": 360, "name": "003 The Factory"},
+    {"start": 360, "end": 480, "name": "004 The Bunker"},
+    {"start": 480, "end": 600, "name": "005 The Lighthouse"},
+    {"start": 600, "end": 720, "name": "006 The Snow Globe"},
+    {"start": 720, "end": 840, "name": "007 The Man on the Roof"},
+    {"start": 840, "end": 960, "name": "008 The Last Train"},
+    {"start": 960, "end": 1080, "name": "Climax montage"},
+    {"start": 1080, "end": 1200, "name": "LostPolygon Studios logo"}
+  ],
+  "segments": [
+    {"clip": "SC-01a", "start": 0, "end": 45, "src": 0, "in": "fromBlack", "impacts": [40], "grade": {"amt": 0.72, "gamma": 0.82, "gain": 1.06}, "note": "Rush over his shoulder into the emergency broadcast"},
+    {"clip": "SC-01b", "start": 45, "end": 74, "src": 6, "in": "whipLeft", "grade": {"amt": 0.8, "gamma": 0.62, "gain": 1.2}, "note": "The street under a changed sky"},
+    {"clip": "SC-01c", "start": 74, "end": 120, "src": 0, "impacts": [90], "grade": {"amt": 0.66, "gamma": 0.85, "gain": 1.05}, "bloom": 0.6, "note": "He turns: eyes burning white"},
+
+    {"clip": "SC-02a", "start": 120, "end": 150, "src": 4, "in": "glowMatch", "grade": {"amt": 0.7, "gamma": 0.8, "gain": 1.08}, "bloom": 0.5, "note": "Match cut on the glow: the same warning on her phone"},
+    {"clip": "SC-02b", "start": 150, "end": 207, "src": 4, "in": "shapeWipe", "grade": {"amt": 0.74, "gamma": 0.8, "gain": 1.05}, "bloom": 0.45, "note": "Her silhouette passes the moonlit window"},
+    {"clip": "SC-02c", "start": 207, "end": 240, "src": 7, "impacts": [210], "grade": {"amt": 0.66, "gamma": 0.82, "gain": 1.06}, "bloom": 0.6, "note": "Snap close-up: she is awake, eyes lit"},
+
+    {"clip": "SC-03a", "start": 240, "end": 300, "src": 0, "in": "whipDown", "grade": {"amt": 0.74, "gamma": 0.78, "gain": 1.1}, "bloom": 0.5, "note": "Low rush down the aisle of unfinished people"},
+    {"clip": "SC-03b", "start": 300, "end": 333, "src": 6, "grade": {"amt": 0.74, "gamma": 0.8, "gain": 1.06}, "bloom": 0.45, "note": "The rows, eyes lit"},
+    {"clip": "SC-03c", "start": 333, "end": 360, "src": 0, "impacts": [345], "grade": {"amt": 0.68, "gamma": 0.85, "gain": 1.04}, "bloom": 0.6, "note": "His own face wearing someone else"},
+
+    {"clip": "SC-04a", "start": 360, "end": 444, "src": 0, "in": "lightSweep", "grade": {"amt": 0.78, "gamma": 0.74, "gain": 1.12}, "bloom": 0.4, "note": "Civil Defense Shelter 7 from the ground: the crowd walks in"},
+    {"clip": "SC-04b", "start": 444, "end": 480, "src": 2, "impacts": [450], "grade": {"amt": 0.68, "gamma": 0.84, "gain": 1.05}, "bloom": 0.6, "note": "The outsider"},
+
+    {"clip": "SC-05a", "start": 480, "end": 550, "src": 0, "in": "beam", "grade": {"amt": 0.72, "gamma": 0.85, "gain": 1.04}, "bloom": 0.7, "note": "The lighthouse in the storm, the beam sweeping over the lens"},
+    {"clip": "SC-05b", "start": 550, "end": 600, "src": 0, "rate": 0.92, "in": "whipUp", "grade": {"amt": 0.72, "gamma": 0.85, "gain": 1.04}, "bloom": 0.7, "note": "The drowned keeper on the gallery"},
+
+    {"clip": "SC-06a", "start": 600, "end": 660, "src": 0, "in": "shapeWipe", "grade": {"amt": 0.72, "gamma": 0.88, "gain": 1.0}, "bloom": 0.45, "note": "Five enormous fingers through the clouds"},
+    {"clip": "SC-06c", "start": 660, "end": 698, "src": 2, "grade": {"amt": 0.7, "gamma": 0.85, "gain": 1.04}, "bloom": 0.5, "note": "The globe: their town inside the glass"},
+    {"clip": "SC-06b", "start": 698, "end": 720, "src": 3, "impacts": [705], "grade": {"amt": 0.68, "gamma": 0.85, "gain": 1.04}, "bloom": 0.6, "note": "Danny's eyes catch the light"},
+
+    {"clip": "SC-07a", "start": 720, "end": 780, "src": 10, "in": "fromBlack", "grade": {"amt": 0.76, "gamma": 0.7, "gain": 1.16}, "bloom": 0.4, "note": "Low-angle reveal: it on the roof against the sky"},
+    {"clip": "SC-07b", "start": 780, "end": 813, "src": 1, "grade": {"amt": 0.74, "gamma": 0.78, "gain": 1.1}, "note": "Its fingers on the eave"},
+    {"clip": "SC-07c", "start": 813, "end": 840, "src": 0, "impacts": [825], "grade": {"amt": 0.7, "gamma": 0.8, "gain": 1.08}, "bloom": 0.6, "note": "Its face: two white points"},
+
+    {"clip": "SC-08a", "start": 840, "end": 900, "src": 2, "in": "whipRight", "grade": {"amt": 0.72, "gamma": 0.8, "gain": 1.06}, "bloom": 0.5, "note": "Racing down the carriage"},
+    {"clip": "SC-08b", "start": 900, "end": 935, "src": 5, "grade": {"amt": 0.72, "gamma": 0.8, "gain": 1.06}, "bloom": 0.5, "note": "All of them, staring"},
+    {"clip": "SC-08c", "start": 935, "end": 960, "src": 0, "impacts": [945], "grade": {"amt": 0.68, "gamma": 0.84, "gain": 1.04}, "bloom": 0.6, "note": "The old man's eyes"},
+
+    {"clip": "SC-04b", "start": 960, "end": 975, "src": 24, "impacts": [960], "grade": {"amt": 0.7, "gamma": 0.84, "gain": 1.05}, "bloom": 0.6, "note": "Montage, 8ths"},
+    {"clip": "SC-07c", "start": 975, "end": 990, "src": 24, "impacts": [975], "twoTone": true, "note": "Montage, 8ths (two-tone)"},
+    {"clip": "SC-02c", "start": 990, "end": 1005, "src": 24, "impacts": [990], "grade": {"amt": 0.68, "gamma": 0.82, "gain": 1.06}, "bloom": 0.6, "note": "Montage, 8ths"},
+    {"clip": "SC-03b", "start": 1005, "end": 1020, "src": 24, "impacts": [1005], "twoTone": true, "note": "Montage, 8ths (two-tone)"},
+    {"clip": "SC-01c", "start": 1020, "end": 1027, "src": 34, "impacts": [1020], "grade": {"amt": 0.66, "gamma": 0.85, "gain": 1.05}, "bloom": 0.6, "note": "Montage, 16ths"},
+    {"clip": "SC-06b", "start": 1027, "end": 1035, "src": 26, "impacts": [1027], "twoTone": true, "note": "Montage, 16ths"},
+    {"clip": "SC-08c", "start": 1035, "end": 1042, "src": 26, "impacts": [1035], "grade": {"amt": 0.68, "gamma": 0.84, "gain": 1.04}, "bloom": 0.6, "note": "Montage, 16ths"},
+    {"clip": "SC-03c", "start": 1042, "end": 1050, "src": 26, "impacts": [1042], "twoTone": true, "note": "Montage, 16ths"},
+    {"clip": "SC-08b", "start": 1050, "end": 1057, "src": 24, "impacts": [1050], "grade": {"amt": 0.72, "gamma": 0.8, "gain": 1.06}, "bloom": 0.5, "note": "Montage, 16ths"},
+    {"clip": "SC-07a", "start": 1057, "end": 1065, "src": 64, "impacts": [1057], "twoTone": true, "note": "Montage, 16ths"},
+    {"clip": "SC-02b", "start": 1065, "end": 1072, "src": 30, "impacts": [1065], "twoTone": true, "note": "Last silhouette, then black"}
+  ],
+  "logo": {"start": 1080, "assembleFrom": 1086, "impact": 1140, "text": 1146, "glitch": 1188, "cutToBlack": 1192}
+}

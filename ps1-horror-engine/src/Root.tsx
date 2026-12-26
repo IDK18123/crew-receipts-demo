@@ -4,6 +4,7 @@ import {EpisodeRenderer, episodeDuration} from './engine/EpisodeRenderer';
 import {SceneRenderer} from './engine/SceneRenderer';
 import type {EpisodeSpec, SceneSpec} from './engine/types';
 import {episodes, scenes} from './scenes';
+import {SHOWCASE_FPS, SHOWCASE_FRAMES, Showcase} from './productions/showcase-001-008/edit';
 
 // Specs flagged `live` carry functions, which do not survive Remotion's prop serialisation: use the bundle's own object.
 const liveScene = new Map(scenes.filter((s) => s.live).map((s) => [s.id, s]));
@@ -37,5 +38,6 @@ export const Root: React.FC = () => (
         defaultProps={{episode: e}}
       />
     ))}
+    <Composition id="LostPolygonShowcase" component={Showcase} durationInFrames={SHOWCASE_FRAMES} fps={SHOWCASE_FPS} width={1080} height={1920} />
   </>
 );
