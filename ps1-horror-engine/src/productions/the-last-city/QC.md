@@ -26,7 +26,7 @@
 
 ## Regression
 
-In progress: stills of every earlier composition (two frames each) are being compared with the pre-009 commit cd1eb3e. The result will be added here.
+Passed. Stills of 557 earlier compositions (two frames each, 1,114 frames) were rendered at this commit and at the pre-009 commit cd1eb3e and compared byte for byte: all identical, none differing. One was skipped: `LostPolygonShowcase`, the showcase edit, which only plays back pre-rendered clips that aren't stored in the repo. Its source shots (`SC-*`) were among those checked. Earlier films and their assets are unchanged.
 
 ## Known limitations (faster production path)
 
